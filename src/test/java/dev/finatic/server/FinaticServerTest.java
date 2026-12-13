@@ -27,7 +27,7 @@ class FinaticServerTest {
   static final ObjectMapper JSON = new ObjectMapper();
   static final String ACCT = "9b2d1c4e-7f60-4a1b-8c3d-2e5f6a7b8c9d";
 
-  record Req(String method, String path, Map<String, String> query, Headers headers) {}
+  record Req(String method, String path, Map<String, String> query, Headers headers, String body) {}
   record Resp(int status, Object body) {}
 
   HttpServer server;
@@ -74,7 +74,8 @@ class FinaticServerTest {
   FinaticServer.Builder builder(String apiKey) throws IOException {
     server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
     server.createContext("/", ex -> {
-      Req req = new Req(ex.getRequestMethod(), ex.getRequestURI().getPath(), query(ex.getRequestURI()), ex.getRequestHeaders());
+      Req req = new Req(ex.getRequestMethod(), ex.getRequestURI().getPath(), query(ex.getRequestURI()), ex.getRequestHeaders(),
+          new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
       seen.add(req);
       Function<Req, Resp> route = routes.get(req.method() + " " + req.path());
       Resp resp = route == null ? new Resp(404, Map.of()) : route.apply(req);
@@ -122,6 +123,80 @@ class FinaticServerTest {
       assertEquals("sandbox", r.headers().getFirst("X-Finatic-Environment"), r.path());
       assertEquals(Version.SDK_HEADER_VALUE, r.headers().getFirst("User-Agent"), r.path());
     }
+  }
+
+  @Test
+  void startSessionReturnsTheFullSessionResult() throws Exception {
+    sessionRoutes("user_1");
+    routes.put("POST /api/v1/session/start", r -> new Resp(200, envelope(Map.of("session_id", "sess_9", "company_id", "co_9",
+        "user_id", "user_9", "status", "active", "expires_at", "2026-12-12T13:00:00Z",
+        "provided_user_id_rejected", true, "portal_connection_management_pending", true), null)));
+    Session s = start("key_123").startSession("user_9");
+    assertEquals("sess_9", s.getSessionId());
+    assertEquals("co_9", s.getCompanyId());
+    assertEquals("user_9", s.getUserId());
+    assertEquals(dev.finatic.server.model.SessionStatus.ACTIVE, s.getStatus());
+    assertTrue(s.isAuthenticated());
+    assertTrue(s.isProvidedUserIdRejected());
+    assertTrue(s.isPortalConnectionManagementPending());
+    assertEquals("sess_9", s.getRaw().getSessionId());
+  }
+
+  @Test
+  void apiKeyOnlyOnApiKeyRoutes() throws Exception {
+    sessionRoutes(null);
+    routes.put("GET /api/v1/sessions/sess_1", r -> new Resp(200, envelope(Map.of(), null)));
+    FinaticServer c = start("key_123");
+    c.startSession(null);
+    c.getPortalUrl(PortalOptions.none());
+    c.sessions().getSession("sess_1", null);
+    Map<String, String> keyByPath = new HashMap<>();
+    for (Req r : seen) {
+      keyByPath.put(r.path(), String.valueOf(r.headers().getFirst("x-api-key")));
+    }
+    assertEquals("key_123", keyByPath.get("/api/v1/session/init"));
+    assertEquals("key_123", keyByPath.get("/api/v1/sessions/sess_1"));
+    assertEquals("null", keyByPath.get("/api/v1/session/start"));
+    assertEquals("null", keyByPath.get("/api/v1/session/portal"));
+    assertTrue(FinaticServer.isApiKeyRoute("/api/v1/sessions"));
+    assertFalse(FinaticServer.isApiKeyRoute("/api/v1/session/start"));
+    assertFalse(FinaticServer.isApiKeyRoute("/health"));
+  }
+
+  @Test
+  void placeAndModifyOrderSerializeFreeFormFields() throws Exception {
+    Map<String, Object> result = Map.of("orderId", "o1", "status", "accepted");
+    routes.put("POST /api/v1/accounts/" + ACCT + "/orders", r -> new Resp(200, envelope(result, null)));
+    routes.put("PATCH /api/v1/accounts/" + ACCT + "/orders/o1", r -> new Resp(200, envelope(result, null)));
+    FinaticServer c = start("k");
+    c.setSession("sess_1");
+    dev.finatic.server.model.AccountOrderPayload order = new dev.finatic.server.model.AccountOrderPayload()
+        .putAdditionalProperty("symbol", "AAPL")
+        .putAdditionalProperty("orderType", "limit")
+        .putAdditionalProperty("type", "LIMIT")
+        .putAdditionalProperty("quantity", 2)
+        .putAdditionalProperty("side", "buy")
+        .putAdditionalProperty("providerOnlyField", "x1");
+    c.accounts().placeOrder(java.util.UUID.fromString(ACCT), "idem-1",
+        new dev.finatic.server.model.AccountOrderCommandRequest().order(order), null);
+    c.accounts().modifyOrder(java.util.UUID.fromString(ACCT), "o1", "idem-2",
+        new dev.finatic.server.model.AccountOrderCommandRequest().order(order), null);
+    assertEquals(2, seen.size());
+    for (Req r : seen) {
+      assertFalse(r.body().isEmpty(), r.method() + " body is empty");
+      var sent = JSON.readTree(r.body()).get("order");
+      assertNotNull(sent, r.body());
+      assertEquals("AAPL", sent.get("symbol").asText());
+      assertEquals("limit", sent.get("orderType").asText());
+      assertEquals("LIMIT", sent.get("type").asText());
+      assertEquals(2, sent.get("quantity").asInt());
+      assertEquals("buy", sent.get("side").asText());
+      assertEquals("x1", sent.get("providerOnlyField").asText());
+      assertNull(r.headers().getFirst("x-api-key"));
+      assertEquals("sess_1", r.headers().getFirst("x-session-id"));
+    }
+    assertEquals("idem-1", seen.get(0).headers().getFirst("Idempotency-Key"));
+    assertEquals("idem-2", seen.get(1).headers().getFirst("Idempotency-Key"));
   }
 
   @Test

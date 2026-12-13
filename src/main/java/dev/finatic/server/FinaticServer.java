@@ -31,8 +31,9 @@ import java.util.UUID;
  * Hand-written entry point. Keep it on your backend: it holds the company API key.
  *
  * <p>Generated operations are on {@link #accounts()}, {@link #session()}, etc. They share this
- * client's HTTP stack: the {@code X-Finatic-SDK} header, the retry policy, the API key and the
- * current session id ({@code x-session-id}) are added to every request.
+ * client's HTTP stack: the {@code X-Finatic-SDK} header, the retry policy and the current session
+ * id ({@code x-session-id}) are added to every request, and the API key ({@code x-api-key}) to the
+ * company API-key routes ({@code /api/v1/session/init}, {@code /api/v1/sessions...}) only.
  *
  * <pre>{@code
  * FinaticServer finatic = FinaticServer.builder(System.getenv("FINATIC_API_KEY"))
@@ -67,7 +68,7 @@ public final class FinaticServer {
     this.environment = b.environment;
     int retries = b.maxRetries != null ? b.maxRetries : envRetries();
     HttpClient base = b.httpClient != null ? b.httpClient : HttpClient.newHttpClient();
-    this.httpClient = new RetryingHttpClient(base, retries);
+    this.httpClient = new RetryingHttpClient(base, retries).requestFilter(this::withApiKey);
     this.mapper = createObjectMapper();
     String baseUrl = b.baseUrl.endsWith("/") ? b.baseUrl.substring(0, b.baseUrl.length() - 1) : b.baseUrl;
     RetryingHttpClient client = this.httpClient;
@@ -80,7 +81,6 @@ public final class FinaticServer {
     apiClient.setRequestInterceptor(builder -> {
       builder.setHeader("User-Agent", Version.SDK_HEADER_VALUE);
       builder.setHeader(Version.SDK_HEADER_NAME, Version.SDK_HEADER_VALUE);
-      builder.setHeader("x-api-key", apiKey);
       String sid = sessionId;
       if (sid != null) {
         builder.setHeader("x-session-id", sid);
@@ -96,6 +96,28 @@ public final class FinaticServer {
     this.integrations = new IntegrationsApi(apiClient);
     this.userLifecycle = new UserLifecycleApi(apiClient);
     this.webhooks = new WebhooksApi(apiClient);
+  }
+
+  /**
+   * Whether a path is a company API-key route (POST /api/v1/session/init and /api/v1/sessions...).
+   * Only those carry {@code x-api-key}; session-scoped calls carry {@code x-session-id} only.
+   */
+  static boolean isApiKeyRoute(String path) {
+    int at = path.indexOf("/api/v1/");
+    if (at < 0) {
+      return false;
+    }
+    String rest = path.substring(at + "/api/v1/".length());
+    return rest.equals("session/init") || rest.equals("sessions") || rest.startsWith("sessions/");
+  }
+
+  private java.net.http.HttpRequest withApiKey(java.net.http.HttpRequest request) {
+    if (!isApiKeyRoute(request.uri().getPath())) {
+      return request;
+    }
+    return java.net.http.HttpRequest.newBuilder(request, (name, value) -> true)
+        .setHeader("x-api-key", apiKey)
+        .build();
   }
 
   private static int envRetries() {

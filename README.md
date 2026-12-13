@@ -62,16 +62,32 @@ Broker paper/sim accounts stay `LIVE`.
 | One-time token | Handed to a Client SDK, 90-second TTL | `POST /api/v1/session/start` |
 | Session id (`x-session-id`) | Held by the client after `startSession` | Account-scoped reads and orders |
 
-`startSession` reports `isAuthenticated()` separately from success: account
+`startSession` returns a `Session` (`getSessionId()`, `getCompanyId()`,
+`getUserId()`, `getStatus()`, ...) and reports `isAuthenticated()` separately
+from success: account
 reads need an `active` session that carries the server-authoritative user id.
 `Session` also exposes `getStatus()`, `isProvidedUserIdRejected()` and
 `isPortalConnectionManagementPending()`.
 
 Every generated operation is available on the client (`finatic.accounts()`,
 `finatic.accountGrants()`, `finatic.sessions()`, `finatic.webhooks()`, ...).
-They share the client's HTTP stack, so the API key, current session id,
-environment header, SDK header and retry policy apply to them too. Order
-commands take an `Idempotency-Key`; set one so the call is safe to retry.
+They share the client's HTTP stack, so the current session id, environment
+header, SDK header and retry policy apply to them too. The API key is sent
+only to the company API-key routes (`/api/v1/session/init`,
+`/api/v1/sessions...`); session-scoped calls carry `x-session-id` alone. Order
+commands take an `Idempotency-Key`; set one so the call is safe to retry:
+
+```java
+AccountOrderPayload order = new AccountOrderPayload()
+    .putAdditionalProperty("symbol", "AAPL")
+    .putAdditionalProperty("orderType", "market")
+    .putAdditionalProperty("quantity", 1)
+    .putAdditionalProperty("side", "buy"); // provider-specific fields pass through as-is
+finatic.accounts().placeOrder(UUID.fromString(accountId), "partner-order-123",
+    new AccountOrderCommandRequest().order(order), null);
+```
+
+The body goes out as `{"order": {...}}`.
 
 ## Embed Connect
 

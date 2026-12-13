@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Licensed under the Apache License, Version 2.0 (was a proprietary license
+  that forbade publishing to package registries). Adds a NOTICE file.
 - The API key (`x-api-key`) is now sent only to the company API-key routes
   (`/api/v1/session/init`, `/api/v1/sessions...`), matching the Go SDK;
   session-scoped calls carry `x-session-id` alone.

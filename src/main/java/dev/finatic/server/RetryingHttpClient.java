@@ -17,6 +17,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLParameters;
 
@@ -38,6 +39,7 @@ public class RetryingHttpClient extends HttpClient {
   private final Sleeper sleeper;
   private final DoubleSupplier random;
   private final Supplier<Instant> clock;
+  private UnaryOperator<HttpRequest> requestFilter = UnaryOperator.identity();
 
   /**
    * @param delegate client that performs the requests
@@ -62,6 +64,16 @@ public class RetryingHttpClient extends HttpClient {
     return maxRetries;
   }
 
+  /** Applied to every request before it is sent (used for per-route credentials). */
+  RetryingHttpClient requestFilter(UnaryOperator<HttpRequest> filter) {
+    this.requestFilter = filter;
+    return this;
+  }
+
+  private HttpRequest prepare(HttpRequest request) {
+    return withSdkHeader(requestFilter.apply(request));
+  }
+
   static HttpRequest withSdkHeader(HttpRequest request) {
     return HttpRequest.newBuilder(request, (name, value) -> true)
         .setHeader(dev.finatic.server.Version.SDK_HEADER_NAME, dev.finatic.server.Version.SDK_HEADER_VALUE)
@@ -71,7 +83,7 @@ public class RetryingHttpClient extends HttpClient {
   @Override
   public <T> HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> handler)
       throws IOException, InterruptedException {
-    HttpRequest out = withSdkHeader(request);
+    HttpRequest out = prepare(request);
     boolean retryable = maxRetries > 0 && RetryPolicy.isRetryableRequest(out.method(), out.headers());
     for (int attempt = 0; ; attempt++) {
       HttpResponse<T> response = null;
@@ -116,13 +128,13 @@ public class RetryingHttpClient extends HttpClient {
   @Override
   public <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest request,
       HttpResponse.BodyHandler<T> handler) {
-    return delegate.sendAsync(withSdkHeader(request), handler);
+    return delegate.sendAsync(prepare(request), handler);
   }
 
   @Override
   public <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest request,
       HttpResponse.BodyHandler<T> handler, HttpResponse.PushPromiseHandler<T> push) {
-    return delegate.sendAsync(withSdkHeader(request), handler, push);
+    return delegate.sendAsync(prepare(request), handler, push);
   }
 
   @Override public Optional<CookieHandler> cookieHandler() { return delegate.cookieHandler(); }

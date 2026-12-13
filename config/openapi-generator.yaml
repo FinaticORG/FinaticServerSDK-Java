@@ -1,0 +1,21 @@
+generatorName: java
+library: native
+inputSpec: /work/spec/curated/server.json
+outputDir: /work
+gitHost: github.com
+gitUserId: FinaticORG
+gitRepoId: FinaticServerSDK-Java
+additionalProperties:
+  groupId: dev.finatic
+  artifactId: finatic-server
+  artifactVersion: 0.1.0
+  invokerPackage: dev.finatic.server
+  apiPackage: dev.finatic.server.api
+  modelPackage: dev.finatic.server.model
+  dateLibrary: java8
+  useJakartaEe: true
+  openApiNullable: false
+  hideGenerationTimestamp: true
+  disallowAdditionalPropertiesIfNotPresent: false
+  developerName: Finatic
+  licenseName: Proprietary

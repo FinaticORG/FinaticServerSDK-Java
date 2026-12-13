@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (java ${{ matrix.java }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ["17", "21"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - name: Build, unit tests, hand-written coverage gate
+        run: mvn -B -ntp verify
+      - name: Release artifacts build (sources + javadoc, unsigned)
+        if: matrix.java == '17'
+        run: mvn -B -ntp -P release -Dgpg.skip -DskipTests package
+
+  smoke:
+    name: smoke (Prism mock)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Start Prism mock
+        run: mock/run.sh server
+      - name: Smoke example
+        run: |
+          mvn -B -ntp -q install -DskipTests
+          mvn -B -ntp -q -f examples/pom.xml compile exec:java
+
+  drift:
+    name: generated code drift
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Regenerate from the pinned spec and compare
+        run: scripts/check_drift.sh

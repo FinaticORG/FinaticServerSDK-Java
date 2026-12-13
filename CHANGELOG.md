@@ -1,19 +1,9 @@
 # Changelog
 
-## Unreleased
-
-- The API key (`x-api-key`) is now sent only to the company API-key routes
-  (`/api/v1/session/init`, `/api/v1/sessions...`), matching the Go SDK;
-  session-scoped calls carry `x-session-id` alone.
-- Tests pin the `startSession` result (session id, company id, user id,
-  status, flags) and that `placeOrder` / `modifyOrder` send the free-form order
-  fields (including provider-specific ones) in a non-empty `{"order": ...}`
-  body.
-
 ## 0.1.0
 
 First release of the Java server SDK, at parity with the Python and Node
-server SDKs.
+server SDKs. Licensed under the Apache License, Version 2.0.
 
 ### Features
 
@@ -42,3 +32,13 @@ server SDKs.
 - Unknown enum values in responses read as `null` instead of failing the
   response.
 - `X-Finatic-SDK: finatic-server-java/<version>` on every request.
+
+### Notes
+
+- The API key (`x-api-key`) is now sent only to the company API-key routes
+  (`/api/v1/session/init`, `/api/v1/sessions...`), matching the Go SDK;
+  session-scoped calls carry `x-session-id` alone.
+- Tests pin the `startSession` result (session id, company id, user id,
+  status, flags) and that `placeOrder` / `modifyOrder` send the free-form order
+  fields (including provider-specific ones) in a non-empty `{"order": ...}`
+  body.

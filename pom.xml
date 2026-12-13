@@ -14,8 +14,8 @@
 
   <licenses>
     <license>
-      <name>Finatic Proprietary License</name>
-      <url>https://github.com/FinaticORG/FinaticServerSDK-Java/blob/main/LICENSE</url>
+      <name>Apache-2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
       <distribution>repo</distribution>
     </license>
   </licenses>

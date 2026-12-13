@@ -18,4 +18,4 @@ additionalProperties:
   hideGenerationTimestamp: true
   disallowAdditionalPropertiesIfNotPresent: false
   developerName: Finatic
-  licenseName: Proprietary
+  licenseName: Apache-2.0

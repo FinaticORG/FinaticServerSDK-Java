@@ -21,7 +21,7 @@ Gradle: `implementation("dev.finatic:finatic-server:0.1.0")`
 Requires Java 17 or newer. Uses `java.net.http` and Jackson; no other runtime
 dependencies.
 
-## Quick start
+## Create a client
 
 ```java
 import dev.finatic.server.*;
@@ -51,10 +51,13 @@ for (FDXBrokerPosition position : finatic.iteratePositions(accountId, 0)) {
 Runnable versions: [`examples/`](examples/src/main/java/dev/finatic/examples)
 (`Quickstart`, `WebhookReceiver`, and the `Smoke` test CI runs against a mock).
 
+## Sandbox vs live
+
 `Environment.SANDBOX` selects Finatic synthetic data (`fntc_sandbox_` keys). When you do not set
 an environment, the client infers it: `FINATIC_API_ENVIRONMENT` if set, otherwise sandbox for
 `fntc_sandbox_` keys and live for everything else. An explicit `.environment(...)` always wins.
-Broker paper/sim accounts stay `LIVE`.
+Broker paper/sim accounts stay `LIVE`. `finatic.environment()` returns what was
+detected; it is sent as `X-Finatic-Environment` on every request.
 
 ## Auth model
 
@@ -100,7 +103,7 @@ URL for the current session; `PortalOptions` sets `theme`/`customTheme`,
 `account.grant.created` webhook (or poll accounts on an active session) before
 account-scoped reads.
 
-## Verify webhook deliveries
+## Verify a webhook
 
 Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
 `X-Finatic-Signature`): HMAC-SHA256 of the exact raw request body, keyed with
@@ -149,7 +152,8 @@ Node SDKs).
 ## Errors and retries
 
 Helper methods throw `FinaticApiException` (unchecked: `getStatusCode()`,
-`getCode()`, `getTraceId()`, `getDetails()`) for API error envelopes and
+`getCode()`, `getMessage()`, `getField()`, `getTraceId()`, `getDetails()`,
+`getCategory()`, `getRetryAfter()`) for API error envelopes and
 non-2xx responses. Generated operations throw the checked `ApiException` with
 the raw body.
 
@@ -158,10 +162,25 @@ always, writes only when they carry an `Idempotency-Key`. Writes without one
 are never retried. Backoff is exponential with full jitter (0.5 s base, 8 s
 cap) and `Retry-After` is honored up to 60 seconds; a longer `Retry-After`
 returns the response. Configure with `.maxRetries(n)` or `FINATIC_MAX_RETRIES`
-(default 3; `0` disables). `.httpClient(...)` wraps your `HttpClient` rather
+(default 3; `0` disables); `.timeout(Duration)` sets a per-request read timeout.
+Retries live in the HTTP transport, so every generated call gets them. `.httpClient(...)` wraps your `HttpClient` rather
 than replacing it.
 
-## Pagination
+## Place an order (idempotency key)
+
+Order place, modify and cancel require an idempotency key (sent as
+`Idempotency-Key`; an empty key is rejected before anything is sent). It is also
+what lets the retry layer safely resend the write after a 503 or a dropped
+connection: the same key never creates a second order.
+
+```java
+String key = FinaticServer.newIdempotencyKey(); // store it with your own order record
+var result = finatic.accounts().placeOrder(UUID.fromString(accountId), key,
+    new AccountOrderCommandRequest().order(order), null);
+finatic.accounts().cancelOrder(UUID.fromString(accountId), orderId, FinaticServer.newIdempotencyKey(), null, null);
+```
+
+## Paginate
 
 ```java
 for (FDXBrokerOrder order : finatic.iterateOrders(accountId, 0)) {
@@ -172,9 +191,35 @@ long fills = finatic.iterateOrderFills(accountId, orderId, 500).stream().count()
 
 `iterateOrders`, `iteratePositions`, `iterateBalances`, `iterateTransactions`
 and `iterateAccountResource` follow `meta.next_page_token`;
-`iterateOrderFills` follows `meta.next_offset`. Pages are fetched lazily;
+`iterateOrderFills` follows `meta.next_offset`.
+For any other list call, use the generic helper: `Pagination.byPageToken(token -> ...)`
+or `Pagination.byOffset(offset -> ...)` take a closure that fetches one page
+(`new Pagination.Page<>(rows, meta)`) and return a lazy `Iterable` (`.stream()` too). Pages are fetched lazily;
 iteration stops on a repeated token or a non-advancing offset. API errors
 surface as `FinaticApiException` during iteration.
+
+## Realtime (beta)
+
+Realtime is rolling out and may not be enabled on every environment yet; keep
+webhooks for your backend and REST for the first load and for recovery after a
+resume gap. It needs a started session (the ticket route is session-scoped).
+
+```java
+finatic.startSession(portalUserId);
+try (RealtimeClient rt = finatic.realtime()) {
+  rt.onError(e -> System.err.println(e.getCode() + " " + e.getMessage()));
+  rt.onResumeGap(gap -> reloadFromRest());
+  RealtimeClient.Subscription sub = rt.subscribe(List.of("account.updated"), null,
+      msg -> System.out.println(msg.sequence() + " " + msg.event().get("eventType")));
+  // ... later: sub.unsubscribe();
+}
+```
+
+It fetches a fresh ticket on every connect, pings every `heartbeatSeconds`,
+reconnects with jittered backoff, resumes from the last sequence and drops
+duplicate events. `rt.status()` and `rt.onStatusChange(...)` report
+`IDLE`, `CONNECTING`, `OPEN`, `RECONNECTING`, `CLOSED` or `ERROR`. Callbacks run
+on the client's threads; keep them short.
 
 ## SDK identification
 

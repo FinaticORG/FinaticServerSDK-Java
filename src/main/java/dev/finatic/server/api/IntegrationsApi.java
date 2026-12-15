@@ -20,6 +20,7 @@ import dev.finatic.server.Pair;
 
 import dev.finatic.server.model.CatalogEnvironment;
 import dev.finatic.server.model.FinaticAPIErrorResponse;
+import dev.finatic.server.model.ObjectEnvelope;
 import dev.finatic.server.model.PublicIntegrationCatalogEnvelope;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -165,26 +166,171 @@ public class IntegrationsApi {
   }
 
   /**
-   * List Public Integrations
-   * Return public capability and health metadata without authentication.
-   * @param environment Finatic catalog environment. (optional, default to live)
-   * @return PublicIntegrationCatalogEnvelope
+   * Get Public Order Schema
+   * Return a broker&#39;s order schema and examples without authentication.  Same developer-facing schema as &#x60;&#x60;GET /api/v1/accounts/{accountId}/ order-schemas&#x60;&#x60;, plus order types, time in force values, required fields and validated example bodies per asset type. It is broker-wide: a connected account can be narrower (see &#x60;&#x60;accountScope&#x60;&#x60;). Every broker and asset class the public catalog lists with trading is served.
+   * @param broker Integration id, e.g. robinhood or tasty_trade. (required)
+   * @param action Order action the schema describes. (optional, default to place)
+   * @param assetType Only this asset type, e.g. equity_option (place only). (optional)
+   * @return ObjectEnvelope
    * @throws ApiException if fails to make API call
    */
-  public PublicIntegrationCatalogEnvelope listIntegrations(@jakarta.annotation.Nullable CatalogEnvironment environment) throws ApiException {
-    return listIntegrations(environment, null);
+  public ObjectEnvelope getPublicOrderSchema(@jakarta.annotation.Nonnull String broker, @jakarta.annotation.Nullable String action, @jakarta.annotation.Nullable String assetType) throws ApiException {
+    return getPublicOrderSchema(broker, action, assetType, null);
+  }
+
+  /**
+   * Get Public Order Schema
+   * Return a broker&#39;s order schema and examples without authentication.  Same developer-facing schema as &#x60;&#x60;GET /api/v1/accounts/{accountId}/ order-schemas&#x60;&#x60;, plus order types, time in force values, required fields and validated example bodies per asset type. It is broker-wide: a connected account can be narrower (see &#x60;&#x60;accountScope&#x60;&#x60;). Every broker and asset class the public catalog lists with trading is served.
+   * @param broker Integration id, e.g. robinhood or tasty_trade. (required)
+   * @param action Order action the schema describes. (optional, default to place)
+   * @param assetType Only this asset type, e.g. equity_option (place only). (optional)
+   * @param headers Optional headers to include in the request
+   * @return ObjectEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public ObjectEnvelope getPublicOrderSchema(@jakarta.annotation.Nonnull String broker, @jakarta.annotation.Nullable String action, @jakarta.annotation.Nullable String assetType, Map<String, String> headers) throws ApiException {
+    ApiResponse<ObjectEnvelope> localVarResponse = getPublicOrderSchemaWithHttpInfo(broker, action, assetType, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get Public Order Schema
+   * Return a broker&#39;s order schema and examples without authentication.  Same developer-facing schema as &#x60;&#x60;GET /api/v1/accounts/{accountId}/ order-schemas&#x60;&#x60;, plus order types, time in force values, required fields and validated example bodies per asset type. It is broker-wide: a connected account can be narrower (see &#x60;&#x60;accountScope&#x60;&#x60;). Every broker and asset class the public catalog lists with trading is served.
+   * @param broker Integration id, e.g. robinhood or tasty_trade. (required)
+   * @param action Order action the schema describes. (optional, default to place)
+   * @param assetType Only this asset type, e.g. equity_option (place only). (optional)
+   * @return ApiResponse&lt;ObjectEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ObjectEnvelope> getPublicOrderSchemaWithHttpInfo(@jakarta.annotation.Nonnull String broker, @jakarta.annotation.Nullable String action, @jakarta.annotation.Nullable String assetType) throws ApiException {
+    return getPublicOrderSchemaWithHttpInfo(broker, action, assetType, null);
+  }
+
+  /**
+   * Get Public Order Schema
+   * Return a broker&#39;s order schema and examples without authentication.  Same developer-facing schema as &#x60;&#x60;GET /api/v1/accounts/{accountId}/ order-schemas&#x60;&#x60;, plus order types, time in force values, required fields and validated example bodies per asset type. It is broker-wide: a connected account can be narrower (see &#x60;&#x60;accountScope&#x60;&#x60;). Every broker and asset class the public catalog lists with trading is served.
+   * @param broker Integration id, e.g. robinhood or tasty_trade. (required)
+   * @param action Order action the schema describes. (optional, default to place)
+   * @param assetType Only this asset type, e.g. equity_option (place only). (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;ObjectEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ObjectEnvelope> getPublicOrderSchemaWithHttpInfo(@jakarta.annotation.Nonnull String broker, @jakarta.annotation.Nullable String action, @jakarta.annotation.Nullable String assetType, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getPublicOrderSchemaRequestBuilder(broker, action, assetType, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getPublicOrderSchema", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<ObjectEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        ObjectEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ObjectEnvelope>() {});
+        
+
+        return new ApiResponse<ObjectEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getPublicOrderSchemaRequestBuilder(@jakarta.annotation.Nonnull String broker, @jakarta.annotation.Nullable String action, @jakarta.annotation.Nullable String assetType, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'broker' is set
+    if (broker == null) {
+      throw new ApiException(400, "Missing the required parameter 'broker' when calling getPublicOrderSchema");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/integrations/{broker}/order-schema"
+        .replace("{broker}", ApiClient.urlEncode(broker.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "action";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("action", action));
+    localVarQueryParameterBaseName = "assetType";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("assetType", assetType));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
   }
 
   /**
    * List Public Integrations
    * Return public capability and health metadata without authentication.
    * @param environment Finatic catalog environment. (optional, default to live)
+   * @param ifNoneMatch  (optional)
+   * @return PublicIntegrationCatalogEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public PublicIntegrationCatalogEnvelope listIntegrations(@jakarta.annotation.Nullable CatalogEnvironment environment, @jakarta.annotation.Nullable List<String> ifNoneMatch) throws ApiException {
+    return listIntegrations(environment, ifNoneMatch, null);
+  }
+
+  /**
+   * List Public Integrations
+   * Return public capability and health metadata without authentication.
+   * @param environment Finatic catalog environment. (optional, default to live)
+   * @param ifNoneMatch  (optional)
    * @param headers Optional headers to include in the request
    * @return PublicIntegrationCatalogEnvelope
    * @throws ApiException if fails to make API call
    */
-  public PublicIntegrationCatalogEnvelope listIntegrations(@jakarta.annotation.Nullable CatalogEnvironment environment, Map<String, String> headers) throws ApiException {
-    ApiResponse<PublicIntegrationCatalogEnvelope> localVarResponse = listIntegrationsWithHttpInfo(environment, headers);
+  public PublicIntegrationCatalogEnvelope listIntegrations(@jakarta.annotation.Nullable CatalogEnvironment environment, @jakarta.annotation.Nullable List<String> ifNoneMatch, Map<String, String> headers) throws ApiException {
+    ApiResponse<PublicIntegrationCatalogEnvelope> localVarResponse = listIntegrationsWithHttpInfo(environment, ifNoneMatch, headers);
     return localVarResponse.getData();
   }
 
@@ -192,23 +338,25 @@ public class IntegrationsApi {
    * List Public Integrations
    * Return public capability and health metadata without authentication.
    * @param environment Finatic catalog environment. (optional, default to live)
+   * @param ifNoneMatch  (optional)
    * @return ApiResponse&lt;PublicIntegrationCatalogEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<PublicIntegrationCatalogEnvelope> listIntegrationsWithHttpInfo(@jakarta.annotation.Nullable CatalogEnvironment environment) throws ApiException {
-    return listIntegrationsWithHttpInfo(environment, null);
+  public ApiResponse<PublicIntegrationCatalogEnvelope> listIntegrationsWithHttpInfo(@jakarta.annotation.Nullable CatalogEnvironment environment, @jakarta.annotation.Nullable List<String> ifNoneMatch) throws ApiException {
+    return listIntegrationsWithHttpInfo(environment, ifNoneMatch, null);
   }
 
   /**
    * List Public Integrations
    * Return public capability and health metadata without authentication.
    * @param environment Finatic catalog environment. (optional, default to live)
+   * @param ifNoneMatch  (optional)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;PublicIntegrationCatalogEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<PublicIntegrationCatalogEnvelope> listIntegrationsWithHttpInfo(@jakarta.annotation.Nullable CatalogEnvironment environment, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = listIntegrationsRequestBuilder(environment, headers);
+  public ApiResponse<PublicIntegrationCatalogEnvelope> listIntegrationsWithHttpInfo(@jakarta.annotation.Nullable CatalogEnvironment environment, @jakarta.annotation.Nullable List<String> ifNoneMatch, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listIntegrationsRequestBuilder(environment, ifNoneMatch, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -255,7 +403,7 @@ public class IntegrationsApi {
     }
   }
 
-  private HttpRequest.Builder listIntegrationsRequestBuilder(@jakarta.annotation.Nullable CatalogEnvironment environment, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder listIntegrationsRequestBuilder(@jakarta.annotation.Nullable CatalogEnvironment environment, @jakarta.annotation.Nullable List<String> ifNoneMatch, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -278,6 +426,9 @@ public class IntegrationsApi {
       localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
     }
 
+    if (ifNoneMatch != null) {
+      localVarRequestBuilder.header("if-none-match", ifNoneMatch.toString());
+    }
     localVarRequestBuilder.header("Accept", "application/json");
 
     localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());

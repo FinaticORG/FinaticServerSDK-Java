@@ -48,6 +48,7 @@ import dev.finatic.server.ApiClient;
   FDXAccountGrant.JSON_PROPERTY_EXPIRES_AT,
   FDXAccountGrant.JSON_PROPERTY_ID,
   FDXAccountGrant.JSON_PROPERTY_LOOKBACK_DAYS,
+  FDXAccountGrant.JSON_PROPERTY_REQUIREMENTS_UNMET,
   FDXAccountGrant.JSON_PROPERTY_REVOKED_AT,
   FDXAccountGrant.JSON_PROPERTY_STATUS,
   FDXAccountGrant.JSON_PROPERTY_UPDATED_AT
@@ -101,6 +102,10 @@ public class FDXAccountGrant {
   public static final String JSON_PROPERTY_LOOKBACK_DAYS = "lookbackDays";
   @jakarta.annotation.Nullable
   private Integer lookbackDays;
+
+  public static final String JSON_PROPERTY_REQUIREMENTS_UNMET = "requirementsUnmet";
+  @jakarta.annotation.Nullable
+  private List<String> requirementsUnmet;
 
   public static final String JSON_PROPERTY_REVOKED_AT = "revokedAt";
   @jakarta.annotation.Nullable
@@ -413,6 +418,38 @@ public class FDXAccountGrant {
   }
 
 
+  public FDXAccountGrant requirementsUnmet(@jakarta.annotation.Nullable List<String> requirementsUnmet) {
+    this.requirementsUnmet = requirementsUnmet;
+    return this;
+  }
+
+  public FDXAccountGrant addRequirementsUnmetItem(String requirementsUnmetItem) {
+    if (this.requirementsUnmet == null) {
+      this.requirementsUnmet = new ArrayList<>();
+    }
+    this.requirementsUnmet.add(requirementsUnmetItem);
+    return this;
+  }
+
+  /**
+   * Get requirementsUnmet
+   * @return requirementsUnmet
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_REQUIREMENTS_UNMET, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<String> getRequirementsUnmet() {
+    return requirementsUnmet;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_REQUIREMENTS_UNMET, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setRequirementsUnmet(@jakarta.annotation.Nullable List<String> requirementsUnmet) {
+    this.requirementsUnmet = requirementsUnmet;
+  }
+
+
   public FDXAccountGrant revokedAt(@jakarta.annotation.Nullable OffsetDateTime revokedAt) {
     this.revokedAt = revokedAt;
     return this;
@@ -509,6 +546,7 @@ public class FDXAccountGrant {
         Objects.equals(this.expiresAt, fdXAccountGrant.expiresAt) &&
         Objects.equals(this.id, fdXAccountGrant.id) &&
         Objects.equals(this.lookbackDays, fdXAccountGrant.lookbackDays) &&
+        Objects.equals(this.requirementsUnmet, fdXAccountGrant.requirementsUnmet) &&
         Objects.equals(this.revokedAt, fdXAccountGrant.revokedAt) &&
         Objects.equals(this.status, fdXAccountGrant.status) &&
         Objects.equals(this.updatedAt, fdXAccountGrant.updatedAt);
@@ -516,7 +554,7 @@ public class FDXAccountGrant {
 
   @Override
   public int hashCode() {
-    return Objects.hash(brokerAccountId, brokerId, canRead, canTrade, companyAccountId, consentId, consentedAt, createdAt, dataClusters, expiresAt, id, lookbackDays, revokedAt, status, updatedAt);
+    return Objects.hash(brokerAccountId, brokerId, canRead, canTrade, companyAccountId, consentId, consentedAt, createdAt, dataClusters, expiresAt, id, lookbackDays, requirementsUnmet, revokedAt, status, updatedAt);
   }
 
   @Override
@@ -535,6 +573,7 @@ public class FDXAccountGrant {
     sb.append("    expiresAt: ").append(toIndentedString(expiresAt)).append("\n");
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    lookbackDays: ").append(toIndentedString(lookbackDays)).append("\n");
+    sb.append("    requirementsUnmet: ").append(toIndentedString(requirementsUnmet)).append("\n");
     sb.append("    revokedAt: ").append(toIndentedString(revokedAt)).append("\n");
     sb.append("    status: ").append(toIndentedString(status)).append("\n");
     sb.append("    updatedAt: ").append(toIndentedString(updatedAt)).append("\n");
@@ -647,6 +686,15 @@ public class FDXAccountGrant {
     // add `lookbackDays` to the URL query string
     if (getLookbackDays() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%slookbackDays%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getLookbackDays()))));
+    }
+
+    // add `requirementsUnmet` to the URL query string
+    if (getRequirementsUnmet() != null) {
+      for (int i = 0; i < getRequirementsUnmet().size(); i++) {
+        joiner.add(String.format(java.util.Locale.ROOT, "%srequirementsUnmet%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix),
+            ApiClient.urlEncode(ApiClient.valueToString(getRequirementsUnmet().get(i)))));
+      }
     }
 
     // add `revokedAt` to the URL query string

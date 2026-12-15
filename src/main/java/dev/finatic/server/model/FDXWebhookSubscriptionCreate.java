@@ -78,13 +78,13 @@ public class FDXWebhookSubscriptionCreate {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return null;
     }
   }
 
   public static final String JSON_PROPERTY_ENVIRONMENT = "environment";
   @jakarta.annotation.Nullable
-  private EnvironmentEnum environment = EnvironmentEnum.LIVE;
+  private EnvironmentEnum environment;
 
   /**
    * Gets or Sets eventTypes
@@ -124,7 +124,9 @@ public class FDXWebhookSubscriptionCreate {
     
     ORDER_REJECTED(String.valueOf("order.rejected")),
     
-    CONNECTION_REAUTH_REQUIRED(String.valueOf("connection.reauth.required"));
+    CONNECTION_REAUTH_REQUIRED(String.valueOf("connection.reauth.required")),
+    
+    USER_MERGED(String.valueOf("user.merged"));
 
     private String value;
 

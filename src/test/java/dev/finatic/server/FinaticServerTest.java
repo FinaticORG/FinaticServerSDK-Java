@@ -90,7 +90,7 @@ class FinaticServerTest {
   }
 
   void sessionRoutes(String userId) {
-    routes.put("POST /api/v1/session/init", r -> "key_123".equals(r.headers().getFirst("x-api-key"))
+    routes.put("POST /api/v1/session/init", r -> String.valueOf(r.headers().getFirst("x-api-key")).matches("key_123|fntc_(sandbox|live)_abc")
         ? new Resp(200, envelope(Map.of("one_time_token", "ott_1", "expires_at", "2026-12-12T12:00:00Z"), null))
         : new Resp(401, error("unauthorized", "bad key")));
     routes.put("POST /api/v1/session/start", r -> {
@@ -106,6 +106,36 @@ class FinaticServerTest {
     routes.put("GET /api/v1/session/portal", r -> "sess_1".equals(r.headers().getFirst("x-session-id"))
         ? new Resp(200, envelope(Map.of("portal_url", "https://connect.finatic.dev/portal/tok?x=1"), null))
         : new Resp(401, error("unauthorized", "no session")));
+  }
+
+  @Test
+  void environmentIsInferredFromTheKeyPrefix() throws Exception {
+    sessionRoutes("user_1");
+    builder("fntc_sandbox_abc").build().startSession("user_1");
+    assertTrue(seen.size() > 0);
+    for (Req r : seen) {
+      assertEquals("sandbox", r.headers().getFirst("X-Finatic-Environment"), r.path());
+    }
+    seen.clear();
+    builder("fntc_live_abc").build().startSession("user_1");
+    for (Req r : seen) {
+      assertEquals("live", r.headers().getFirst("X-Finatic-Environment"), r.path());
+    }
+    seen.clear();
+    builder("fntc_sandbox_abc").environment(Environment.LIVE).build().startSession("user_1");
+    for (Req r : seen) {
+      assertEquals("live", r.headers().getFirst("X-Finatic-Environment"), r.path());
+    }
+  }
+
+  @Test
+  void resolveEnvironmentPrefersExplicitThenPrefix() {
+    assertEquals(Environment.LIVE, Environment.resolve("fntc_sandbox_x", Environment.LIVE));
+    assertEquals(Environment.SANDBOX, Environment.resolve("key", Environment.SANDBOX));
+    if (System.getenv("FINATIC_API_ENVIRONMENT") == null) {
+      assertEquals(Environment.SANDBOX, Environment.resolve("fntc_sandbox_x", null));
+      assertEquals(Environment.LIVE, Environment.resolve("fntc_live_x", null));
+    }
   }
 
   @Test
@@ -314,12 +344,12 @@ class FinaticServerTest {
   void resourcePositionsBalancesAndErrors() throws Exception {
     routes.put("GET /api/v1/accounts/" + ACCT + "/positions", r -> new Resp(403, error("forbidden", "no grant")));
     routes.put("GET /api/v1/accounts/" + ACCT + "/balances", r ->
-        new Resp(200, envelope(List.of(Map.of("a", "1"), Map.of("a", "2")), Map.of("has_more", true, "next_page_token", "n"))));
+        new Resp(200, envelope(List.of(Map.of("balanceId", "1"), Map.of("balanceId", "2")), Map.of("has_more", true, "next_page_token", "n"))));
     routes.put("GET /api/v1/accounts/" + ACCT + "/lots", r -> new Resp(200, envelope(List.of(Map.of("lot", "1")), null)));
     FinaticServer c = start("k");
     FinaticApiException e = assertThrows(FinaticApiException.class, () -> c.iteratePositions(ACCT, 0).iterator().hasNext());
     assertEquals("forbidden", e.getCode());
-    assertEquals("1", c.iterateBalances(ACCT, 0).iterator().next().get("a"));
+    assertEquals("1", c.iterateBalances(ACCT, 0).iterator().next().getBalanceId());
     assertEquals(1, c.iterateAccountResource(ACCT, "lots", 10).stream().count());
   }
 

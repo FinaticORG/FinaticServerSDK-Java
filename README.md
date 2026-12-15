@@ -51,7 +51,9 @@ for (FDXBrokerPosition position : finatic.iteratePositions(accountId, 0)) {
 Runnable versions: [`examples/`](examples/src/main/java/dev/finatic/examples)
 (`Quickstart`, `WebhookReceiver`, and the `Smoke` test CI runs against a mock).
 
-`Environment.SANDBOX` selects Finatic synthetic data (`fntc_sandbox_` keys).
+`Environment.SANDBOX` selects Finatic synthetic data (`fntc_sandbox_` keys). When you do not set
+an environment, the client infers it: `FINATIC_API_ENVIRONMENT` if set, otherwise sandbox for
+`fntc_sandbox_` keys and live for everything else. An explicit `.environment(...)` always wins.
 Broker paper/sim accounts stay `LIVE`.
 
 ## Auth model

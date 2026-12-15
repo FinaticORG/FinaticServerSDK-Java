@@ -74,6 +74,7 @@ import dev.finatic.server.ApiClient;
   FDXBrokerPosition.JSON_PROPERTY_POSITION_CREATED_AT,
   FDXBrokerPosition.JSON_PROPERTY_POSITION_GROUP_ID,
   FDXBrokerPosition.JSON_PROPERTY_POSITION_UPDATED_AT,
+  FDXBrokerPosition.JSON_PROPERTY_PRICE_SOURCE,
   FDXBrokerPosition.JSON_PROPERTY_QUANTITY,
   FDXBrokerPosition.JSON_PROPERTY_REALIZED_PROFIT_LOSS,
   FDXBrokerPosition.JSON_PROPERTY_REALIZED_PROFIT_LOSS_PERCENT,
@@ -164,6 +165,10 @@ public class FDXBrokerPosition {
   public static final String JSON_PROPERTY_POSITION_UPDATED_AT = "positionUpdatedAt";
   @jakarta.annotation.Nullable
   private OffsetDateTime positionUpdatedAt;
+
+  public static final String JSON_PROPERTY_PRICE_SOURCE = "priceSource";
+  @jakarta.annotation.Nullable
+  private String priceSource;
 
   public static final String JSON_PROPERTY_QUANTITY = "quantity";
   @jakarta.annotation.Nonnull
@@ -680,6 +685,30 @@ public class FDXBrokerPosition {
   }
 
 
+  public FDXBrokerPosition priceSource(@jakarta.annotation.Nullable String priceSource) {
+    this.priceSource = priceSource;
+    return this;
+  }
+
+  /**
+   * Get priceSource
+   * @return priceSource
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_PRICE_SOURCE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getPriceSource() {
+    return priceSource;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_PRICE_SOURCE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setPriceSource(@jakarta.annotation.Nullable String priceSource) {
+    this.priceSource = priceSource;
+  }
+
+
   public FDXBrokerPosition quantity(@jakarta.annotation.Nonnull Quantity1 quantity) {
     this.quantity = quantity;
     return this;
@@ -999,6 +1028,7 @@ public class FDXBrokerPosition {
         Objects.equals(this.positionCreatedAt, fdXBrokerPosition.positionCreatedAt) &&
         Objects.equals(this.positionGroupId, fdXBrokerPosition.positionGroupId) &&
         Objects.equals(this.positionUpdatedAt, fdXBrokerPosition.positionUpdatedAt) &&
+        Objects.equals(this.priceSource, fdXBrokerPosition.priceSource) &&
         Objects.equals(this.quantity, fdXBrokerPosition.quantity) &&
         Objects.equals(this.realizedProfitLoss, fdXBrokerPosition.realizedProfitLoss) &&
         Objects.equals(this.realizedProfitLossPercent, fdXBrokerPosition.realizedProfitLossPercent) &&
@@ -1015,7 +1045,7 @@ public class FDXBrokerPosition {
 
   @Override
   public int hashCode() {
-    return Objects.hash(accountId, assetType, averageBuyPrice, averageSellPrice, brokerPositionId, connectionId, costBasis, costBasisWithCommission, currentPrice, id, instrument, instrumentKey, internalAccountId, marketValue, metadata, positionClosedAt, positionCreatedAt, positionGroupId, positionUpdatedAt, quantity, realizedProfitLoss, realizedProfitLossPercent, realizedProfitLossWithCommission, securityId, securityIdType, side, snapshotDate, status, units, unrealizedProfitLoss, unrealizedProfitLossPercent);
+    return Objects.hash(accountId, assetType, averageBuyPrice, averageSellPrice, brokerPositionId, connectionId, costBasis, costBasisWithCommission, currentPrice, id, instrument, instrumentKey, internalAccountId, marketValue, metadata, positionClosedAt, positionCreatedAt, positionGroupId, positionUpdatedAt, priceSource, quantity, realizedProfitLoss, realizedProfitLossPercent, realizedProfitLossWithCommission, securityId, securityIdType, side, snapshotDate, status, units, unrealizedProfitLoss, unrealizedProfitLossPercent);
   }
 
   @Override
@@ -1041,6 +1071,7 @@ public class FDXBrokerPosition {
     sb.append("    positionCreatedAt: ").append(toIndentedString(positionCreatedAt)).append("\n");
     sb.append("    positionGroupId: ").append(toIndentedString(positionGroupId)).append("\n");
     sb.append("    positionUpdatedAt: ").append(toIndentedString(positionUpdatedAt)).append("\n");
+    sb.append("    priceSource: ").append(toIndentedString(priceSource)).append("\n");
     sb.append("    quantity: ").append(toIndentedString(quantity)).append("\n");
     sb.append("    realizedProfitLoss: ").append(toIndentedString(realizedProfitLoss)).append("\n");
     sb.append("    realizedProfitLossPercent: ").append(toIndentedString(realizedProfitLossPercent)).append("\n");
@@ -1197,6 +1228,11 @@ public class FDXBrokerPosition {
     // add `positionUpdatedAt` to the URL query string
     if (getPositionUpdatedAt() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%spositionUpdatedAt%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPositionUpdatedAt()))));
+    }
+
+    // add `priceSource` to the URL query string
+    if (getPriceSource() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%spriceSource%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPriceSource()))));
     }
 
     // add `quantity` to the URL query string

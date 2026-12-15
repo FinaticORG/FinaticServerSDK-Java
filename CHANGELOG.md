@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+### Fixes
+
+- **sdk:** extract field from details.errors[].loc, public FinaticApiException.from, README fixes
+
 ## 0.4.0
 
 ### Features

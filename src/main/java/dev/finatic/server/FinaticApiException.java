@@ -54,7 +54,7 @@ public class FinaticApiException extends RuntimeException {
   /** The raw error object. */
   public Map<String, Object> getDetails() { return details; }
 
-  /** The offending request field (error.field, error.details.field, first error.fields[].path, or a 422 detail[].loc), null when none. */
+  /** The offending request field (error.field, error.details.field, first error.fields[].path, first error.details.errors[].loc, or a 422 detail[].loc), null when none. */
   public String getField() { return field; }
   /** Error category from the envelope, null when absent. */
   public String getCategory() { return category; }
@@ -90,6 +90,17 @@ public class FinaticApiException extends RuntimeException {
         && m.get("path") instanceof String f && !f.isEmpty()) {
       return f;
     }
+    if (error.get("details") instanceof Map<?, ?> d && d.get("errors") instanceof List<?> l && !l.isEmpty()
+        && l.get(0) instanceof Map<?, ?> m && m.get("loc") instanceof List<?> loc && !loc.isEmpty()) {
+      StringBuilder sb = new StringBuilder();
+      for (Object part : loc) {
+        if (sb.length() > 0) {
+          sb.append('.');
+        }
+        sb.append(part);
+      }
+      return sb.toString();
+    }
     return null;
   }
 
@@ -106,6 +117,16 @@ public class FinaticApiException extends RuntimeException {
       sb.append(part.asText());
     }
     return sb.toString();
+  }
+
+  private static final ObjectMapper MAPPER = FinaticServer.createObjectMapper();
+
+  /**
+   * Converts the generated {@link ApiException} thrown by a call on {@code accounts()},
+   * {@code sessions()}, ... into the typed error (status, code, field, traceId, details).
+   */
+  public static FinaticApiException from(ApiException e) {
+    return fromApiException(e, MAPPER);
   }
 
   @SuppressWarnings("unchecked")

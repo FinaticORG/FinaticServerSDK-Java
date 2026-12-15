@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+### Features
+
+- **sdk:** helper-layer parity (realtime client, error field/category/retryAfter, idempotency guard, environment accessor, timeout)
+
 ## 0.3.0
 
 ### Features

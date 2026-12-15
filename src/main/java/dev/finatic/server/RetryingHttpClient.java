@@ -71,6 +71,12 @@ public class RetryingHttpClient extends HttpClient {
   }
 
   private HttpRequest prepare(HttpRequest request) {
+    request.headers().firstValue("Idempotency-Key").ifPresent(key -> {
+      if (key.isBlank()) {
+        throw new FinaticApiException(0, "idempotency_key_required",
+            "Idempotency-Key must not be empty", null, null, null);
+      }
+    });
     return withSdkHeader(requestFilter.apply(request));
   }
 

@@ -128,6 +128,8 @@
                 <include>dev/finatic/server/Pagination*</include>
                 <include>dev/finatic/server/PortalOptions*</include>
                 <include>dev/finatic/server/Webhook*</include>
+                <include>dev/finatic/server/Realtime*</include>
+                <include>dev/finatic/server/FinaticApiException*</include>
               </includes>
               <rules>
                 <rule>

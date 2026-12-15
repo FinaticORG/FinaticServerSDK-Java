@@ -93,6 +93,9 @@ public final class FinaticServer {
         builder.setHeader("X-Finatic-Environment", environment.value());
       }
     });
+    if (b.timeout != null) {
+      apiClient.setReadTimeout(b.timeout);
+    }
     this.accounts = new AccountsApi(apiClient);
     this.accountGrants = new AccountGrantsApi(apiClient);
     this.session = new SessionApi(apiClient);
@@ -157,6 +160,7 @@ public final class FinaticServer {
     private Environment environment;
     private Integer maxRetries;
     private HttpClient httpClient;
+    private java.time.Duration timeout;
 
     private Builder(String apiKey) {
       this.apiKey = apiKey;
@@ -174,8 +178,16 @@ public final class FinaticServer {
     public Builder maxRetries(int maxRetries) { this.maxRetries = maxRetries; return this; }
     /** Your HttpClient; it is wrapped (not replaced) with the SDK header and retry policy. */
     public Builder httpClient(HttpClient httpClient) { this.httpClient = httpClient; return this; }
+    /** Per-request read timeout (default: none). */
+    public Builder timeout(java.time.Duration timeout) { this.timeout = timeout; return this; }
     public FinaticServer build() { return new FinaticServer(this); }
   }
+
+  /** The environment sent as {@code X-Finatic-Environment}: explicit, then FINATIC_API_ENVIRONMENT, then the key prefix, else live. */
+  public Environment environment() { return environment; }
+
+  /** A fresh random key for an order place/modify/cancel call (UUID v4). */
+  public static String newIdempotencyKey() { return UUID.randomUUID().toString(); }
 
   /** The generated API client (base URL, mapper, interceptors). */
   public ApiClient apiClient() { return apiClient; }
@@ -279,6 +291,26 @@ public final class FinaticServer {
       throw new FinaticApiException(0, null, "invalid portal URL response: missing portal_url", resp.getTraceId(), null, null);
     }
     return (options == null ? PortalOptions.none() : options).apply(url);
+  }
+
+  /**
+   * Realtime stream of events for the current session (beta). Needs a started session; the
+   * one-time ticket is fetched on every connect.
+   */
+  public RealtimeClient realtime() {
+    if (sessionId == null || sessionId.isEmpty()) {
+      throw new IllegalStateException("finatic: session not started; call startSession first");
+    }
+    dev.finatic.server.api.RealtimeApi api = new dev.finatic.server.api.RealtimeApi(apiClient);
+    return new RealtimeClient(() -> {
+      dev.finatic.server.model.RealtimeTicketResponseEnvelope r = call(() -> api.createRealtimeTicket(null));
+      checkEnvelope(r.getError(), r.getTraceId());
+      var data = r.getSuccess() == null ? null : r.getSuccess().getData();
+      if (data == null || data.getTicket() == null || data.getUrl() == null) {
+        throw new FinaticApiException(0, null, "realtime ticket response is missing ticket or url", r.getTraceId(), null, null);
+      }
+      return new RealtimeClient.Ticket(data.getTicket(), data.getUrl());
+    });
   }
 
   private static void checkEnvelope(Map<String, Object> error, String traceId) {

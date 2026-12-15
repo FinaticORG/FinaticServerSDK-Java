@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 6e52f604; infer environment from the API key prefix
+
+### Fixes
+
+- **mock:** mock accounts carry the now-required syncStatus
+- **examples:** use typed accounts in the examples
+- **ci:** remove unconditional dependency auto-enable (#10)
+- **ci:** stage release and spec-sync changes with plain git add -A
+
 ## 0.1.0
 
 First release of the Java server SDK, at parity with the Python and Node

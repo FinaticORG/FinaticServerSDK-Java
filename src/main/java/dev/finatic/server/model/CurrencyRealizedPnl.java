@@ -25,6 +25,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import dev.finatic.server.model.PeriodRealizedPnl;
+import dev.finatic.server.model.RealizedPnlCoverage;
 import dev.finatic.server.model.RealizedTrade;
 import dev.finatic.server.model.SymbolRealizedPnl;
 import dev.finatic.server.model.TradeStats;
@@ -42,6 +43,7 @@ import dev.finatic.server.ApiClient;
 @JsonPropertyOrder({
   CurrencyRealizedPnl.JSON_PROPERTY_BY_PERIOD,
   CurrencyRealizedPnl.JSON_PROPERTY_BY_SYMBOL,
+  CurrencyRealizedPnl.JSON_PROPERTY_COVERAGE,
   CurrencyRealizedPnl.JSON_PROPERTY_CURRENCY,
   CurrencyRealizedPnl.JSON_PROPERTY_FEES,
   CurrencyRealizedPnl.JSON_PROPERTY_GROSS_REALIZED_PNL,
@@ -60,16 +62,20 @@ public class CurrencyRealizedPnl {
   @jakarta.annotation.Nonnull
   private List<SymbolRealizedPnl> bySymbol = new ArrayList<>();
 
+  public static final String JSON_PROPERTY_COVERAGE = "coverage";
+  @jakarta.annotation.Nullable
+  private RealizedPnlCoverage coverage;
+
   public static final String JSON_PROPERTY_CURRENCY = "currency";
   @jakarta.annotation.Nullable
   private String currency;
 
   public static final String JSON_PROPERTY_FEES = "fees";
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   private BigDecimal fees;
 
   public static final String JSON_PROPERTY_GROSS_REALIZED_PNL = "grossRealizedPnl";
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   private BigDecimal grossRealizedPnl;
 
   public static final String JSON_PROPERTY_PARTIAL_REALIZED_PNL = "partialRealizedPnl";
@@ -77,7 +83,7 @@ public class CurrencyRealizedPnl {
   private BigDecimal partialRealizedPnl;
 
   public static final String JSON_PROPERTY_REALIZED_PNL = "realizedPnl";
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   private BigDecimal realizedPnl;
 
   public static final String JSON_PROPERTY_STATS = "stats";
@@ -155,6 +161,30 @@ public class CurrencyRealizedPnl {
   }
 
 
+  public CurrencyRealizedPnl coverage(@jakarta.annotation.Nullable RealizedPnlCoverage coverage) {
+    this.coverage = coverage;
+    return this;
+  }
+
+  /**
+   * Get coverage
+   * @return coverage
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_COVERAGE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public RealizedPnlCoverage getCoverage() {
+    return coverage;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_COVERAGE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setCoverage(@jakarta.annotation.Nullable RealizedPnlCoverage coverage) {
+    this.coverage = coverage;
+  }
+
+
   public CurrencyRealizedPnl currency(@jakarta.annotation.Nullable String currency) {
     this.currency = currency;
     return this;
@@ -179,7 +209,7 @@ public class CurrencyRealizedPnl {
   }
 
 
-  public CurrencyRealizedPnl fees(@jakarta.annotation.Nonnull BigDecimal fees) {
+  public CurrencyRealizedPnl fees(@jakarta.annotation.Nullable BigDecimal fees) {
     this.fees = fees;
     return this;
   }
@@ -188,22 +218,22 @@ public class CurrencyRealizedPnl {
    * Get fees
    * @return fees
    */
-  @jakarta.annotation.Nonnull
-  @JsonProperty(value = JSON_PROPERTY_FEES, required = true)
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_FEES, required = false)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public BigDecimal getFees() {
     return fees;
   }
 
 
-  @JsonProperty(value = JSON_PROPERTY_FEES, required = true)
+  @JsonProperty(value = JSON_PROPERTY_FEES, required = false)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setFees(@jakarta.annotation.Nonnull BigDecimal fees) {
+  public void setFees(@jakarta.annotation.Nullable BigDecimal fees) {
     this.fees = fees;
   }
 
 
-  public CurrencyRealizedPnl grossRealizedPnl(@jakarta.annotation.Nonnull BigDecimal grossRealizedPnl) {
+  public CurrencyRealizedPnl grossRealizedPnl(@jakarta.annotation.Nullable BigDecimal grossRealizedPnl) {
     this.grossRealizedPnl = grossRealizedPnl;
     return this;
   }
@@ -212,17 +242,17 @@ public class CurrencyRealizedPnl {
    * Get grossRealizedPnl
    * @return grossRealizedPnl
    */
-  @jakarta.annotation.Nonnull
-  @JsonProperty(value = JSON_PROPERTY_GROSS_REALIZED_PNL, required = true)
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_GROSS_REALIZED_PNL, required = false)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public BigDecimal getGrossRealizedPnl() {
     return grossRealizedPnl;
   }
 
 
-  @JsonProperty(value = JSON_PROPERTY_GROSS_REALIZED_PNL, required = true)
+  @JsonProperty(value = JSON_PROPERTY_GROSS_REALIZED_PNL, required = false)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setGrossRealizedPnl(@jakarta.annotation.Nonnull BigDecimal grossRealizedPnl) {
+  public void setGrossRealizedPnl(@jakarta.annotation.Nullable BigDecimal grossRealizedPnl) {
     this.grossRealizedPnl = grossRealizedPnl;
   }
 
@@ -251,26 +281,26 @@ public class CurrencyRealizedPnl {
   }
 
 
-  public CurrencyRealizedPnl realizedPnl(@jakarta.annotation.Nonnull BigDecimal realizedPnl) {
+  public CurrencyRealizedPnl realizedPnl(@jakarta.annotation.Nullable BigDecimal realizedPnl) {
     this.realizedPnl = realizedPnl;
     return this;
   }
 
   /**
-   * Net realized P&amp;L of reconciled instruments in the period.
+   * Get realizedPnl
    * @return realizedPnl
    */
-  @jakarta.annotation.Nonnull
-  @JsonProperty(value = JSON_PROPERTY_REALIZED_PNL, required = true)
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_REALIZED_PNL, required = false)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public BigDecimal getRealizedPnl() {
     return realizedPnl;
   }
 
 
-  @JsonProperty(value = JSON_PROPERTY_REALIZED_PNL, required = true)
+  @JsonProperty(value = JSON_PROPERTY_REALIZED_PNL, required = false)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setRealizedPnl(@jakarta.annotation.Nonnull BigDecimal realizedPnl) {
+  public void setRealizedPnl(@jakarta.annotation.Nullable BigDecimal realizedPnl) {
     this.realizedPnl = realizedPnl;
   }
 
@@ -345,6 +375,7 @@ public class CurrencyRealizedPnl {
     CurrencyRealizedPnl currencyRealizedPnl = (CurrencyRealizedPnl) o;
     return Objects.equals(this.byPeriod, currencyRealizedPnl.byPeriod) &&
         Objects.equals(this.bySymbol, currencyRealizedPnl.bySymbol) &&
+        Objects.equals(this.coverage, currencyRealizedPnl.coverage) &&
         Objects.equals(this.currency, currencyRealizedPnl.currency) &&
         Objects.equals(this.fees, currencyRealizedPnl.fees) &&
         Objects.equals(this.grossRealizedPnl, currencyRealizedPnl.grossRealizedPnl) &&
@@ -356,7 +387,7 @@ public class CurrencyRealizedPnl {
 
   @Override
   public int hashCode() {
-    return Objects.hash(byPeriod, bySymbol, currency, fees, grossRealizedPnl, partialRealizedPnl, realizedPnl, stats, trades);
+    return Objects.hash(byPeriod, bySymbol, coverage, currency, fees, grossRealizedPnl, partialRealizedPnl, realizedPnl, stats, trades);
   }
 
   @Override
@@ -365,6 +396,7 @@ public class CurrencyRealizedPnl {
     sb.append("class CurrencyRealizedPnl {\n");
     sb.append("    byPeriod: ").append(toIndentedString(byPeriod)).append("\n");
     sb.append("    bySymbol: ").append(toIndentedString(bySymbol)).append("\n");
+    sb.append("    coverage: ").append(toIndentedString(coverage)).append("\n");
     sb.append("    currency: ").append(toIndentedString(currency)).append("\n");
     sb.append("    fees: ").append(toIndentedString(fees)).append("\n");
     sb.append("    grossRealizedPnl: ").append(toIndentedString(grossRealizedPnl)).append("\n");
@@ -437,6 +469,11 @@ public class CurrencyRealizedPnl {
           "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix))));
         }
       }
+    }
+
+    // add `coverage` to the URL query string
+    if (getCoverage() != null) {
+      joiner.add(getCoverage().toUrlQueryString(prefix + "coverage" + suffix));
     }
 
     // add `currency` to the URL query string

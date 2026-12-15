@@ -48,6 +48,7 @@ import dev.finatic.server.ApiClient;
   ValueHistoryPoint.JSON_PROPERTY_NET_EXTERNAL_FLOWS,
   ValueHistoryPoint.JSON_PROPERTY_OBSERVED_TOTAL_VALUE,
   ValueHistoryPoint.JSON_PROPERTY_PARTIAL,
+  ValueHistoryPoint.JSON_PROPERTY_RECONSTRUCTED,
   ValueHistoryPoint.JSON_PROPERTY_REMOVED_ACCOUNTS,
   ValueHistoryPoint.JSON_PROPERTY_REMOVED_VALUE,
   ValueHistoryPoint.JSON_PROPERTY_SOURCE,
@@ -95,6 +96,10 @@ public class ValueHistoryPoint {
   public static final String JSON_PROPERTY_PARTIAL = "partial";
   @jakarta.annotation.Nullable
   private Boolean partial = false;
+
+  public static final String JSON_PROPERTY_RECONSTRUCTED = "reconstructed";
+  @jakarta.annotation.Nullable
+  private Boolean reconstructed = false;
 
   public static final String JSON_PROPERTY_REMOVED_ACCOUNTS = "removedAccounts";
   @jakarta.annotation.Nullable
@@ -404,6 +409,30 @@ public class ValueHistoryPoint {
   }
 
 
+  public ValueHistoryPoint reconstructed(@jakarta.annotation.Nullable Boolean reconstructed) {
+    this.reconstructed = reconstructed;
+    return this;
+  }
+
+  /**
+   * True when the point includes reconstructed values (source is reconstructed or mixed). Charts should mark these days.
+   * @return reconstructed
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_RECONSTRUCTED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getReconstructed() {
+    return reconstructed;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_RECONSTRUCTED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setReconstructed(@jakarta.annotation.Nullable Boolean reconstructed) {
+    this.reconstructed = reconstructed;
+  }
+
+
   public ValueHistoryPoint removedAccounts(@jakarta.annotation.Nullable Integer removedAccounts) {
     this.removedAccounts = removedAccounts;
     return this;
@@ -546,6 +575,7 @@ public class ValueHistoryPoint {
         Objects.equals(this.netExternalFlows, valueHistoryPoint.netExternalFlows) &&
         Objects.equals(this.observedTotalValue, valueHistoryPoint.observedTotalValue) &&
         Objects.equals(this.partial, valueHistoryPoint.partial) &&
+        Objects.equals(this.reconstructed, valueHistoryPoint.reconstructed) &&
         Objects.equals(this.removedAccounts, valueHistoryPoint.removedAccounts) &&
         Objects.equals(this.removedValue, valueHistoryPoint.removedValue) &&
         Objects.equals(this.source, valueHistoryPoint.source) &&
@@ -555,7 +585,7 @@ public class ValueHistoryPoint {
 
   @Override
   public int hashCode() {
-    return Objects.hash(accounts, buyingPower, carriedAccounts, cash, date, missingAccountIds, missingAccounts, netExternalFlows, observedTotalValue, partial, removedAccounts, removedValue, source, sourceSyncedAt, totalValue);
+    return Objects.hash(accounts, buyingPower, carriedAccounts, cash, date, missingAccountIds, missingAccounts, netExternalFlows, observedTotalValue, partial, reconstructed, removedAccounts, removedValue, source, sourceSyncedAt, totalValue);
   }
 
   @Override
@@ -572,6 +602,7 @@ public class ValueHistoryPoint {
     sb.append("    netExternalFlows: ").append(toIndentedString(netExternalFlows)).append("\n");
     sb.append("    observedTotalValue: ").append(toIndentedString(observedTotalValue)).append("\n");
     sb.append("    partial: ").append(toIndentedString(partial)).append("\n");
+    sb.append("    reconstructed: ").append(toIndentedString(reconstructed)).append("\n");
     sb.append("    removedAccounts: ").append(toIndentedString(removedAccounts)).append("\n");
     sb.append("    removedValue: ").append(toIndentedString(removedValue)).append("\n");
     sb.append("    source: ").append(toIndentedString(source)).append("\n");
@@ -676,6 +707,11 @@ public class ValueHistoryPoint {
     // add `partial` to the URL query string
     if (getPartial() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%spartial%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPartial()))));
+    }
+
+    // add `reconstructed` to the URL query string
+    if (getReconstructed() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sreconstructed%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getReconstructed()))));
     }
 
     // add `removedAccounts` to the URL query string

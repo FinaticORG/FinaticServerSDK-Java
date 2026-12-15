@@ -12,11 +12,11 @@ Maven:
 <dependency>
   <groupId>dev.finatic</groupId>
   <artifactId>finatic-server</artifactId>
-  <version>0.1.0</version>
+  <version>0.4.0</version>
 </dependency>
 ```
 
-Gradle: `implementation("dev.finatic:finatic-server:0.1.0")`
+Gradle: `implementation("dev.finatic:finatic-server:0.4.0")`
 
 Requires Java 17 or newer. Uses `java.net.http` and Jackson; no other runtime
 dependencies.
@@ -85,14 +85,20 @@ commands take an `Idempotency-Key`; set one so the call is safe to retry:
 ```java
 AccountOrderPayload order = new AccountOrderPayload()
     .putAdditionalProperty("symbol", "AAPL")
+    .putAdditionalProperty("assetType", "equity")
     .putAdditionalProperty("orderType", "market")
-    .putAdditionalProperty("quantity", 1)
-    .putAdditionalProperty("side", "buy"); // provider-specific fields pass through as-is
+    .putAdditionalProperty("action", "buy")
+    .putAdditionalProperty("orderQty", 1)
+    .putAdditionalProperty("timeInForce", "day"); // fields are per account: GET /api/v1/accounts/{id}/order-schema
 finatic.accounts().placeOrder(UUID.fromString(accountId), "partner-order-123",
     new AccountOrderCommandRequest().order(order), null);
 ```
 
 The body goes out as `{"order": {...}}`.
+
+Generated calls throw the generated `ApiException`; wrap it with
+`FinaticApiException.from(e)` to get the typed error (`getStatusCode()`,
+`getCode()`, `getField()`, `getTraceId()`, `getDetails()`).
 
 ## Embed Connect
 

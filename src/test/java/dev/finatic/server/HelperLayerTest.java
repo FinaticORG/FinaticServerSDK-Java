@@ -39,6 +39,25 @@ class HelperLayerTest {
   }
 
   @Test
+  void fieldFromDetailsErrorsLoc() {
+    FinaticApiException e = parse(api(422, "{\"trace_id\":\"t1\",\"error\":{\"type\":\"VALIDATION\",\"code\":\"VALIDATION_ERROR\","
+        + "\"message\":\"Invalid order payload for broker: assetType: Field required\",\"status\":422,"
+        + "\"details\":{\"errors\":[{\"type\":\"missing\",\"loc\":[\"assetType\"],\"msg\":\"Field required\"}]}}}", Map.of()));
+    assertEquals("assetType", e.getField());
+    assertEquals("t1", e.getTraceId());
+    assertEquals(422, e.getStatusCode());
+  }
+
+  @Test
+  void publicFromConvertsGeneratedException() {
+    ApiException ex = new ApiException(422, "x", java.net.http.HttpHeaders.of(Map.of(), (a, b) -> true),
+        "{\"trace_id\":\"t9\",\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"m\",\"details\":{\"errors\":[{\"loc\":[\"body\",\"qty\"]}]}}}");
+    FinaticApiException e = FinaticApiException.from(ex);
+    assertEquals("body.qty", e.getField());
+    assertEquals("t9", e.getTraceId());
+  }
+
+  @Test
   void nonEnvelopeBodiesStillSurface() {
     FinaticApiException e = parse(api(502, "<html>bad gateway</html>", Map.of()));
     assertEquals(502, e.getStatusCode());

@@ -25,10 +25,14 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import dev.finatic.server.model.CurrencyAllocation;
+import dev.finatic.server.model.TotalvaluebycurrencyValue;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -40,7 +44,10 @@ import dev.finatic.server.ApiClient;
   AccountAllocation.JSON_PROPERTY_AS_OF_DATE,
   AccountAllocation.JSON_PROPERTY_CURRENCIES,
   AccountAllocation.JSON_PROPERTY_OLDEST_SNAPSHOT_DATE,
-  AccountAllocation.JSON_PROPERTY_SCOPE
+  AccountAllocation.JSON_PROPERTY_SCOPE,
+  AccountAllocation.JSON_PROPERTY_TOTAL_CURRENCY,
+  AccountAllocation.JSON_PROPERTY_TOTAL_VALUE,
+  AccountAllocation.JSON_PROPERTY_TOTAL_VALUE_BY_CURRENCY
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
 public class AccountAllocation {
@@ -98,6 +105,18 @@ public class AccountAllocation {
   public static final String JSON_PROPERTY_SCOPE = "scope";
   @jakarta.annotation.Nonnull
   private ScopeEnum scope;
+
+  public static final String JSON_PROPERTY_TOTAL_CURRENCY = "totalCurrency";
+  @jakarta.annotation.Nullable
+  private String totalCurrency;
+
+  public static final String JSON_PROPERTY_TOTAL_VALUE = "totalValue";
+  @jakarta.annotation.Nullable
+  private BigDecimal totalValue;
+
+  public static final String JSON_PROPERTY_TOTAL_VALUE_BY_CURRENCY = "totalValueByCurrency";
+  @jakarta.annotation.Nullable
+  private Map<String, TotalvaluebycurrencyValue> totalValueByCurrency = new HashMap<>();
 
   public AccountAllocation() { 
   }
@@ -206,6 +225,86 @@ public class AccountAllocation {
   }
 
 
+  public AccountAllocation totalCurrency(@jakarta.annotation.Nullable String totalCurrency) {
+    this.totalCurrency = totalCurrency;
+    return this;
+  }
+
+  /**
+   * Get totalCurrency
+   * @return totalCurrency
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_TOTAL_CURRENCY, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getTotalCurrency() {
+    return totalCurrency;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_TOTAL_CURRENCY, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTotalCurrency(@jakarta.annotation.Nullable String totalCurrency) {
+    this.totalCurrency = totalCurrency;
+  }
+
+
+  public AccountAllocation totalValue(@jakarta.annotation.Nullable BigDecimal totalValue) {
+    this.totalValue = totalValue;
+    return this;
+  }
+
+  /**
+   * Get totalValue
+   * @return totalValue
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_TOTAL_VALUE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public BigDecimal getTotalValue() {
+    return totalValue;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_TOTAL_VALUE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTotalValue(@jakarta.annotation.Nullable BigDecimal totalValue) {
+    this.totalValue = totalValue;
+  }
+
+
+  public AccountAllocation totalValueByCurrency(@jakarta.annotation.Nullable Map<String, TotalvaluebycurrencyValue> totalValueByCurrency) {
+    this.totalValueByCurrency = totalValueByCurrency;
+    return this;
+  }
+
+  public AccountAllocation putTotalValueByCurrencyItem(String key, TotalvaluebycurrencyValue totalValueByCurrencyItem) {
+    if (this.totalValueByCurrency == null) {
+      this.totalValueByCurrency = new HashMap<>();
+    }
+    this.totalValueByCurrency.put(key, totalValueByCurrencyItem);
+    return this;
+  }
+
+  /**
+   * Total value per currency (key &#39;unknown&#39; when the broker gave none); null for a partial currency. Never converted or added across currencies.
+   * @return totalValueByCurrency
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_TOTAL_VALUE_BY_CURRENCY, required = false)
+  @JsonInclude(content = JsonInclude.Include.ALWAYS, value = JsonInclude.Include.USE_DEFAULTS)
+  public Map<String, TotalvaluebycurrencyValue> getTotalValueByCurrency() {
+    return totalValueByCurrency;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_TOTAL_VALUE_BY_CURRENCY, required = false)
+  @JsonInclude(content = JsonInclude.Include.ALWAYS, value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTotalValueByCurrency(@jakarta.annotation.Nullable Map<String, TotalvaluebycurrencyValue> totalValueByCurrency) {
+    this.totalValueByCurrency = totalValueByCurrency;
+  }
+
+
   /**
    * Return true if this AccountAllocation object is equal to o.
    */
@@ -221,12 +320,15 @@ public class AccountAllocation {
     return Objects.equals(this.asOfDate, accountAllocation.asOfDate) &&
         Objects.equals(this.currencies, accountAllocation.currencies) &&
         Objects.equals(this.oldestSnapshotDate, accountAllocation.oldestSnapshotDate) &&
-        Objects.equals(this.scope, accountAllocation.scope);
+        Objects.equals(this.scope, accountAllocation.scope) &&
+        Objects.equals(this.totalCurrency, accountAllocation.totalCurrency) &&
+        Objects.equals(this.totalValue, accountAllocation.totalValue) &&
+        Objects.equals(this.totalValueByCurrency, accountAllocation.totalValueByCurrency);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(asOfDate, currencies, oldestSnapshotDate, scope);
+    return Objects.hash(asOfDate, currencies, oldestSnapshotDate, scope, totalCurrency, totalValue, totalValueByCurrency);
   }
 
   @Override
@@ -237,6 +339,9 @@ public class AccountAllocation {
     sb.append("    currencies: ").append(toIndentedString(currencies)).append("\n");
     sb.append("    oldestSnapshotDate: ").append(toIndentedString(oldestSnapshotDate)).append("\n");
     sb.append("    scope: ").append(toIndentedString(scope)).append("\n");
+    sb.append("    totalCurrency: ").append(toIndentedString(totalCurrency)).append("\n");
+    sb.append("    totalValue: ").append(toIndentedString(totalValue)).append("\n");
+    sb.append("    totalValueByCurrency: ").append(toIndentedString(totalValueByCurrency)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -307,6 +412,26 @@ public class AccountAllocation {
     // add `scope` to the URL query string
     if (getScope() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sscope%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getScope()))));
+    }
+
+    // add `totalCurrency` to the URL query string
+    if (getTotalCurrency() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%stotalCurrency%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTotalCurrency()))));
+    }
+
+    // add `totalValue` to the URL query string
+    if (getTotalValue() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%stotalValue%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTotalValue()))));
+    }
+
+    // add `totalValueByCurrency` to the URL query string
+    if (getTotalValueByCurrency() != null) {
+      for (String _key : getTotalValueByCurrency().keySet()) {
+        if (getTotalValueByCurrency().get(_key) != null) {
+          joiner.add(getTotalValueByCurrency().get(_key).toUrlQueryString(String.format(java.util.Locale.ROOT, "%stotalValueByCurrency%s%s", prefix, suffix,
+              "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, _key, containerSuffix))));
+        }
+      }
     }
 
     return joiner.toString();

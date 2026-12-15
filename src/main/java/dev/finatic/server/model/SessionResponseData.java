@@ -37,6 +37,7 @@ import dev.finatic.server.ApiClient;
 @JsonPropertyOrder({
   SessionResponseData.JSON_PROPERTY_COMPANY_ID,
   SessionResponseData.JSON_PROPERTY_EXPIRES_AT,
+  SessionResponseData.JSON_PROPERTY_MT_INGEST_ORIGIN,
   SessionResponseData.JSON_PROPERTY_PORTAL_CONNECTION_MANAGEMENT_PENDING,
   SessionResponseData.JSON_PROPERTY_PROVIDED_USER_ID_REJECTED,
   SessionResponseData.JSON_PROPERTY_SESSION_ID,
@@ -52,6 +53,10 @@ public class SessionResponseData {
   public static final String JSON_PROPERTY_EXPIRES_AT = "expires_at";
   @jakarta.annotation.Nonnull
   private OffsetDateTime expiresAt;
+
+  public static final String JSON_PROPERTY_MT_INGEST_ORIGIN = "mt_ingest_origin";
+  @jakarta.annotation.Nullable
+  private String mtIngestOrigin;
 
   public static final String JSON_PROPERTY_PORTAL_CONNECTION_MANAGEMENT_PENDING = "portal_connection_management_pending";
   @jakarta.annotation.Nullable
@@ -121,6 +126,30 @@ public class SessionResponseData {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setExpiresAt(@jakarta.annotation.Nonnull OffsetDateTime expiresAt) {
     this.expiresAt = expiresAt;
+  }
+
+
+  public SessionResponseData mtIngestOrigin(@jakarta.annotation.Nullable String mtIngestOrigin) {
+    this.mtIngestOrigin = mtIngestOrigin;
+    return this;
+  }
+
+  /**
+   * Get mtIngestOrigin
+   * @return mtIngestOrigin
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_MT_INGEST_ORIGIN, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getMtIngestOrigin() {
+    return mtIngestOrigin;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_MT_INGEST_ORIGIN, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setMtIngestOrigin(@jakarta.annotation.Nullable String mtIngestOrigin) {
+    this.mtIngestOrigin = mtIngestOrigin;
   }
 
 
@@ -258,6 +287,7 @@ public class SessionResponseData {
     SessionResponseData sessionResponseData = (SessionResponseData) o;
     return Objects.equals(this.companyId, sessionResponseData.companyId) &&
         Objects.equals(this.expiresAt, sessionResponseData.expiresAt) &&
+        Objects.equals(this.mtIngestOrigin, sessionResponseData.mtIngestOrigin) &&
         Objects.equals(this.portalConnectionManagementPending, sessionResponseData.portalConnectionManagementPending) &&
         Objects.equals(this.providedUserIdRejected, sessionResponseData.providedUserIdRejected) &&
         Objects.equals(this.sessionId, sessionResponseData.sessionId) &&
@@ -267,7 +297,7 @@ public class SessionResponseData {
 
   @Override
   public int hashCode() {
-    return Objects.hash(companyId, expiresAt, portalConnectionManagementPending, providedUserIdRejected, sessionId, status, userId);
+    return Objects.hash(companyId, expiresAt, mtIngestOrigin, portalConnectionManagementPending, providedUserIdRejected, sessionId, status, userId);
   }
 
   @Override
@@ -276,6 +306,7 @@ public class SessionResponseData {
     sb.append("class SessionResponseData {\n");
     sb.append("    companyId: ").append(toIndentedString(companyId)).append("\n");
     sb.append("    expiresAt: ").append(toIndentedString(expiresAt)).append("\n");
+    sb.append("    mtIngestOrigin: ").append(toIndentedString(mtIngestOrigin)).append("\n");
     sb.append("    portalConnectionManagementPending: ").append(toIndentedString(portalConnectionManagementPending)).append("\n");
     sb.append("    providedUserIdRejected: ").append(toIndentedString(providedUserIdRejected)).append("\n");
     sb.append("    sessionId: ").append(toIndentedString(sessionId)).append("\n");
@@ -336,6 +367,11 @@ public class SessionResponseData {
     // add `expires_at` to the URL query string
     if (getExpiresAt() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sexpires_at%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getExpiresAt()))));
+    }
+
+    // add `mt_ingest_origin` to the URL query string
+    if (getMtIngestOrigin() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%smt_ingest_origin%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMtIngestOrigin()))));
     }
 
     // add `portal_connection_management_pending` to the URL query string

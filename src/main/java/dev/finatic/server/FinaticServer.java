@@ -16,6 +16,10 @@ import dev.finatic.server.model.FDXBrokerOrderFillListEnvelope;
 import dev.finatic.server.model.FDXBrokerOrderListEnvelope;
 import dev.finatic.server.model.FDXBrokerPosition;
 import dev.finatic.server.model.FDXBrokerPositionListEnvelope;
+import dev.finatic.server.model.FDXV1Balance;
+import dev.finatic.server.model.FDXV1BalanceListEnvelope;
+import dev.finatic.server.model.FDXV1Transaction;
+import dev.finatic.server.model.FDXV1TransactionListEnvelope;
 import dev.finatic.server.model.ObjectListEnvelope;
 import dev.finatic.server.model.PortalUrlResponseEnvelope;
 import dev.finatic.server.model.SessionResponseData;
@@ -65,7 +69,7 @@ public final class FinaticServer {
 
   private FinaticServer(Builder b) {
     this.apiKey = Objects.requireNonNull(b.apiKey, "apiKey");
-    this.environment = b.environment;
+    this.environment = Environment.resolve(this.apiKey, b.environment);
     int retries = b.maxRetries != null ? b.maxRetries : envRetries();
     HttpClient base = b.httpClient != null ? b.httpClient : HttpClient.newHttpClient();
     this.httpClient = new RetryingHttpClient(base, retries).requestFilter(this::withApiKey);
@@ -160,7 +164,11 @@ public final class FinaticServer {
 
     /** Another API host (default https://api.finatic.dev). */
     public Builder baseUrl(String baseUrl) { this.baseUrl = Objects.requireNonNull(baseUrl); return this; }
-    /** Sends {@code X-Finatic-Environment} on every request. */
+    /**
+     * Sends {@code X-Finatic-Environment} on every request. Optional: defaults to the
+     * {@code FINATIC_API_ENVIRONMENT} variable, then the key prefix ({@code fntc_sandbox_} is
+     * sandbox), then live.
+     */
     public Builder environment(Environment environment) { this.environment = environment; return this; }
     /** Retries after the first attempt (default 3, or FINATIC_MAX_RETRIES; 0 disables). */
     public Builder maxRetries(int maxRetries) { this.maxRetries = maxRetries; return this; }
@@ -324,15 +332,25 @@ public final class FinaticServer {
   }
 
   /** Every balance row of an account. */
-  public Pagination.Paged<Map<String, Object>> iterateBalances(String accountId, int limit) {
+  public Pagination.Paged<FDXV1Balance> iterateBalances(String accountId, int limit) {
     UUID id = UUID.fromString(accountId);
-    return Pagination.byPageToken(token -> objectPage(call(() -> accounts.listBalances(id, limitOf(limit), null, token, null))));
+    return Pagination.byPageToken(token -> {
+      FDXV1BalanceListEnvelope r = call(() -> accounts.listBalances(id, limitOf(limit), null, token, null));
+      checkEnvelope(r.getError(), r.getTraceId());
+      return r.getSuccess() == null ? new Pagination.Page<>(null, null)
+          : new Pagination.Page<>(r.getSuccess().getData(), r.getSuccess().getMeta());
+    });
   }
 
   /** Every transaction of an account. */
-  public Pagination.Paged<Map<String, Object>> iterateTransactions(String accountId, int limit) {
+  public Pagination.Paged<FDXV1Transaction> iterateTransactions(String accountId, int limit) {
     UUID id = UUID.fromString(accountId);
-    return Pagination.byPageToken(token -> objectPage(call(() -> accounts.listTransactions(id, limitOf(limit), null, null, null, token, null))));
+    return Pagination.byPageToken(token -> {
+      FDXV1TransactionListEnvelope r = call(() -> accounts.listTransactions(id, limitOf(limit), null, null, null, token, null));
+      checkEnvelope(r.getError(), r.getTraceId());
+      return r.getSuccess() == null ? new Pagination.Page<>(null, null)
+          : new Pagination.Page<>(r.getSuccess().getData(), r.getSuccess().getMeta());
+    });
   }
 
   /** Every row of an account resource ({@code GET /api/v1/accounts/{accountId}/{resource}}). */

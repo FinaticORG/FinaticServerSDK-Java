@@ -24,7 +24,8 @@ public final class WebhookEventTypes {
       "order.fill.created",
       "order.filled",
       "order.rejected",
-      "order.updated");
+      "order.updated",
+      "user.merged");
 
   private WebhookEventTypes() {}
 }

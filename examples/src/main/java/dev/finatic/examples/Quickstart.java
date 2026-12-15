@@ -6,7 +6,7 @@ import dev.finatic.server.FinaticServer;
 import dev.finatic.server.PortalOptions;
 import dev.finatic.server.Session;
 import dev.finatic.server.model.FDXBrokerPosition;
-import java.util.Map;
+import dev.finatic.server.model.FDXV1Account;
 
 /** Quick start: mint a token for a Client SDK, start a session, read accounts. FINATIC_API_KEY=fntc_sandbox_... */
 public final class Quickstart {
@@ -31,8 +31,8 @@ public final class Quickstart {
     if (!session.isAuthenticated()) {
       throw new IllegalStateException("session is " + session.getStatus() + ", not authenticated");
     }
-    for (Map<String, Object> account : finatic.accounts().listAccounts(null).getSuccess().getData()) {
-      String accountId = (String) account.get("accountId");
+    for (FDXV1Account account : finatic.accounts().listAccounts(null).getSuccess().getData()) {
+      String accountId = account.getAccountId();
       System.out.println("account " + accountId);
       for (FDXBrokerPosition position : finatic.iteratePositions(accountId, 0)) {
         System.out.println("  position " + position.getSecurityId() + " " + position.getQuantity());

@@ -85,7 +85,9 @@ public class FDXWebhookSubscriptionUpdate {
     
     ORDER_REJECTED(String.valueOf("order.rejected")),
     
-    CONNECTION_REAUTH_REQUIRED(String.valueOf("connection.reauth.required"));
+    CONNECTION_REAUTH_REQUIRED(String.valueOf("connection.reauth.required")),
+    
+    USER_MERGED(String.valueOf("user.merged"));
 
     private String value;
 

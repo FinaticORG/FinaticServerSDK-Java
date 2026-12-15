@@ -617,7 +617,7 @@ public class AccountsApi {
 
   /**
    * Get Account Realized Pnl
-   * One account&#39;s realized P&amp;L and trade statistics (FIFO over its fills).  Needs the ORDERS and POSITIONS data clusters.
+   * One account&#39;s ESTIMATED realized P&amp;L and trade statistics (FIFO).  Computed from the fills Finatic holds (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;), with &#x60;&#x60;coverage&#x60;&#x60; and &#x60;&#x60;unreconciledInstruments&#x60;&#x60; as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
@@ -631,7 +631,7 @@ public class AccountsApi {
 
   /**
    * Get Account Realized Pnl
-   * One account&#39;s realized P&amp;L and trade statistics (FIFO over its fills).  Needs the ORDERS and POSITIONS data clusters.
+   * One account&#39;s ESTIMATED realized P&amp;L and trade statistics (FIFO).  Computed from the fills Finatic holds (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;), with &#x60;&#x60;coverage&#x60;&#x60; and &#x60;&#x60;unreconciledInstruments&#x60;&#x60; as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
@@ -647,7 +647,7 @@ public class AccountsApi {
 
   /**
    * Get Account Realized Pnl
-   * One account&#39;s realized P&amp;L and trade statistics (FIFO over its fills).  Needs the ORDERS and POSITIONS data clusters.
+   * One account&#39;s ESTIMATED realized P&amp;L and trade statistics (FIFO).  Computed from the fills Finatic holds (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;), with &#x60;&#x60;coverage&#x60;&#x60; and &#x60;&#x60;unreconciledInstruments&#x60;&#x60; as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
@@ -661,7 +661,7 @@ public class AccountsApi {
 
   /**
    * Get Account Realized Pnl
-   * One account&#39;s realized P&amp;L and trade statistics (FIFO over its fills).  Needs the ORDERS and POSITIONS data clusters.
+   * One account&#39;s ESTIMATED realized P&amp;L and trade statistics (FIFO).  Computed from the fills Finatic holds (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;), with &#x60;&#x60;coverage&#x60;&#x60; and &#x60;&#x60;unreconciledInstruments&#x60;&#x60; as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
@@ -1082,53 +1082,57 @@ public class AccountsApi {
 
   /**
    * Get Accounts Allocation
-   * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX. Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
+   * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (&#x60;&#x60;totalValueByCurrency&#x60;&#x60;; &#x60;&#x60;totalValue&#x60;&#x60; only when one currency is involved; &#x60;&#x60;cash&#x60;&#x60; is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
    * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return AccountAllocationEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountAllocationEnvelope getAllocation(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getAllocation(asOf, xFinaticEnvironment, null);
+  public AccountAllocationEnvelope getAllocation(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAllocation(asOf, accountMode, xFinaticEnvironment, null);
   }
 
   /**
    * Get Accounts Allocation
-   * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX. Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
+   * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (&#x60;&#x60;totalValueByCurrency&#x60;&#x60;; &#x60;&#x60;totalValue&#x60;&#x60; only when one currency is involved; &#x60;&#x60;cash&#x60;&#x60; is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
    * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return AccountAllocationEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountAllocationEnvelope getAllocation(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    ApiResponse<AccountAllocationEnvelope> localVarResponse = getAllocationWithHttpInfo(asOf, xFinaticEnvironment, headers);
+  public AccountAllocationEnvelope getAllocation(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<AccountAllocationEnvelope> localVarResponse = getAllocationWithHttpInfo(asOf, accountMode, xFinaticEnvironment, headers);
     return localVarResponse.getData();
   }
 
   /**
    * Get Accounts Allocation
-   * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX. Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
+   * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (&#x60;&#x60;totalValueByCurrency&#x60;&#x60;; &#x60;&#x60;totalValue&#x60;&#x60; only when one currency is involved; &#x60;&#x60;cash&#x60;&#x60; is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
    * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;AccountAllocationEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountAllocationEnvelope> getAllocationWithHttpInfo(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getAllocationWithHttpInfo(asOf, xFinaticEnvironment, null);
+  public ApiResponse<AccountAllocationEnvelope> getAllocationWithHttpInfo(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAllocationWithHttpInfo(asOf, accountMode, xFinaticEnvironment, null);
   }
 
   /**
    * Get Accounts Allocation
-   * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX. Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
+   * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (&#x60;&#x60;totalValueByCurrency&#x60;&#x60;; &#x60;&#x60;totalValue&#x60;&#x60; only when one currency is involved; &#x60;&#x60;cash&#x60;&#x60; is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
    * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;AccountAllocationEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountAllocationEnvelope> getAllocationWithHttpInfo(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getAllocationRequestBuilder(asOf, xFinaticEnvironment, headers);
+  public ApiResponse<AccountAllocationEnvelope> getAllocationWithHttpInfo(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getAllocationRequestBuilder(asOf, accountMode, xFinaticEnvironment, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1175,7 +1179,7 @@ public class AccountsApi {
     }
   }
 
-  private HttpRequest.Builder getAllocationRequestBuilder(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getAllocationRequestBuilder(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -1186,6 +1190,8 @@ public class AccountsApi {
     String localVarQueryParameterBaseName;
     localVarQueryParameterBaseName = "asOf";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("asOf", asOf));
+    localVarQueryParameterBaseName = "accountMode";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("accountMode", accountMode));
 
     if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
       StringJoiner queryJoiner = new StringJoiner("&");
@@ -1505,57 +1511,61 @@ public class AccountsApi {
 
   /**
    * Get Accounts Realized Pnl
-   * Realized P&amp;L and trade statistics of every account the session can read.  FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency. An instrument whose fills do not reconcile with the quantity held now is reported separately (partialRealizedPnl), and futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
+   * Realized P&amp;L and trade statistics of every account the session can read.  An ESTIMATE (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;): FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency, never converted. &#x60;&#x60;coverage&#x60;&#x60; says how many fills and instruments are included, the date range covered, whether coverage is &#x60;&#x60;sufficient&#x60;&#x60; for a headline, and lists &#x60;&#x60;unreconciledInstruments&#x60;&#x60; (fills-derived quantity or cost basis does not match the broker&#39;s): they are excluded from the totals and reported separately. &#x60;&#x60;realizedPnl&#x60;&#x60; is set only for a single currency, otherwise read &#x60;&#x60;realizedPnlByCurrency&#x60;&#x60;. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return AccountRealizedPnlEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountRealizedPnlEnvelope getRealizedPnl(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getRealizedPnl(startDate, endDate, xFinaticEnvironment, null);
+  public AccountRealizedPnlEnvelope getRealizedPnl(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getRealizedPnl(startDate, endDate, accountMode, xFinaticEnvironment, null);
   }
 
   /**
    * Get Accounts Realized Pnl
-   * Realized P&amp;L and trade statistics of every account the session can read.  FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency. An instrument whose fills do not reconcile with the quantity held now is reported separately (partialRealizedPnl), and futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
+   * Realized P&amp;L and trade statistics of every account the session can read.  An ESTIMATE (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;): FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency, never converted. &#x60;&#x60;coverage&#x60;&#x60; says how many fills and instruments are included, the date range covered, whether coverage is &#x60;&#x60;sufficient&#x60;&#x60; for a headline, and lists &#x60;&#x60;unreconciledInstruments&#x60;&#x60; (fills-derived quantity or cost basis does not match the broker&#39;s): they are excluded from the totals and reported separately. &#x60;&#x60;realizedPnl&#x60;&#x60; is set only for a single currency, otherwise read &#x60;&#x60;realizedPnlByCurrency&#x60;&#x60;. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return AccountRealizedPnlEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountRealizedPnlEnvelope getRealizedPnl(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    ApiResponse<AccountRealizedPnlEnvelope> localVarResponse = getRealizedPnlWithHttpInfo(startDate, endDate, xFinaticEnvironment, headers);
+  public AccountRealizedPnlEnvelope getRealizedPnl(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<AccountRealizedPnlEnvelope> localVarResponse = getRealizedPnlWithHttpInfo(startDate, endDate, accountMode, xFinaticEnvironment, headers);
     return localVarResponse.getData();
   }
 
   /**
    * Get Accounts Realized Pnl
-   * Realized P&amp;L and trade statistics of every account the session can read.  FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency. An instrument whose fills do not reconcile with the quantity held now is reported separately (partialRealizedPnl), and futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
+   * Realized P&amp;L and trade statistics of every account the session can read.  An ESTIMATE (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;): FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency, never converted. &#x60;&#x60;coverage&#x60;&#x60; says how many fills and instruments are included, the date range covered, whether coverage is &#x60;&#x60;sufficient&#x60;&#x60; for a headline, and lists &#x60;&#x60;unreconciledInstruments&#x60;&#x60; (fills-derived quantity or cost basis does not match the broker&#39;s): they are excluded from the totals and reported separately. &#x60;&#x60;realizedPnl&#x60;&#x60; is set only for a single currency, otherwise read &#x60;&#x60;realizedPnlByCurrency&#x60;&#x60;. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;AccountRealizedPnlEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountRealizedPnlEnvelope> getRealizedPnlWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getRealizedPnlWithHttpInfo(startDate, endDate, xFinaticEnvironment, null);
+  public ApiResponse<AccountRealizedPnlEnvelope> getRealizedPnlWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getRealizedPnlWithHttpInfo(startDate, endDate, accountMode, xFinaticEnvironment, null);
   }
 
   /**
    * Get Accounts Realized Pnl
-   * Realized P&amp;L and trade statistics of every account the session can read.  FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency. An instrument whose fills do not reconcile with the quantity held now is reported separately (partialRealizedPnl), and futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
+   * Realized P&amp;L and trade statistics of every account the session can read.  An ESTIMATE (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;): FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency, never converted. &#x60;&#x60;coverage&#x60;&#x60; says how many fills and instruments are included, the date range covered, whether coverage is &#x60;&#x60;sufficient&#x60;&#x60; for a headline, and lists &#x60;&#x60;unreconciledInstruments&#x60;&#x60; (fills-derived quantity or cost basis does not match the broker&#39;s): they are excluded from the totals and reported separately. &#x60;&#x60;realizedPnl&#x60;&#x60; is set only for a single currency, otherwise read &#x60;&#x60;realizedPnlByCurrency&#x60;&#x60;. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;AccountRealizedPnlEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountRealizedPnlEnvelope> getRealizedPnlWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getRealizedPnlRequestBuilder(startDate, endDate, xFinaticEnvironment, headers);
+  public ApiResponse<AccountRealizedPnlEnvelope> getRealizedPnlWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getRealizedPnlRequestBuilder(startDate, endDate, accountMode, xFinaticEnvironment, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1602,7 +1612,7 @@ public class AccountsApi {
     }
   }
 
-  private HttpRequest.Builder getRealizedPnlRequestBuilder(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getRealizedPnlRequestBuilder(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -1615,6 +1625,8 @@ public class AccountsApi {
     localVarQueryParams.addAll(ApiClient.parameterToPairs("startDate", startDate));
     localVarQueryParameterBaseName = "endDate";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("endDate", endDate));
+    localVarQueryParameterBaseName = "accountMode";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("accountMode", accountMode));
 
     if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
       StringJoiner queryJoiner = new StringJoiner("&");
@@ -1771,61 +1783,65 @@ public class AccountsApi {
 
   /**
    * Get Accounts Value History
-   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency). Days without a snapshot are null, never filled. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Needs the BALANCES data cluster on each account&#39;s grant.
+   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
    * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
    * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
    * @param groupBy Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return AccountValueHistoryEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountValueHistoryEnvelope getValueHistory(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getValueHistory(startDate, endDate, groupBy, xFinaticEnvironment, null);
+  public AccountValueHistoryEnvelope getValueHistory(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getValueHistory(startDate, endDate, groupBy, accountMode, xFinaticEnvironment, null);
   }
 
   /**
    * Get Accounts Value History
-   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency). Days without a snapshot are null, never filled. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Needs the BALANCES data cluster on each account&#39;s grant.
+   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
    * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
    * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
    * @param groupBy Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return AccountValueHistoryEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountValueHistoryEnvelope getValueHistory(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    ApiResponse<AccountValueHistoryEnvelope> localVarResponse = getValueHistoryWithHttpInfo(startDate, endDate, groupBy, xFinaticEnvironment, headers);
+  public AccountValueHistoryEnvelope getValueHistory(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<AccountValueHistoryEnvelope> localVarResponse = getValueHistoryWithHttpInfo(startDate, endDate, groupBy, accountMode, xFinaticEnvironment, headers);
     return localVarResponse.getData();
   }
 
   /**
    * Get Accounts Value History
-   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency). Days without a snapshot are null, never filled. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Needs the BALANCES data cluster on each account&#39;s grant.
+   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
    * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
    * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
    * @param groupBy Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;AccountValueHistoryEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountValueHistoryEnvelope> getValueHistoryWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getValueHistoryWithHttpInfo(startDate, endDate, groupBy, xFinaticEnvironment, null);
+  public ApiResponse<AccountValueHistoryEnvelope> getValueHistoryWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getValueHistoryWithHttpInfo(startDate, endDate, groupBy, accountMode, xFinaticEnvironment, null);
   }
 
   /**
    * Get Accounts Value History
-   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency). Days without a snapshot are null, never filled. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Needs the BALANCES data cluster on each account&#39;s grant.
+   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
    * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
    * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
    * @param groupBy Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;AccountValueHistoryEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountValueHistoryEnvelope> getValueHistoryWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getValueHistoryRequestBuilder(startDate, endDate, groupBy, xFinaticEnvironment, headers);
+  public ApiResponse<AccountValueHistoryEnvelope> getValueHistoryWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getValueHistoryRequestBuilder(startDate, endDate, groupBy, accountMode, xFinaticEnvironment, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1872,7 +1888,7 @@ public class AccountsApi {
     }
   }
 
-  private HttpRequest.Builder getValueHistoryRequestBuilder(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getValueHistoryRequestBuilder(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -1887,6 +1903,8 @@ public class AccountsApi {
     localVarQueryParams.addAll(ApiClient.parameterToPairs("endDate", endDate));
     localVarQueryParameterBaseName = "groupBy";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("groupBy", groupBy));
+    localVarQueryParameterBaseName = "accountMode";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("accountMode", accountMode));
 
     if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
       StringJoiner queryJoiner = new StringJoiner("&");

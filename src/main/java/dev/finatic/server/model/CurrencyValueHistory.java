@@ -45,6 +45,8 @@ import dev.finatic.server.ApiClient;
   CurrencyValueHistory.JSON_PROPERTY_CURRENCY,
   CurrencyValueHistory.JSON_PROPERTY_GROUPS,
   CurrencyValueHistory.JSON_PROPERTY_METRICS,
+  CurrencyValueHistory.JSON_PROPERTY_RECONSTRUCTED_DAYS,
+  CurrencyValueHistory.JSON_PROPERTY_RECONSTRUCTED_UNTIL,
   CurrencyValueHistory.JSON_PROPERTY_SERIES
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
@@ -72,6 +74,14 @@ public class CurrencyValueHistory {
   public static final String JSON_PROPERTY_METRICS = "metrics";
   @jakarta.annotation.Nonnull
   private ValueHistoryMetrics metrics;
+
+  public static final String JSON_PROPERTY_RECONSTRUCTED_DAYS = "reconstructedDays";
+  @jakarta.annotation.Nullable
+  private Integer reconstructedDays = 0;
+
+  public static final String JSON_PROPERTY_RECONSTRUCTED_UNTIL = "reconstructedUntil";
+  @jakarta.annotation.Nullable
+  private LocalDate reconstructedUntil;
 
   public static final String JSON_PROPERTY_SERIES = "series";
   @jakarta.annotation.Nonnull
@@ -240,6 +250,54 @@ public class CurrencyValueHistory {
   }
 
 
+  public CurrencyValueHistory reconstructedDays(@jakarta.annotation.Nullable Integer reconstructedDays) {
+    this.reconstructedDays = reconstructedDays;
+    return this;
+  }
+
+  /**
+   * Series days that include reconstructed values.
+   * @return reconstructedDays
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_RECONSTRUCTED_DAYS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Integer getReconstructedDays() {
+    return reconstructedDays;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_RECONSTRUCTED_DAYS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setReconstructedDays(@jakarta.annotation.Nullable Integer reconstructedDays) {
+    this.reconstructedDays = reconstructedDays;
+  }
+
+
+  public CurrencyValueHistory reconstructedUntil(@jakarta.annotation.Nullable LocalDate reconstructedUntil) {
+    this.reconstructedUntil = reconstructedUntil;
+    return this;
+  }
+
+  /**
+   * Get reconstructedUntil
+   * @return reconstructedUntil
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_RECONSTRUCTED_UNTIL, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public LocalDate getReconstructedUntil() {
+    return reconstructedUntil;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_RECONSTRUCTED_UNTIL, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setReconstructedUntil(@jakarta.annotation.Nullable LocalDate reconstructedUntil) {
+    this.reconstructedUntil = reconstructedUntil;
+  }
+
+
   public CurrencyValueHistory series(@jakarta.annotation.Nonnull List<ValueHistoryPoint> series) {
     this.series = series;
     return this;
@@ -290,12 +348,14 @@ public class CurrencyValueHistory {
         Objects.equals(this.currency, currencyValueHistory.currency) &&
         Objects.equals(this.groups, currencyValueHistory.groups) &&
         Objects.equals(this.metrics, currencyValueHistory.metrics) &&
+        Objects.equals(this.reconstructedDays, currencyValueHistory.reconstructedDays) &&
+        Objects.equals(this.reconstructedUntil, currencyValueHistory.reconstructedUntil) &&
         Objects.equals(this.series, currencyValueHistory.series);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(accountIds, coverageEnd, coverageStart, currency, groups, metrics, series);
+    return Objects.hash(accountIds, coverageEnd, coverageStart, currency, groups, metrics, reconstructedDays, reconstructedUntil, series);
   }
 
   @Override
@@ -308,6 +368,8 @@ public class CurrencyValueHistory {
     sb.append("    currency: ").append(toIndentedString(currency)).append("\n");
     sb.append("    groups: ").append(toIndentedString(groups)).append("\n");
     sb.append("    metrics: ").append(toIndentedString(metrics)).append("\n");
+    sb.append("    reconstructedDays: ").append(toIndentedString(reconstructedDays)).append("\n");
+    sb.append("    reconstructedUntil: ").append(toIndentedString(reconstructedUntil)).append("\n");
     sb.append("    series: ").append(toIndentedString(series)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -393,6 +455,16 @@ public class CurrencyValueHistory {
     // add `metrics` to the URL query string
     if (getMetrics() != null) {
       joiner.add(getMetrics().toUrlQueryString(prefix + "metrics" + suffix));
+    }
+
+    // add `reconstructedDays` to the URL query string
+    if (getReconstructedDays() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sreconstructedDays%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getReconstructedDays()))));
+    }
+
+    // add `reconstructedUntil` to the URL query string
+    if (getReconstructedUntil() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sreconstructedUntil%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getReconstructedUntil()))));
     }
 
     // add `series` to the URL query string

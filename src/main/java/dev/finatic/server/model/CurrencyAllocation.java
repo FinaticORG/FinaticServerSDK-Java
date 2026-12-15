@@ -83,7 +83,7 @@ public class CurrencyAllocation {
   private List<AllocationBucket> byUser;
 
   public static final String JSON_PROPERTY_CASH = "cash";
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   private BigDecimal cash;
 
   public static final String JSON_PROPERTY_CONCENTRATION = "concentration";
@@ -123,7 +123,7 @@ public class CurrencyAllocation {
   private BigDecimal totalValue;
 
   public static final String JSON_PROPERTY_UNATTRIBUTED_VALUE = "unattributedValue";
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   private BigDecimal unattributedValue;
 
   public CurrencyAllocation() { 
@@ -313,26 +313,26 @@ public class CurrencyAllocation {
   }
 
 
-  public CurrencyAllocation cash(@jakarta.annotation.Nonnull BigDecimal cash) {
+  public CurrencyAllocation cash(@jakarta.annotation.Nullable BigDecimal cash) {
     this.cash = cash;
     return this;
   }
 
   /**
-   * Sum of cash.
+   * Get cash
    * @return cash
    */
-  @jakarta.annotation.Nonnull
-  @JsonProperty(value = JSON_PROPERTY_CASH, required = true)
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_CASH, required = false)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public BigDecimal getCash() {
     return cash;
   }
 
 
-  @JsonProperty(value = JSON_PROPERTY_CASH, required = true)
+  @JsonProperty(value = JSON_PROPERTY_CASH, required = false)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setCash(@jakarta.annotation.Nonnull BigDecimal cash) {
+  public void setCash(@jakarta.annotation.Nullable BigDecimal cash) {
     this.cash = cash;
   }
 
@@ -569,26 +569,26 @@ public class CurrencyAllocation {
   }
 
 
-  public CurrencyAllocation unattributedValue(@jakarta.annotation.Nonnull BigDecimal unattributedValue) {
+  public CurrencyAllocation unattributedValue(@jakarta.annotation.Nullable BigDecimal unattributedValue) {
     this.unattributedValue = unattributedValue;
     return this;
   }
 
   /**
-   * totalValue - cash - positionsValue.
+   * Get unattributedValue
    * @return unattributedValue
    */
-  @jakarta.annotation.Nonnull
-  @JsonProperty(value = JSON_PROPERTY_UNATTRIBUTED_VALUE, required = true)
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_UNATTRIBUTED_VALUE, required = false)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public BigDecimal getUnattributedValue() {
     return unattributedValue;
   }
 
 
-  @JsonProperty(value = JSON_PROPERTY_UNATTRIBUTED_VALUE, required = true)
+  @JsonProperty(value = JSON_PROPERTY_UNATTRIBUTED_VALUE, required = false)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setUnattributedValue(@jakarta.annotation.Nonnull BigDecimal unattributedValue) {
+  public void setUnattributedValue(@jakarta.annotation.Nullable BigDecimal unattributedValue) {
     this.unattributedValue = unattributedValue;
   }
 

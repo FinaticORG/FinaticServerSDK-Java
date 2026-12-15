@@ -26,10 +26,15 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import dev.finatic.server.model.CurrencyRealizedPnl;
 import dev.finatic.server.model.NotComputed;
+import dev.finatic.server.model.RealizedPnlCoverage;
+import dev.finatic.server.model.TotalvaluebycurrencyValue;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -38,22 +43,73 @@ import dev.finatic.server.ApiClient;
  * Realized P&amp;L and trade statistics, per currency.
  */
 @JsonPropertyOrder({
+  AccountRealizedPnl.JSON_PROPERTY_BASIS,
+  AccountRealizedPnl.JSON_PROPERTY_BASIS_NOTICE,
   AccountRealizedPnl.JSON_PROPERTY_COMPLETE,
+  AccountRealizedPnl.JSON_PROPERTY_COVERAGE,
   AccountRealizedPnl.JSON_PROPERTY_CURRENCIES,
   AccountRealizedPnl.JSON_PROPERTY_END_DATE,
   AccountRealizedPnl.JSON_PROPERTY_FILLS_COVERAGE_START,
   AccountRealizedPnl.JSON_PROPERTY_METHOD,
   AccountRealizedPnl.JSON_PROPERTY_NOT_COMPUTED,
+  AccountRealizedPnl.JSON_PROPERTY_REALIZED_PNL,
+  AccountRealizedPnl.JSON_PROPERTY_REALIZED_PNL_BY_CURRENCY,
   AccountRealizedPnl.JSON_PROPERTY_RECONCILED_INSTRUMENTS,
   AccountRealizedPnl.JSON_PROPERTY_SCOPE,
   AccountRealizedPnl.JSON_PROPERTY_START_DATE,
+  AccountRealizedPnl.JSON_PROPERTY_TOTAL_CURRENCY,
   AccountRealizedPnl.JSON_PROPERTY_UNRECONCILED_INSTRUMENTS
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
 public class AccountRealizedPnl {
+  /**
+   * Realized P&amp;L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.
+   */
+  public enum BasisEnum {
+    ESTIMATED_FROM_FILLS(String.valueOf("estimated_from_fills"));
+
+    private String value;
+
+    BasisEnum(String value) {
+      this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static BasisEnum fromValue(String value) {
+      for (BasisEnum b : BasisEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
+  }
+
+  public static final String JSON_PROPERTY_BASIS = "basis";
+  @jakarta.annotation.Nullable
+  private BasisEnum basis = BasisEnum.ESTIMATED_FROM_FILLS;
+
+  public static final String JSON_PROPERTY_BASIS_NOTICE = "basisNotice";
+  @jakarta.annotation.Nullable
+  private String basisNotice = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.";
+
   public static final String JSON_PROPERTY_COMPLETE = "complete";
   @jakarta.annotation.Nonnull
   private Boolean complete;
+
+  public static final String JSON_PROPERTY_COVERAGE = "coverage";
+  @jakarta.annotation.Nullable
+  private RealizedPnlCoverage coverage;
 
   public static final String JSON_PROPERTY_CURRENCIES = "currencies";
   @jakarta.annotation.Nonnull
@@ -108,6 +164,14 @@ public class AccountRealizedPnl {
   @jakarta.annotation.Nonnull
   private List<NotComputed> notComputed = new ArrayList<>();
 
+  public static final String JSON_PROPERTY_REALIZED_PNL = "realizedPnl";
+  @jakarta.annotation.Nullable
+  private BigDecimal realizedPnl;
+
+  public static final String JSON_PROPERTY_REALIZED_PNL_BY_CURRENCY = "realizedPnlByCurrency";
+  @jakarta.annotation.Nullable
+  private Map<String, TotalvaluebycurrencyValue> realizedPnlByCurrency = new HashMap<>();
+
   public static final String JSON_PROPERTY_RECONCILED_INSTRUMENTS = "reconciledInstruments";
   @jakarta.annotation.Nonnull
   private Integer reconciledInstruments;
@@ -159,12 +223,64 @@ public class AccountRealizedPnl {
   @jakarta.annotation.Nullable
   private LocalDate startDate;
 
+  public static final String JSON_PROPERTY_TOTAL_CURRENCY = "totalCurrency";
+  @jakarta.annotation.Nullable
+  private String totalCurrency;
+
   public static final String JSON_PROPERTY_UNRECONCILED_INSTRUMENTS = "unreconciledInstruments";
   @jakarta.annotation.Nonnull
   private Integer unreconciledInstruments;
 
   public AccountRealizedPnl() { 
   }
+
+  public AccountRealizedPnl basis(@jakarta.annotation.Nullable BasisEnum basis) {
+    this.basis = basis;
+    return this;
+  }
+
+  /**
+   * Realized P&amp;L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.
+   * @return basis
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_BASIS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public BasisEnum getBasis() {
+    return basis;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_BASIS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setBasis(@jakarta.annotation.Nullable BasisEnum basis) {
+    this.basis = basis;
+  }
+
+
+  public AccountRealizedPnl basisNotice(@jakarta.annotation.Nullable String basisNotice) {
+    this.basisNotice = basisNotice;
+    return this;
+  }
+
+  /**
+   * Get basisNotice
+   * @return basisNotice
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_BASIS_NOTICE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getBasisNotice() {
+    return basisNotice;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_BASIS_NOTICE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setBasisNotice(@jakarta.annotation.Nullable String basisNotice) {
+    this.basisNotice = basisNotice;
+  }
+
 
   public AccountRealizedPnl complete(@jakarta.annotation.Nonnull Boolean complete) {
     this.complete = complete;
@@ -187,6 +303,30 @@ public class AccountRealizedPnl {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setComplete(@jakarta.annotation.Nonnull Boolean complete) {
     this.complete = complete;
+  }
+
+
+  public AccountRealizedPnl coverage(@jakarta.annotation.Nullable RealizedPnlCoverage coverage) {
+    this.coverage = coverage;
+    return this;
+  }
+
+  /**
+   * Get coverage
+   * @return coverage
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_COVERAGE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public RealizedPnlCoverage getCoverage() {
+    return coverage;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_COVERAGE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setCoverage(@jakarta.annotation.Nullable RealizedPnlCoverage coverage) {
+    this.coverage = coverage;
   }
 
 
@@ -326,6 +466,62 @@ public class AccountRealizedPnl {
   }
 
 
+  public AccountRealizedPnl realizedPnl(@jakarta.annotation.Nullable BigDecimal realizedPnl) {
+    this.realizedPnl = realizedPnl;
+    return this;
+  }
+
+  /**
+   * Get realizedPnl
+   * @return realizedPnl
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_REALIZED_PNL, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public BigDecimal getRealizedPnl() {
+    return realizedPnl;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_REALIZED_PNL, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setRealizedPnl(@jakarta.annotation.Nullable BigDecimal realizedPnl) {
+    this.realizedPnl = realizedPnl;
+  }
+
+
+  public AccountRealizedPnl realizedPnlByCurrency(@jakarta.annotation.Nullable Map<String, TotalvaluebycurrencyValue> realizedPnlByCurrency) {
+    this.realizedPnlByCurrency = realizedPnlByCurrency;
+    return this;
+  }
+
+  public AccountRealizedPnl putRealizedPnlByCurrencyItem(String key, TotalvaluebycurrencyValue realizedPnlByCurrencyItem) {
+    if (this.realizedPnlByCurrency == null) {
+      this.realizedPnlByCurrency = new HashMap<>();
+    }
+    this.realizedPnlByCurrency.put(key, realizedPnlByCurrencyItem);
+    return this;
+  }
+
+  /**
+   * Estimated net realized P&amp;L per currency (the key &#39;unknown&#39; for no currency). Amounts are never converted or added across currencies.
+   * @return realizedPnlByCurrency
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_REALIZED_PNL_BY_CURRENCY, required = false)
+  @JsonInclude(content = JsonInclude.Include.ALWAYS, value = JsonInclude.Include.USE_DEFAULTS)
+  public Map<String, TotalvaluebycurrencyValue> getRealizedPnlByCurrency() {
+    return realizedPnlByCurrency;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_REALIZED_PNL_BY_CURRENCY, required = false)
+  @JsonInclude(content = JsonInclude.Include.ALWAYS, value = JsonInclude.Include.USE_DEFAULTS)
+  public void setRealizedPnlByCurrency(@jakarta.annotation.Nullable Map<String, TotalvaluebycurrencyValue> realizedPnlByCurrency) {
+    this.realizedPnlByCurrency = realizedPnlByCurrency;
+  }
+
+
   public AccountRealizedPnl reconciledInstruments(@jakarta.annotation.Nonnull Integer reconciledInstruments) {
     this.reconciledInstruments = reconciledInstruments;
     return this;
@@ -398,6 +594,30 @@ public class AccountRealizedPnl {
   }
 
 
+  public AccountRealizedPnl totalCurrency(@jakarta.annotation.Nullable String totalCurrency) {
+    this.totalCurrency = totalCurrency;
+    return this;
+  }
+
+  /**
+   * Get totalCurrency
+   * @return totalCurrency
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_TOTAL_CURRENCY, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getTotalCurrency() {
+    return totalCurrency;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_TOTAL_CURRENCY, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTotalCurrency(@jakarta.annotation.Nullable String totalCurrency) {
+    this.totalCurrency = totalCurrency;
+  }
+
+
   public AccountRealizedPnl unreconciledInstruments(@jakarta.annotation.Nonnull Integer unreconciledInstruments) {
     this.unreconciledInstruments = unreconciledInstruments;
     return this;
@@ -434,36 +654,48 @@ public class AccountRealizedPnl {
       return false;
     }
     AccountRealizedPnl accountRealizedPnl = (AccountRealizedPnl) o;
-    return Objects.equals(this.complete, accountRealizedPnl.complete) &&
+    return Objects.equals(this.basis, accountRealizedPnl.basis) &&
+        Objects.equals(this.basisNotice, accountRealizedPnl.basisNotice) &&
+        Objects.equals(this.complete, accountRealizedPnl.complete) &&
+        Objects.equals(this.coverage, accountRealizedPnl.coverage) &&
         Objects.equals(this.currencies, accountRealizedPnl.currencies) &&
         Objects.equals(this.endDate, accountRealizedPnl.endDate) &&
         Objects.equals(this.fillsCoverageStart, accountRealizedPnl.fillsCoverageStart) &&
         Objects.equals(this.method, accountRealizedPnl.method) &&
         Objects.equals(this.notComputed, accountRealizedPnl.notComputed) &&
+        Objects.equals(this.realizedPnl, accountRealizedPnl.realizedPnl) &&
+        Objects.equals(this.realizedPnlByCurrency, accountRealizedPnl.realizedPnlByCurrency) &&
         Objects.equals(this.reconciledInstruments, accountRealizedPnl.reconciledInstruments) &&
         Objects.equals(this.scope, accountRealizedPnl.scope) &&
         Objects.equals(this.startDate, accountRealizedPnl.startDate) &&
+        Objects.equals(this.totalCurrency, accountRealizedPnl.totalCurrency) &&
         Objects.equals(this.unreconciledInstruments, accountRealizedPnl.unreconciledInstruments);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(complete, currencies, endDate, fillsCoverageStart, method, notComputed, reconciledInstruments, scope, startDate, unreconciledInstruments);
+    return Objects.hash(basis, basisNotice, complete, coverage, currencies, endDate, fillsCoverageStart, method, notComputed, realizedPnl, realizedPnlByCurrency, reconciledInstruments, scope, startDate, totalCurrency, unreconciledInstruments);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class AccountRealizedPnl {\n");
+    sb.append("    basis: ").append(toIndentedString(basis)).append("\n");
+    sb.append("    basisNotice: ").append(toIndentedString(basisNotice)).append("\n");
     sb.append("    complete: ").append(toIndentedString(complete)).append("\n");
+    sb.append("    coverage: ").append(toIndentedString(coverage)).append("\n");
     sb.append("    currencies: ").append(toIndentedString(currencies)).append("\n");
     sb.append("    endDate: ").append(toIndentedString(endDate)).append("\n");
     sb.append("    fillsCoverageStart: ").append(toIndentedString(fillsCoverageStart)).append("\n");
     sb.append("    method: ").append(toIndentedString(method)).append("\n");
     sb.append("    notComputed: ").append(toIndentedString(notComputed)).append("\n");
+    sb.append("    realizedPnl: ").append(toIndentedString(realizedPnl)).append("\n");
+    sb.append("    realizedPnlByCurrency: ").append(toIndentedString(realizedPnlByCurrency)).append("\n");
     sb.append("    reconciledInstruments: ").append(toIndentedString(reconciledInstruments)).append("\n");
     sb.append("    scope: ").append(toIndentedString(scope)).append("\n");
     sb.append("    startDate: ").append(toIndentedString(startDate)).append("\n");
+    sb.append("    totalCurrency: ").append(toIndentedString(totalCurrency)).append("\n");
     sb.append("    unreconciledInstruments: ").append(toIndentedString(unreconciledInstruments)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -512,9 +744,24 @@ public class AccountRealizedPnl {
 
     StringJoiner joiner = new StringJoiner("&");
 
+    // add `basis` to the URL query string
+    if (getBasis() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sbasis%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getBasis()))));
+    }
+
+    // add `basisNotice` to the URL query string
+    if (getBasisNotice() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sbasisNotice%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getBasisNotice()))));
+    }
+
     // add `complete` to the URL query string
     if (getComplete() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%scomplete%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getComplete()))));
+    }
+
+    // add `coverage` to the URL query string
+    if (getCoverage() != null) {
+      joiner.add(getCoverage().toUrlQueryString(prefix + "coverage" + suffix));
     }
 
     // add `currencies` to the URL query string
@@ -552,6 +799,21 @@ public class AccountRealizedPnl {
       }
     }
 
+    // add `realizedPnl` to the URL query string
+    if (getRealizedPnl() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%srealizedPnl%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getRealizedPnl()))));
+    }
+
+    // add `realizedPnlByCurrency` to the URL query string
+    if (getRealizedPnlByCurrency() != null) {
+      for (String _key : getRealizedPnlByCurrency().keySet()) {
+        if (getRealizedPnlByCurrency().get(_key) != null) {
+          joiner.add(getRealizedPnlByCurrency().get(_key).toUrlQueryString(String.format(java.util.Locale.ROOT, "%srealizedPnlByCurrency%s%s", prefix, suffix,
+              "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, _key, containerSuffix))));
+        }
+      }
+    }
+
     // add `reconciledInstruments` to the URL query string
     if (getReconciledInstruments() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sreconciledInstruments%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getReconciledInstruments()))));
@@ -565,6 +827,11 @@ public class AccountRealizedPnl {
     // add `startDate` to the URL query string
     if (getStartDate() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sstartDate%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getStartDate()))));
+    }
+
+    // add `totalCurrency` to the URL query string
+    if (getTotalCurrency() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%stotalCurrency%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTotalCurrency()))));
     }
 
     // add `unreconciledInstruments` to the URL query string

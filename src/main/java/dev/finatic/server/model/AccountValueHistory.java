@@ -25,10 +25,14 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import dev.finatic.server.model.CurrencyValueHistory;
+import dev.finatic.server.model.TotalvaluebycurrencyValue;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -41,8 +45,11 @@ import dev.finatic.server.ApiClient;
   AccountValueHistory.JSON_PROPERTY_CURRENCIES,
   AccountValueHistory.JSON_PROPERTY_END_DATE,
   AccountValueHistory.JSON_PROPERTY_GROUP_BY,
+  AccountValueHistory.JSON_PROPERTY_LATEST_VALUE,
+  AccountValueHistory.JSON_PROPERTY_LATEST_VALUE_BY_CURRENCY,
   AccountValueHistory.JSON_PROPERTY_SCOPE,
-  AccountValueHistory.JSON_PROPERTY_START_DATE
+  AccountValueHistory.JSON_PROPERTY_START_DATE,
+  AccountValueHistory.JSON_PROPERTY_TOTAL_CURRENCY
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
 public class AccountValueHistory {
@@ -97,6 +104,14 @@ public class AccountValueHistory {
   @jakarta.annotation.Nullable
   private GroupByEnum groupBy;
 
+  public static final String JSON_PROPERTY_LATEST_VALUE = "latestValue";
+  @jakarta.annotation.Nullable
+  private BigDecimal latestValue;
+
+  public static final String JSON_PROPERTY_LATEST_VALUE_BY_CURRENCY = "latestValueByCurrency";
+  @jakarta.annotation.Nullable
+  private Map<String, TotalvaluebycurrencyValue> latestValueByCurrency = new HashMap<>();
+
   /**
    * account: one account; accounts: every account the session can read; user/company: dashboard scopes.
    */
@@ -143,6 +158,10 @@ public class AccountValueHistory {
   public static final String JSON_PROPERTY_START_DATE = "startDate";
   @jakarta.annotation.Nullable
   private LocalDate startDate;
+
+  public static final String JSON_PROPERTY_TOTAL_CURRENCY = "totalCurrency";
+  @jakarta.annotation.Nullable
+  private String totalCurrency;
 
   public AccountValueHistory() { 
   }
@@ -251,6 +270,62 @@ public class AccountValueHistory {
   }
 
 
+  public AccountValueHistory latestValue(@jakarta.annotation.Nullable BigDecimal latestValue) {
+    this.latestValue = latestValue;
+    return this;
+  }
+
+  /**
+   * Get latestValue
+   * @return latestValue
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_LATEST_VALUE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public BigDecimal getLatestValue() {
+    return latestValue;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_LATEST_VALUE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setLatestValue(@jakarta.annotation.Nullable BigDecimal latestValue) {
+    this.latestValue = latestValue;
+  }
+
+
+  public AccountValueHistory latestValueByCurrency(@jakarta.annotation.Nullable Map<String, TotalvaluebycurrencyValue> latestValueByCurrency) {
+    this.latestValueByCurrency = latestValueByCurrency;
+    return this;
+  }
+
+  public AccountValueHistory putLatestValueByCurrencyItem(String key, TotalvaluebycurrencyValue latestValueByCurrencyItem) {
+    if (this.latestValueByCurrency == null) {
+      this.latestValueByCurrency = new HashMap<>();
+    }
+    this.latestValueByCurrency.put(key, latestValueByCurrencyItem);
+    return this;
+  }
+
+  /**
+   * Total value on the last day of each currency&#39;s series (key &#39;unknown&#39; when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added.
+   * @return latestValueByCurrency
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_LATEST_VALUE_BY_CURRENCY, required = false)
+  @JsonInclude(content = JsonInclude.Include.ALWAYS, value = JsonInclude.Include.USE_DEFAULTS)
+  public Map<String, TotalvaluebycurrencyValue> getLatestValueByCurrency() {
+    return latestValueByCurrency;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_LATEST_VALUE_BY_CURRENCY, required = false)
+  @JsonInclude(content = JsonInclude.Include.ALWAYS, value = JsonInclude.Include.USE_DEFAULTS)
+  public void setLatestValueByCurrency(@jakarta.annotation.Nullable Map<String, TotalvaluebycurrencyValue> latestValueByCurrency) {
+    this.latestValueByCurrency = latestValueByCurrency;
+  }
+
+
   public AccountValueHistory scope(@jakarta.annotation.Nonnull ScopeEnum scope) {
     this.scope = scope;
     return this;
@@ -299,6 +374,30 @@ public class AccountValueHistory {
   }
 
 
+  public AccountValueHistory totalCurrency(@jakarta.annotation.Nullable String totalCurrency) {
+    this.totalCurrency = totalCurrency;
+    return this;
+  }
+
+  /**
+   * Get totalCurrency
+   * @return totalCurrency
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_TOTAL_CURRENCY, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getTotalCurrency() {
+    return totalCurrency;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_TOTAL_CURRENCY, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTotalCurrency(@jakarta.annotation.Nullable String totalCurrency) {
+    this.totalCurrency = totalCurrency;
+  }
+
+
   /**
    * Return true if this AccountValueHistory object is equal to o.
    */
@@ -315,13 +414,16 @@ public class AccountValueHistory {
         Objects.equals(this.currencies, accountValueHistory.currencies) &&
         Objects.equals(this.endDate, accountValueHistory.endDate) &&
         Objects.equals(this.groupBy, accountValueHistory.groupBy) &&
+        Objects.equals(this.latestValue, accountValueHistory.latestValue) &&
+        Objects.equals(this.latestValueByCurrency, accountValueHistory.latestValueByCurrency) &&
         Objects.equals(this.scope, accountValueHistory.scope) &&
-        Objects.equals(this.startDate, accountValueHistory.startDate);
+        Objects.equals(this.startDate, accountValueHistory.startDate) &&
+        Objects.equals(this.totalCurrency, accountValueHistory.totalCurrency);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(coverageStart, currencies, endDate, groupBy, scope, startDate);
+    return Objects.hash(coverageStart, currencies, endDate, groupBy, latestValue, latestValueByCurrency, scope, startDate, totalCurrency);
   }
 
   @Override
@@ -332,8 +434,11 @@ public class AccountValueHistory {
     sb.append("    currencies: ").append(toIndentedString(currencies)).append("\n");
     sb.append("    endDate: ").append(toIndentedString(endDate)).append("\n");
     sb.append("    groupBy: ").append(toIndentedString(groupBy)).append("\n");
+    sb.append("    latestValue: ").append(toIndentedString(latestValue)).append("\n");
+    sb.append("    latestValueByCurrency: ").append(toIndentedString(latestValueByCurrency)).append("\n");
     sb.append("    scope: ").append(toIndentedString(scope)).append("\n");
     sb.append("    startDate: ").append(toIndentedString(startDate)).append("\n");
+    sb.append("    totalCurrency: ").append(toIndentedString(totalCurrency)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -406,6 +511,21 @@ public class AccountValueHistory {
       joiner.add(String.format(java.util.Locale.ROOT, "%sgroupBy%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getGroupBy()))));
     }
 
+    // add `latestValue` to the URL query string
+    if (getLatestValue() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%slatestValue%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getLatestValue()))));
+    }
+
+    // add `latestValueByCurrency` to the URL query string
+    if (getLatestValueByCurrency() != null) {
+      for (String _key : getLatestValueByCurrency().keySet()) {
+        if (getLatestValueByCurrency().get(_key) != null) {
+          joiner.add(getLatestValueByCurrency().get(_key).toUrlQueryString(String.format(java.util.Locale.ROOT, "%slatestValueByCurrency%s%s", prefix, suffix,
+              "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, _key, containerSuffix))));
+        }
+      }
+    }
+
     // add `scope` to the URL query string
     if (getScope() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sscope%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getScope()))));
@@ -414,6 +534,11 @@ public class AccountValueHistory {
     // add `startDate` to the URL query string
     if (getStartDate() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sstartDate%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getStartDate()))));
+    }
+
+    // add `totalCurrency` to the URL query string
+    if (getTotalCurrency() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%stotalCurrency%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTotalCurrency()))));
     }
 
     return joiner.toString();

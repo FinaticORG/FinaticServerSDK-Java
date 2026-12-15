@@ -59,6 +59,7 @@ src/main/java/dev/finatic/server/model/Contractmultiplier.java
 src/main/java/dev/finatic/server/model/Contractmultiplier1.java
 src/main/java/dev/finatic/server/model/Costbasis.java
 src/main/java/dev/finatic/server/model/Costbasiswithcommission.java
+src/main/java/dev/finatic/server/model/CoverageDateRange.java
 src/main/java/dev/finatic/server/model/CreateSessionRequest.java
 src/main/java/dev/finatic/server/model/CurrencyAllocation.java
 src/main/java/dev/finatic/server/model/CurrencyRealizedPnl.java
@@ -203,6 +204,7 @@ src/main/java/dev/finatic/server/model/PublicTradeCapability.java
 src/main/java/dev/finatic/server/model/Quantity.java
 src/main/java/dev/finatic/server/model/Quantity1.java
 src/main/java/dev/finatic/server/model/Quantity2.java
+src/main/java/dev/finatic/server/model/RealizedPnlCoverage.java
 src/main/java/dev/finatic/server/model/RealizedTrade.java
 src/main/java/dev/finatic/server/model/Realizedprofitloss.java
 src/main/java/dev/finatic/server/model/Realizedprofitlosspercent.java
@@ -257,12 +259,14 @@ src/main/java/dev/finatic/server/model/TokenResponseDataEnvelope.java
 src/main/java/dev/finatic/server/model/TokenResponseDataPayload.java
 src/main/java/dev/finatic/server/model/Totalcashvalue.java
 src/main/java/dev/finatic/server/model/Totalrealizedpnl.java
+src/main/java/dev/finatic/server/model/TotalvaluebycurrencyValue.java
 src/main/java/dev/finatic/server/model/TradeStats.java
 src/main/java/dev/finatic/server/model/Transactionamount.java
 src/main/java/dev/finatic/server/model/Units.java
 src/main/java/dev/finatic/server/model/Unrealizedprofitloss.java
 src/main/java/dev/finatic/server/model/Unrealizedprofitloss1.java
 src/main/java/dev/finatic/server/model/Unrealizedprofitlosspercent.java
+src/main/java/dev/finatic/server/model/UnreconciledInstrument.java
 src/main/java/dev/finatic/server/model/UserOffboardingConnectionResult.java
 src/main/java/dev/finatic/server/model/UserOffboardingResult.java
 src/main/java/dev/finatic/server/model/UserOffboardingResultEnvelope.java

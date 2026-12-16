@@ -24,7 +24,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
+import dev.finatic.server.model.BrokerRealizedCheck;
 import dev.finatic.server.model.CoverageDateRange;
+import dev.finatic.server.model.CoverageExclusion;
 import dev.finatic.server.model.UnreconciledInstrument;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -38,11 +40,15 @@ import dev.finatic.server.ApiClient;
  * How much of the trading the estimate covers.
  */
 @JsonPropertyOrder({
+  RealizedPnlCoverage.JSON_PROPERTY_BROKER_CHECKS,
   RealizedPnlCoverage.JSON_PROPERTY_COVERAGE_RATIO,
   RealizedPnlCoverage.JSON_PROPERTY_DATE_RANGE,
+  RealizedPnlCoverage.JSON_PROPERTY_EXCLUSIONS,
   RealizedPnlCoverage.JSON_PROPERTY_FILLS_EXCLUDED,
+  RealizedPnlCoverage.JSON_PROPERTY_FILLS_EXPIRED_UNSETTLED,
   RealizedPnlCoverage.JSON_PROPERTY_FILLS_INCLUDED,
   RealizedPnlCoverage.JSON_PROPERTY_FILLS_NOT_COMPUTED,
+  RealizedPnlCoverage.JSON_PROPERTY_FILLS_WITHOUT_FEE,
   RealizedPnlCoverage.JSON_PROPERTY_INSTRUMENTS_EXCLUDED,
   RealizedPnlCoverage.JSON_PROPERTY_INSTRUMENTS_INCLUDED,
   RealizedPnlCoverage.JSON_PROPERTY_MIN_COVERAGE_RATIO,
@@ -51,6 +57,10 @@ import dev.finatic.server.ApiClient;
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
 public class RealizedPnlCoverage {
+  public static final String JSON_PROPERTY_BROKER_CHECKS = "brokerChecks";
+  @jakarta.annotation.Nullable
+  private List<BrokerRealizedCheck> brokerChecks = new ArrayList<>();
+
   public static final String JSON_PROPERTY_COVERAGE_RATIO = "coverageRatio";
   @jakarta.annotation.Nullable
   private BigDecimal coverageRatio;
@@ -59,9 +69,17 @@ public class RealizedPnlCoverage {
   @jakarta.annotation.Nonnull
   private CoverageDateRange dateRange;
 
+  public static final String JSON_PROPERTY_EXCLUSIONS = "exclusions";
+  @jakarta.annotation.Nullable
+  private List<CoverageExclusion> exclusions = new ArrayList<>();
+
   public static final String JSON_PROPERTY_FILLS_EXCLUDED = "fillsExcluded";
   @jakarta.annotation.Nonnull
   private Integer fillsExcluded;
+
+  public static final String JSON_PROPERTY_FILLS_EXPIRED_UNSETTLED = "fillsExpiredUnsettled";
+  @jakarta.annotation.Nullable
+  private Integer fillsExpiredUnsettled = 0;
 
   public static final String JSON_PROPERTY_FILLS_INCLUDED = "fillsIncluded";
   @jakarta.annotation.Nonnull
@@ -70,6 +88,10 @@ public class RealizedPnlCoverage {
   public static final String JSON_PROPERTY_FILLS_NOT_COMPUTED = "fillsNotComputed";
   @jakarta.annotation.Nonnull
   private Integer fillsNotComputed;
+
+  public static final String JSON_PROPERTY_FILLS_WITHOUT_FEE = "fillsWithoutFee";
+  @jakarta.annotation.Nullable
+  private Integer fillsWithoutFee = 0;
 
   public static final String JSON_PROPERTY_INSTRUMENTS_EXCLUDED = "instrumentsExcluded";
   @jakarta.annotation.Nonnull
@@ -93,6 +115,38 @@ public class RealizedPnlCoverage {
 
   public RealizedPnlCoverage() { 
   }
+
+  public RealizedPnlCoverage brokerChecks(@jakarta.annotation.Nullable List<BrokerRealizedCheck> brokerChecks) {
+    this.brokerChecks = brokerChecks;
+    return this;
+  }
+
+  public RealizedPnlCoverage addBrokerChecksItem(BrokerRealizedCheck brokerChecksItem) {
+    if (this.brokerChecks == null) {
+      this.brokerChecks = new ArrayList<>();
+    }
+    this.brokerChecks.add(brokerChecksItem);
+    return this;
+  }
+
+  /**
+   * Our P&amp;L for the day and week the broker reports its own realized P&amp;L for (Tradovate, NinjaTrader), next to the broker&#39;s figure. A status of differs means fills are likely missing and makes sufficient false.
+   * @return brokerChecks
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_BROKER_CHECKS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<BrokerRealizedCheck> getBrokerChecks() {
+    return brokerChecks;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_BROKER_CHECKS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setBrokerChecks(@jakarta.annotation.Nullable List<BrokerRealizedCheck> brokerChecks) {
+    this.brokerChecks = brokerChecks;
+  }
+
 
   public RealizedPnlCoverage coverageRatio(@jakarta.annotation.Nullable BigDecimal coverageRatio) {
     this.coverageRatio = coverageRatio;
@@ -142,6 +196,38 @@ public class RealizedPnlCoverage {
   }
 
 
+  public RealizedPnlCoverage exclusions(@jakarta.annotation.Nullable List<CoverageExclusion> exclusions) {
+    this.exclusions = exclusions;
+    return this;
+  }
+
+  public RealizedPnlCoverage addExclusionsItem(CoverageExclusion exclusionsItem) {
+    if (this.exclusions == null) {
+      this.exclusions = new ArrayList<>();
+    }
+    this.exclusions.add(exclusionsItem);
+    return this;
+  }
+
+  /**
+   * Every fill left out of the totals, grouped by reason, so a client can say why instead of implying a position mismatch.
+   * @return exclusions
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_EXCLUSIONS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<CoverageExclusion> getExclusions() {
+    return exclusions;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_EXCLUSIONS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setExclusions(@jakarta.annotation.Nullable List<CoverageExclusion> exclusions) {
+    this.exclusions = exclusions;
+  }
+
+
   public RealizedPnlCoverage fillsExcluded(@jakarta.annotation.Nonnull Integer fillsExcluded) {
     this.fillsExcluded = fillsExcluded;
     return this;
@@ -163,6 +249,30 @@ public class RealizedPnlCoverage {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setFillsExcluded(@jakarta.annotation.Nonnull Integer fillsExcluded) {
     this.fillsExcluded = fillsExcluded;
+  }
+
+
+  public RealizedPnlCoverage fillsExpiredUnsettled(@jakarta.annotation.Nullable Integer fillsExpiredUnsettled) {
+    this.fillsExpiredUnsettled = fillsExpiredUnsettled;
+    return this;
+  }
+
+  /**
+   * Fills of futures contracts that expired and settled in cash without a closing fill (reason expired_no_settlement). They are not in the totals, are not counted as missing history in coverageRatio, and are not part of fillsExcluded.
+   * @return fillsExpiredUnsettled
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_FILLS_EXPIRED_UNSETTLED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Integer getFillsExpiredUnsettled() {
+    return fillsExpiredUnsettled;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_FILLS_EXPIRED_UNSETTLED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setFillsExpiredUnsettled(@jakarta.annotation.Nullable Integer fillsExpiredUnsettled) {
+    this.fillsExpiredUnsettled = fillsExpiredUnsettled;
   }
 
 
@@ -196,7 +306,7 @@ public class RealizedPnlCoverage {
   }
 
   /**
-   * Fills of asset classes we do not compute (futures, forex, CFDs and others); they count against coverage.
+   * Fills of asset classes we do not compute (forex, CFDs and others); they count against coverage (reason asset_type_not_supported).
    * @return fillsNotComputed
    */
   @jakarta.annotation.Nonnull
@@ -211,6 +321,30 @@ public class RealizedPnlCoverage {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setFillsNotComputed(@jakarta.annotation.Nonnull Integer fillsNotComputed) {
     this.fillsNotComputed = fillsNotComputed;
+  }
+
+
+  public RealizedPnlCoverage fillsWithoutFee(@jakarta.annotation.Nullable Integer fillsWithoutFee) {
+    this.fillsWithoutFee = fillsWithoutFee;
+    return this;
+  }
+
+  /**
+   * Fills in the totals whose commission we do not hold. Their P&amp;L is before fees, so realizedPnl is not net of fees for them (stats.feesComplete is false).
+   * @return fillsWithoutFee
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_FILLS_WITHOUT_FEE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Integer getFillsWithoutFee() {
+    return fillsWithoutFee;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_FILLS_WITHOUT_FEE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setFillsWithoutFee(@jakarta.annotation.Nullable Integer fillsWithoutFee) {
+    this.fillsWithoutFee = fillsWithoutFee;
   }
 
 
@@ -292,7 +426,7 @@ public class RealizedPnlCoverage {
   }
 
   /**
-   * True when coverageRatio reaches minCoverageRatio. When false, clients should not show realized P&amp;L or win rate as a headline (the fills and the breakdown stay available).
+   * True when coverageRatio reaches minCoverageRatio, the expired unsettled share is small and no brokerChecks entry differs. When false, clients should not show realized P&amp;L or win rate as a headline (the fills and the breakdown stay available).
    * @return sufficient
    */
   @jakarta.annotation.Nonnull
@@ -354,11 +488,15 @@ public class RealizedPnlCoverage {
       return false;
     }
     RealizedPnlCoverage realizedPnlCoverage = (RealizedPnlCoverage) o;
-    return Objects.equals(this.coverageRatio, realizedPnlCoverage.coverageRatio) &&
+    return Objects.equals(this.brokerChecks, realizedPnlCoverage.brokerChecks) &&
+        Objects.equals(this.coverageRatio, realizedPnlCoverage.coverageRatio) &&
         Objects.equals(this.dateRange, realizedPnlCoverage.dateRange) &&
+        Objects.equals(this.exclusions, realizedPnlCoverage.exclusions) &&
         Objects.equals(this.fillsExcluded, realizedPnlCoverage.fillsExcluded) &&
+        Objects.equals(this.fillsExpiredUnsettled, realizedPnlCoverage.fillsExpiredUnsettled) &&
         Objects.equals(this.fillsIncluded, realizedPnlCoverage.fillsIncluded) &&
         Objects.equals(this.fillsNotComputed, realizedPnlCoverage.fillsNotComputed) &&
+        Objects.equals(this.fillsWithoutFee, realizedPnlCoverage.fillsWithoutFee) &&
         Objects.equals(this.instrumentsExcluded, realizedPnlCoverage.instrumentsExcluded) &&
         Objects.equals(this.instrumentsIncluded, realizedPnlCoverage.instrumentsIncluded) &&
         Objects.equals(this.minCoverageRatio, realizedPnlCoverage.minCoverageRatio) &&
@@ -368,18 +506,22 @@ public class RealizedPnlCoverage {
 
   @Override
   public int hashCode() {
-    return Objects.hash(coverageRatio, dateRange, fillsExcluded, fillsIncluded, fillsNotComputed, instrumentsExcluded, instrumentsIncluded, minCoverageRatio, sufficient, unreconciledInstruments);
+    return Objects.hash(brokerChecks, coverageRatio, dateRange, exclusions, fillsExcluded, fillsExpiredUnsettled, fillsIncluded, fillsNotComputed, fillsWithoutFee, instrumentsExcluded, instrumentsIncluded, minCoverageRatio, sufficient, unreconciledInstruments);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class RealizedPnlCoverage {\n");
+    sb.append("    brokerChecks: ").append(toIndentedString(brokerChecks)).append("\n");
     sb.append("    coverageRatio: ").append(toIndentedString(coverageRatio)).append("\n");
     sb.append("    dateRange: ").append(toIndentedString(dateRange)).append("\n");
+    sb.append("    exclusions: ").append(toIndentedString(exclusions)).append("\n");
     sb.append("    fillsExcluded: ").append(toIndentedString(fillsExcluded)).append("\n");
+    sb.append("    fillsExpiredUnsettled: ").append(toIndentedString(fillsExpiredUnsettled)).append("\n");
     sb.append("    fillsIncluded: ").append(toIndentedString(fillsIncluded)).append("\n");
     sb.append("    fillsNotComputed: ").append(toIndentedString(fillsNotComputed)).append("\n");
+    sb.append("    fillsWithoutFee: ").append(toIndentedString(fillsWithoutFee)).append("\n");
     sb.append("    instrumentsExcluded: ").append(toIndentedString(instrumentsExcluded)).append("\n");
     sb.append("    instrumentsIncluded: ").append(toIndentedString(instrumentsIncluded)).append("\n");
     sb.append("    minCoverageRatio: ").append(toIndentedString(minCoverageRatio)).append("\n");
@@ -432,6 +574,16 @@ public class RealizedPnlCoverage {
 
     StringJoiner joiner = new StringJoiner("&");
 
+    // add `brokerChecks` to the URL query string
+    if (getBrokerChecks() != null) {
+      for (int i = 0; i < getBrokerChecks().size(); i++) {
+        if (getBrokerChecks().get(i) != null) {
+          joiner.add(getBrokerChecks().get(i).toUrlQueryString(String.format(java.util.Locale.ROOT, "%sbrokerChecks%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
+    }
+
     // add `coverageRatio` to the URL query string
     if (getCoverageRatio() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%scoverageRatio%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCoverageRatio()))));
@@ -442,9 +594,24 @@ public class RealizedPnlCoverage {
       joiner.add(getDateRange().toUrlQueryString(prefix + "dateRange" + suffix));
     }
 
+    // add `exclusions` to the URL query string
+    if (getExclusions() != null) {
+      for (int i = 0; i < getExclusions().size(); i++) {
+        if (getExclusions().get(i) != null) {
+          joiner.add(getExclusions().get(i).toUrlQueryString(String.format(java.util.Locale.ROOT, "%sexclusions%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
+    }
+
     // add `fillsExcluded` to the URL query string
     if (getFillsExcluded() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sfillsExcluded%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFillsExcluded()))));
+    }
+
+    // add `fillsExpiredUnsettled` to the URL query string
+    if (getFillsExpiredUnsettled() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sfillsExpiredUnsettled%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFillsExpiredUnsettled()))));
     }
 
     // add `fillsIncluded` to the URL query string
@@ -455,6 +622,11 @@ public class RealizedPnlCoverage {
     // add `fillsNotComputed` to the URL query string
     if (getFillsNotComputed() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sfillsNotComputed%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFillsNotComputed()))));
+    }
+
+    // add `fillsWithoutFee` to the URL query string
+    if (getFillsWithoutFee() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sfillsWithoutFee%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFillsWithoutFee()))));
     }
 
     // add `instrumentsExcluded` to the URL query string

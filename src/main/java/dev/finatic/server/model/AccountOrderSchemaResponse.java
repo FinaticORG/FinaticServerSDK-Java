@@ -41,6 +41,7 @@ import dev.finatic.server.ApiClient;
   AccountOrderSchemaResponse.JSON_PROPERTY_BROKER_ID,
   AccountOrderSchemaResponse.JSON_PROPERTY_BROKER_WIRE_SCHEMA,
   AccountOrderSchemaResponse.JSON_PROPERTY_EVENT_CONTRACT,
+  AccountOrderSchemaResponse.JSON_PROPERTY_ORDER_FEATURES_BY_ASSET_CLASS,
   AccountOrderSchemaResponse.JSON_PROPERTY_ORDER_SCHEMA,
   AccountOrderSchemaResponse.JSON_PROPERTY_SUPPORTED_ORDER_TYPES_BY_ASSET_CLASS
 })
@@ -98,6 +99,10 @@ public class AccountOrderSchemaResponse {
   public static final String JSON_PROPERTY_EVENT_CONTRACT = "eventContract";
   @jakarta.annotation.Nonnull
   private EventContractCapabilityResponse eventContract;
+
+  public static final String JSON_PROPERTY_ORDER_FEATURES_BY_ASSET_CLASS = "orderFeaturesByAssetClass";
+  @jakarta.annotation.Nonnull
+  private Map<String, Map<String, Object>> orderFeaturesByAssetClass = new HashMap<>();
 
   public static final String JSON_PROPERTY_ORDER_SCHEMA = "orderSchema";
   @jakarta.annotation.Nonnull
@@ -214,6 +219,38 @@ public class AccountOrderSchemaResponse {
   }
 
 
+  public AccountOrderSchemaResponse orderFeaturesByAssetClass(@jakarta.annotation.Nonnull Map<String, Map<String, Object>> orderFeaturesByAssetClass) {
+    this.orderFeaturesByAssetClass = orderFeaturesByAssetClass;
+    return this;
+  }
+
+  public AccountOrderSchemaResponse putOrderFeaturesByAssetClassItem(String key, Map<String, Object> orderFeaturesByAssetClassItem) {
+    if (this.orderFeaturesByAssetClass == null) {
+      this.orderFeaturesByAssetClass = new HashMap<>();
+    }
+    this.orderFeaturesByAssetClass.put(key, orderFeaturesByAssetClassItem);
+    return this;
+  }
+
+  /**
+   * Order features keyed by asset class: extendedHours, overnight24h, fractional, notional, shortSelling, tradingSessions, timeInForce (null &#x3D; not verified).
+   * @return orderFeaturesByAssetClass
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(value = JSON_PROPERTY_ORDER_FEATURES_BY_ASSET_CLASS, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public Map<String, Map<String, Object>> getOrderFeaturesByAssetClass() {
+    return orderFeaturesByAssetClass;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_ORDER_FEATURES_BY_ASSET_CLASS, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setOrderFeaturesByAssetClass(@jakarta.annotation.Nonnull Map<String, Map<String, Object>> orderFeaturesByAssetClass) {
+    this.orderFeaturesByAssetClass = orderFeaturesByAssetClass;
+  }
+
+
   public AccountOrderSchemaResponse orderSchema(@jakarta.annotation.Nonnull Map<String, Object> orderSchema) {
     this.orderSchema = orderSchema;
     return this;
@@ -294,13 +331,14 @@ public class AccountOrderSchemaResponse {
         Objects.equals(this.brokerId, accountOrderSchemaResponse.brokerId) &&
         Objects.equals(this.brokerWireSchema, accountOrderSchemaResponse.brokerWireSchema) &&
         Objects.equals(this.eventContract, accountOrderSchemaResponse.eventContract) &&
+        Objects.equals(this.orderFeaturesByAssetClass, accountOrderSchemaResponse.orderFeaturesByAssetClass) &&
         Objects.equals(this.orderSchema, accountOrderSchemaResponse.orderSchema) &&
         Objects.equals(this.supportedOrderTypesByAssetClass, accountOrderSchemaResponse.supportedOrderTypesByAssetClass);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(action, brokerId, brokerWireSchema, eventContract, orderSchema, supportedOrderTypesByAssetClass);
+    return Objects.hash(action, brokerId, brokerWireSchema, eventContract, orderFeaturesByAssetClass, orderSchema, supportedOrderTypesByAssetClass);
   }
 
   @Override
@@ -311,6 +349,7 @@ public class AccountOrderSchemaResponse {
     sb.append("    brokerId: ").append(toIndentedString(brokerId)).append("\n");
     sb.append("    brokerWireSchema: ").append(toIndentedString(brokerWireSchema)).append("\n");
     sb.append("    eventContract: ").append(toIndentedString(eventContract)).append("\n");
+    sb.append("    orderFeaturesByAssetClass: ").append(toIndentedString(orderFeaturesByAssetClass)).append("\n");
     sb.append("    orderSchema: ").append(toIndentedString(orderSchema)).append("\n");
     sb.append("    supportedOrderTypesByAssetClass: ").append(toIndentedString(supportedOrderTypesByAssetClass)).append("\n");
     sb.append("}");
@@ -382,6 +421,15 @@ public class AccountOrderSchemaResponse {
     // add `eventContract` to the URL query string
     if (getEventContract() != null) {
       joiner.add(getEventContract().toUrlQueryString(prefix + "eventContract" + suffix));
+    }
+
+    // add `orderFeaturesByAssetClass` to the URL query string
+    if (getOrderFeaturesByAssetClass() != null) {
+      for (String _key : getOrderFeaturesByAssetClass().keySet()) {
+        joiner.add(String.format(java.util.Locale.ROOT, "%sorderFeaturesByAssetClass%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, _key, containerSuffix),
+            getOrderFeaturesByAssetClass().get(_key), ApiClient.urlEncode(ApiClient.valueToString(getOrderFeaturesByAssetClass().get(_key)))));
+      }
     }
 
     // add `orderSchema` to the URL query string

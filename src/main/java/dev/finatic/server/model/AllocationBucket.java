@@ -40,6 +40,7 @@ import dev.finatic.server.ApiClient;
   AllocationBucket.JSON_PROPERTY_KEY,
   AllocationBucket.JSON_PROPERTY_POSITIONS,
   AllocationBucket.JSON_PROPERTY_VALUE,
+  AllocationBucket.JSON_PROPERTY_VALUE_SOURCE,
   AllocationBucket.JSON_PROPERTY_WEIGHT
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
@@ -67,6 +68,45 @@ public class AllocationBucket {
   public static final String JSON_PROPERTY_VALUE = "value";
   @jakarta.annotation.Nonnull
   private BigDecimal value;
+
+  /**
+   * Gets or Sets valueSource
+   */
+  public enum ValueSourceEnum {
+    BROKER(String.valueOf("broker")),
+    
+    CALCULATED(String.valueOf("calculated"));
+
+    private String value;
+
+    ValueSourceEnum(String value) {
+      this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static ValueSourceEnum fromValue(String value) {
+      for (ValueSourceEnum b : ValueSourceEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      return null;
+    }
+  }
+
+  public static final String JSON_PROPERTY_VALUE_SOURCE = "valueSource";
+  @jakarta.annotation.Nullable
+  private ValueSourceEnum valueSource;
 
   public static final String JSON_PROPERTY_WEIGHT = "weight";
   @jakarta.annotation.Nullable
@@ -219,6 +259,30 @@ public class AllocationBucket {
   }
 
 
+  public AllocationBucket valueSource(@jakarta.annotation.Nullable ValueSourceEnum valueSource) {
+    this.valueSource = valueSource;
+    return this;
+  }
+
+  /**
+   * Get valueSource
+   * @return valueSource
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_VALUE_SOURCE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public ValueSourceEnum getValueSource() {
+    return valueSource;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_VALUE_SOURCE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setValueSource(@jakarta.annotation.Nullable ValueSourceEnum valueSource) {
+    this.valueSource = valueSource;
+  }
+
+
   public AllocationBucket weight(@jakarta.annotation.Nullable BigDecimal weight) {
     this.weight = weight;
     return this;
@@ -261,12 +325,13 @@ public class AllocationBucket {
         Objects.equals(this.key, allocationBucket.key) &&
         Objects.equals(this.positions, allocationBucket.positions) &&
         Objects.equals(this.value, allocationBucket.value) &&
+        Objects.equals(this.valueSource, allocationBucket.valueSource) &&
         Objects.equals(this.weight, allocationBucket.weight);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(assetClass, broker, instrumentId, key, positions, value, weight);
+    return Objects.hash(assetClass, broker, instrumentId, key, positions, value, valueSource, weight);
   }
 
   @Override
@@ -279,6 +344,7 @@ public class AllocationBucket {
     sb.append("    key: ").append(toIndentedString(key)).append("\n");
     sb.append("    positions: ").append(toIndentedString(positions)).append("\n");
     sb.append("    value: ").append(toIndentedString(value)).append("\n");
+    sb.append("    valueSource: ").append(toIndentedString(valueSource)).append("\n");
     sb.append("    weight: ").append(toIndentedString(weight)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -355,6 +421,11 @@ public class AllocationBucket {
     // add `value` to the URL query string
     if (getValue() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%svalue%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getValue()))));
+    }
+
+    // add `valueSource` to the URL query string
+    if (getValueSource() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%svalueSource%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getValueSource()))));
     }
 
     // add `weight` to the URL query string

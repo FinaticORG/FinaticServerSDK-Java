@@ -25,7 +25,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import dev.finatic.server.model.Assettype;
-import dev.finatic.server.model.Commission1;
+import dev.finatic.server.model.Commission;
 import dev.finatic.server.model.Contractmultiplier;
 import dev.finatic.server.model.FDXInstrumentDescriptor;
 import dev.finatic.server.model.Price;
@@ -75,7 +75,7 @@ public class FDXBrokerOrderFill {
 
   public static final String JSON_PROPERTY_COMMISSION = "commission";
   @jakarta.annotation.Nullable
-  private Commission1 commission;
+  private Commission commission;
 
   public static final String JSON_PROPERTY_CONTRACT_MULTIPLIER = "contractMultiplier";
   @jakarta.annotation.Nullable
@@ -176,7 +176,7 @@ public class FDXBrokerOrderFill {
   }
 
 
-  public FDXBrokerOrderFill commission(@jakarta.annotation.Nullable Commission1 commission) {
+  public FDXBrokerOrderFill commission(@jakarta.annotation.Nullable Commission commission) {
     this.commission = commission;
     return this;
   }
@@ -188,14 +188,14 @@ public class FDXBrokerOrderFill {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_COMMISSION, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Commission1 getCommission() {
+  public Commission getCommission() {
     return commission;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_COMMISSION, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCommission(@jakarta.annotation.Nullable Commission1 commission) {
+  public void setCommission(@jakarta.annotation.Nullable Commission commission) {
     this.commission = commission;
   }
 

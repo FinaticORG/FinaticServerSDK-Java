@@ -26,6 +26,7 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import dev.finatic.server.model.AllocationBucket;
 import dev.finatic.server.model.Concentration;
+import dev.finatic.server.model.OpenPosition;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -51,6 +52,8 @@ import dev.finatic.server.ApiClient;
   CurrencyAllocation.JSON_PROPERTY_MISSING_ACCOUNTS,
   CurrencyAllocation.JSON_PROPERTY_NOTIONAL_EXPOSURE,
   CurrencyAllocation.JSON_PROPERTY_OBSERVED_TOTAL_VALUE,
+  CurrencyAllocation.JSON_PROPERTY_OPEN_POSITIONS,
+  CurrencyAllocation.JSON_PROPERTY_OPEN_POSITIONS_TOTAL,
   CurrencyAllocation.JSON_PROPERTY_PARTIAL,
   CurrencyAllocation.JSON_PROPERTY_POSITIONS_VALUE,
   CurrencyAllocation.JSON_PROPERTY_TOTAL_VALUE,
@@ -109,6 +112,14 @@ public class CurrencyAllocation {
   public static final String JSON_PROPERTY_OBSERVED_TOTAL_VALUE = "observedTotalValue";
   @jakarta.annotation.Nonnull
   private BigDecimal observedTotalValue;
+
+  public static final String JSON_PROPERTY_OPEN_POSITIONS = "openPositions";
+  @jakarta.annotation.Nullable
+  private List<OpenPosition> openPositions = new ArrayList<>();
+
+  public static final String JSON_PROPERTY_OPEN_POSITIONS_TOTAL = "openPositionsTotal";
+  @jakarta.annotation.Nullable
+  private Integer openPositionsTotal = 0;
 
   public static final String JSON_PROPERTY_PARTIAL = "partial";
   @jakarta.annotation.Nullable
@@ -497,6 +508,62 @@ public class CurrencyAllocation {
   }
 
 
+  public CurrencyAllocation openPositions(@jakarta.annotation.Nullable List<OpenPosition> openPositions) {
+    this.openPositions = openPositions;
+    return this;
+  }
+
+  public CurrencyAllocation addOpenPositionsItem(OpenPosition openPositionsItem) {
+    if (this.openPositions == null) {
+      this.openPositions = new ArrayList<>();
+    }
+    this.openPositions.add(openPositionsItem);
+    return this;
+  }
+
+  /**
+   * Every open position (up to 500): valued ones first by absolute value, then the ones without a value.
+   * @return openPositions
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_OPEN_POSITIONS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<OpenPosition> getOpenPositions() {
+    return openPositions;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_OPEN_POSITIONS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setOpenPositions(@jakarta.annotation.Nullable List<OpenPosition> openPositions) {
+    this.openPositions = openPositions;
+  }
+
+
+  public CurrencyAllocation openPositionsTotal(@jakarta.annotation.Nullable Integer openPositionsTotal) {
+    this.openPositionsTotal = openPositionsTotal;
+    return this;
+  }
+
+  /**
+   * Open positions before the row cap.
+   * @return openPositionsTotal
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_OPEN_POSITIONS_TOTAL, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Integer getOpenPositionsTotal() {
+    return openPositionsTotal;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_OPEN_POSITIONS_TOTAL, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setOpenPositionsTotal(@jakarta.annotation.Nullable Integer openPositionsTotal) {
+    this.openPositionsTotal = openPositionsTotal;
+  }
+
+
   public CurrencyAllocation partial(@jakarta.annotation.Nullable Boolean partial) {
     this.partial = partial;
     return this;
@@ -618,6 +685,8 @@ public class CurrencyAllocation {
         Objects.equals(this.missingAccounts, currencyAllocation.missingAccounts) &&
         Objects.equals(this.notionalExposure, currencyAllocation.notionalExposure) &&
         Objects.equals(this.observedTotalValue, currencyAllocation.observedTotalValue) &&
+        Objects.equals(this.openPositions, currencyAllocation.openPositions) &&
+        Objects.equals(this.openPositionsTotal, currencyAllocation.openPositionsTotal) &&
         Objects.equals(this.partial, currencyAllocation.partial) &&
         Objects.equals(this.positionsValue, currencyAllocation.positionsValue) &&
         Objects.equals(this.totalValue, currencyAllocation.totalValue) &&
@@ -626,7 +695,7 @@ public class CurrencyAllocation {
 
   @Override
   public int hashCode() {
-    return Objects.hash(accounts, byAccount, byAssetClass, byBroker, bySymbol, byUser, cash, concentration, currency, missingAccountIds, missingAccounts, notionalExposure, observedTotalValue, partial, positionsValue, totalValue, unattributedValue);
+    return Objects.hash(accounts, byAccount, byAssetClass, byBroker, bySymbol, byUser, cash, concentration, currency, missingAccountIds, missingAccounts, notionalExposure, observedTotalValue, openPositions, openPositionsTotal, partial, positionsValue, totalValue, unattributedValue);
   }
 
   @Override
@@ -646,6 +715,8 @@ public class CurrencyAllocation {
     sb.append("    missingAccounts: ").append(toIndentedString(missingAccounts)).append("\n");
     sb.append("    notionalExposure: ").append(toIndentedString(notionalExposure)).append("\n");
     sb.append("    observedTotalValue: ").append(toIndentedString(observedTotalValue)).append("\n");
+    sb.append("    openPositions: ").append(toIndentedString(openPositions)).append("\n");
+    sb.append("    openPositionsTotal: ").append(toIndentedString(openPositionsTotal)).append("\n");
     sb.append("    partial: ").append(toIndentedString(partial)).append("\n");
     sb.append("    positionsValue: ").append(toIndentedString(positionsValue)).append("\n");
     sb.append("    totalValue: ").append(toIndentedString(totalValue)).append("\n");
@@ -794,6 +865,21 @@ public class CurrencyAllocation {
     // add `observedTotalValue` to the URL query string
     if (getObservedTotalValue() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sobservedTotalValue%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getObservedTotalValue()))));
+    }
+
+    // add `openPositions` to the URL query string
+    if (getOpenPositions() != null) {
+      for (int i = 0; i < getOpenPositions().size(); i++) {
+        if (getOpenPositions().get(i) != null) {
+          joiner.add(getOpenPositions().get(i).toUrlQueryString(String.format(java.util.Locale.ROOT, "%sopenPositions%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
+    }
+
+    // add `openPositionsTotal` to the URL query string
+    if (getOpenPositionsTotal() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sopenPositionsTotal%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getOpenPositionsTotal()))));
     }
 
     // add `partial` to the URL query string

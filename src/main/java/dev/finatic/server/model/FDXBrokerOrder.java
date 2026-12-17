@@ -24,12 +24,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
-import dev.finatic.server.model.Commission;
 import dev.finatic.server.model.FDXOrderLeg;
 import dev.finatic.server.model.Orderclass;
 import dev.finatic.server.model.Ordertype;
 import dev.finatic.server.model.Status;
 import dev.finatic.server.model.Timeinforce1;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -80,7 +80,7 @@ public class FDXBrokerOrder {
 
   public static final String JSON_PROPERTY_COMMISSION = "commission";
   @jakarta.annotation.Nullable
-  private Commission commission;
+  private BigDecimal commission;
 
   public static final String JSON_PROPERTY_CONNECTION_ID = "connectionId";
   @jakarta.annotation.Nullable
@@ -217,7 +217,7 @@ public class FDXBrokerOrder {
   }
 
 
-  public FDXBrokerOrder commission(@jakarta.annotation.Nullable Commission commission) {
+  public FDXBrokerOrder commission(@jakarta.annotation.Nullable BigDecimal commission) {
     this.commission = commission;
     return this;
   }
@@ -229,14 +229,14 @@ public class FDXBrokerOrder {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_COMMISSION, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Commission getCommission() {
+  public BigDecimal getCommission() {
     return commission;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_COMMISSION, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCommission(@jakarta.annotation.Nullable Commission commission) {
+  public void setCommission(@jakarta.annotation.Nullable BigDecimal commission) {
     this.commission = commission;
   }
 
@@ -742,7 +742,7 @@ public class FDXBrokerOrder {
 
     // add `commission` to the URL query string
     if (getCommission() != null) {
-      joiner.add(getCommission().toUrlQueryString(prefix + "commission" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%scommission%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCommission()))));
     }
 
     // add `connectionId` to the URL query string

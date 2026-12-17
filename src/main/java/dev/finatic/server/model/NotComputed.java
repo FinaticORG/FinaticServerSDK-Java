@@ -35,7 +35,8 @@ import dev.finatic.server.ApiClient;
 @JsonPropertyOrder({
   NotComputed.JSON_PROPERTY_ASSET_CLASS,
   NotComputed.JSON_PROPERTY_FILLS,
-  NotComputed.JSON_PROPERTY_REASON
+  NotComputed.JSON_PROPERTY_REASON,
+  NotComputed.JSON_PROPERTY_REASON_CODE
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
 public class NotComputed {
@@ -50,6 +51,45 @@ public class NotComputed {
   public static final String JSON_PROPERTY_REASON = "reason";
   @jakarta.annotation.Nonnull
   private String reason;
+
+  /**
+   * Gets or Sets reasonCode
+   */
+  public enum ReasonCodeEnum {
+    ASSET_TYPE_NOT_SUPPORTED(String.valueOf("asset_type_not_supported")),
+    
+    SIDE_NOT_BUY_OR_SELL(String.valueOf("side_not_buy_or_sell"));
+
+    private String value;
+
+    ReasonCodeEnum(String value) {
+      this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static ReasonCodeEnum fromValue(String value) {
+      for (ReasonCodeEnum b : ReasonCodeEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
+  }
+
+  public static final String JSON_PROPERTY_REASON_CODE = "reasonCode";
+  @jakarta.annotation.Nullable
+  private ReasonCodeEnum reasonCode = ReasonCodeEnum.ASSET_TYPE_NOT_SUPPORTED;
 
   public NotComputed() { 
   }
@@ -126,6 +166,30 @@ public class NotComputed {
   }
 
 
+  public NotComputed reasonCode(@jakarta.annotation.Nullable ReasonCodeEnum reasonCode) {
+    this.reasonCode = reasonCode;
+    return this;
+  }
+
+  /**
+   * Get reasonCode
+   * @return reasonCode
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_REASON_CODE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public ReasonCodeEnum getReasonCode() {
+    return reasonCode;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_REASON_CODE, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setReasonCode(@jakarta.annotation.Nullable ReasonCodeEnum reasonCode) {
+    this.reasonCode = reasonCode;
+  }
+
+
   /**
    * Return true if this NotComputed object is equal to o.
    */
@@ -140,12 +204,13 @@ public class NotComputed {
     NotComputed notComputed = (NotComputed) o;
     return Objects.equals(this.assetClass, notComputed.assetClass) &&
         Objects.equals(this.fills, notComputed.fills) &&
-        Objects.equals(this.reason, notComputed.reason);
+        Objects.equals(this.reason, notComputed.reason) &&
+        Objects.equals(this.reasonCode, notComputed.reasonCode);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(assetClass, fills, reason);
+    return Objects.hash(assetClass, fills, reason, reasonCode);
   }
 
   @Override
@@ -155,6 +220,7 @@ public class NotComputed {
     sb.append("    assetClass: ").append(toIndentedString(assetClass)).append("\n");
     sb.append("    fills: ").append(toIndentedString(fills)).append("\n");
     sb.append("    reason: ").append(toIndentedString(reason)).append("\n");
+    sb.append("    reasonCode: ").append(toIndentedString(reasonCode)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -215,6 +281,11 @@ public class NotComputed {
     // add `reason` to the URL query string
     if (getReason() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sreason%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getReason()))));
+    }
+
+    // add `reasonCode` to the URL query string
+    if (getReasonCode() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sreasonCode%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getReasonCode()))));
     }
 
     return joiner.toString();

@@ -96,7 +96,7 @@ public class UnreconciledInstrument {
   private BigDecimal partialRealizedPnl;
 
   /**
-   * quantity_mismatch: the quantity our fills leave open differs from the broker&#39;s position (history incomplete, or an expiry, assignment or corporate action has no fill). cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker&#39;s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.
+   * quantity_mismatch: the quantity our fills leave open differs from the broker&#39;s position (history incomplete, or an assignment or corporate action has no fill). contract_size_unknown: a futures contract whose size (point value) we do not hold; no P&amp;L is computed and this is NOT a mismatch with the broker&#39;s positions. expired_no_settlement: a futures contract past its expiry that settled in cash without a closing fill and the broker no longer holds; its final settlement P&amp;L is not in any total and this is NOT a mismatch with the broker&#39;s positions. cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker&#39;s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.
    */
   public enum ReasonEnum {
     QUANTITY_MISMATCH(String.valueOf("quantity_mismatch")),
@@ -105,7 +105,11 @@ public class UnreconciledInstrument {
     
     BROKER_COST_BASIS_UNAVAILABLE(String.valueOf("broker_cost_basis_unavailable")),
     
-    POSITION_WITHOUT_FILLS(String.valueOf("position_without_fills"));
+    POSITION_WITHOUT_FILLS(String.valueOf("position_without_fills")),
+    
+    CONTRACT_SIZE_UNKNOWN(String.valueOf("contract_size_unknown")),
+    
+    EXPIRED_NO_SETTLEMENT(String.valueOf("expired_no_settlement"));
 
     private String value;
 
@@ -415,7 +419,7 @@ public class UnreconciledInstrument {
   }
 
   /**
-   * quantity_mismatch: the quantity our fills leave open differs from the broker&#39;s position (history incomplete, or an expiry, assignment or corporate action has no fill). cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker&#39;s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.
+   * quantity_mismatch: the quantity our fills leave open differs from the broker&#39;s position (history incomplete, or an assignment or corporate action has no fill). contract_size_unknown: a futures contract whose size (point value) we do not hold; no P&amp;L is computed and this is NOT a mismatch with the broker&#39;s positions. expired_no_settlement: a futures contract past its expiry that settled in cash without a closing fill and the broker no longer holds; its final settlement P&amp;L is not in any total and this is NOT a mismatch with the broker&#39;s positions. cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker&#39;s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.
    * @return reason
    */
   @jakarta.annotation.Nonnull

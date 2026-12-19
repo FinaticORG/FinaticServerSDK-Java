@@ -11,7 +11,6 @@ src/main/java/dev/finatic/server/ServerConfiguration.java
 src/main/java/dev/finatic/server/ServerVariable.java
 src/main/java/dev/finatic/server/api/AccountGrantsApi.java
 src/main/java/dev/finatic/server/api/AccountsApi.java
-src/main/java/dev/finatic/server/api/CompanyApi.java
 src/main/java/dev/finatic/server/api/IntegrationsApi.java
 src/main/java/dev/finatic/server/api/RealtimeApi.java
 src/main/java/dev/finatic/server/api/SessionApi.java
@@ -52,7 +51,6 @@ src/main/java/dev/finatic/server/model/BrokerRealizedCheck.java
 src/main/java/dev/finatic/server/model/Buyingpower.java
 src/main/java/dev/finatic/server/model/Cashbalance.java
 src/main/java/dev/finatic/server/model/CatalogEnvironment.java
-src/main/java/dev/finatic/server/model/Changecounts.java
 src/main/java/dev/finatic/server/model/Commission.java
 src/main/java/dev/finatic/server/model/Concentration.java
 src/main/java/dev/finatic/server/model/ConcentrationBlock.java
@@ -114,7 +112,6 @@ src/main/java/dev/finatic/server/model/FDXBrokerPosition.java
 src/main/java/dev/finatic/server/model/FDXBrokerPositionListEnvelope.java
 src/main/java/dev/finatic/server/model/FDXBrokerPositionListPayload.java
 src/main/java/dev/finatic/server/model/FDXFutureInstrumentDetails.java
-src/main/java/dev/finatic/server/model/FDXHistoryCoverageReceipt.java
 src/main/java/dev/finatic/server/model/FDXInstrumentDescriptor.java
 src/main/java/dev/finatic/server/model/FDXOptionInstrumentDetails.java
 src/main/java/dev/finatic/server/model/FDXOrderClass.java
@@ -124,16 +121,10 @@ src/main/java/dev/finatic/server/model/FDXOrderPositionIntent.java
 src/main/java/dev/finatic/server/model/FDXOrderSide.java
 src/main/java/dev/finatic/server/model/FDXOrderStatus.java
 src/main/java/dev/finatic/server/model/FDXOrderType.java
-src/main/java/dev/finatic/server/model/FDXOrdersSyncSummaryChangeCounts.java
 src/main/java/dev/finatic/server/model/FDXPartialOptionInstrumentDetails.java
-src/main/java/dev/finatic/server/model/FDXPersistenceAuditReceipt.java
 src/main/java/dev/finatic/server/model/FDXPositionSide.java
 src/main/java/dev/finatic/server/model/FDXPositionStatus.java
 src/main/java/dev/finatic/server/model/FDXSecurityIdType.java
-src/main/java/dev/finatic/server/model/FDXSyncCompletionEvidence.java
-src/main/java/dev/finatic/server/model/FDXSyncSummaryChangeCounts.java
-src/main/java/dev/finatic/server/model/FDXSyncSummaryData.java
-src/main/java/dev/finatic/server/model/FDXSyncSummaryResult.java
 src/main/java/dev/finatic/server/model/FDXTimeInForce.java
 src/main/java/dev/finatic/server/model/FDXV1Account.java
 src/main/java/dev/finatic/server/model/FDXV1AccountEnvelope.java
@@ -180,13 +171,6 @@ src/main/java/dev/finatic/server/model/Lastsyncedat.java
 src/main/java/dev/finatic/server/model/Maintenancemargin.java
 src/main/java/dev/finatic/server/model/Marketvalue.java
 src/main/java/dev/finatic/server/model/ModifyStrategy.java
-src/main/java/dev/finatic/server/model/MtIngestDnsRecord.java
-src/main/java/dev/finatic/server/model/MtIngestHostActive.java
-src/main/java/dev/finatic/server/model/MtIngestHostPending.java
-src/main/java/dev/finatic/server/model/MtIngestHostStatus.java
-src/main/java/dev/finatic/server/model/MtIngestHostStatusEnvelope.java
-src/main/java/dev/finatic/server/model/MtIngestHostStatusPayload.java
-src/main/java/dev/finatic/server/model/MtIngestHostWrite.java
 src/main/java/dev/finatic/server/model/Netliquidationvalue.java
 src/main/java/dev/finatic/server/model/NotComputed.java
 src/main/java/dev/finatic/server/model/ObjectEnvelope.java

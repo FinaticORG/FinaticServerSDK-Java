@@ -24,6 +24,7 @@ import dev.finatic.server.model.AccountOrderSchemaResponseEnvelope;
 import dev.finatic.server.model.AccountRealizedPnlEnvelope;
 import dev.finatic.server.model.AccountRiskStatusResponseEnvelope;
 import dev.finatic.server.model.AccountValueHistoryEnvelope;
+import java.math.BigDecimal;
 import dev.finatic.server.model.FDXBrokerOrderCommandResultEnvelope;
 import dev.finatic.server.model.FDXBrokerOrderEnvelope;
 import dev.finatic.server.model.FDXBrokerOrderEventListEnvelope;
@@ -35,9 +36,14 @@ import dev.finatic.server.model.FDXV1AccountListEnvelope;
 import dev.finatic.server.model.FDXV1BalanceListEnvelope;
 import dev.finatic.server.model.FDXV1TransactionListEnvelope;
 import dev.finatic.server.model.FinaticAPIErrorResponse;
+import dev.finatic.server.model.HoldingChangesEnvelope;
+import dev.finatic.server.model.HoldingsAsOfEnvelope;
 import java.time.LocalDate;
 import dev.finatic.server.model.ObjectListEnvelope;
 import java.time.OffsetDateTime;
+import dev.finatic.server.model.PositionConcentrationEnvelope;
+import dev.finatic.server.model.RiskAdjustedReturnsEnvelope;
+import dev.finatic.server.model.TradingBehaviorEnvelope;
 import java.util.UUID;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -476,12 +482,13 @@ public class AccountsApi {
    * One account&#39;s allocation and concentration from its daily snapshots.  Needs the BALANCES and POSITIONS data clusters.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return AccountAllocationEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountAllocationEnvelope getAccountAllocation(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getAccountAllocation(accountId, asOf, xFinaticEnvironment, null);
+  public AccountAllocationEnvelope getAccountAllocation(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAccountAllocation(accountId, asOf, baseCurrency, xFinaticEnvironment, null);
   }
 
   /**
@@ -489,13 +496,14 @@ public class AccountsApi {
    * One account&#39;s allocation and concentration from its daily snapshots.  Needs the BALANCES and POSITIONS data clusters.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return AccountAllocationEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountAllocationEnvelope getAccountAllocation(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    ApiResponse<AccountAllocationEnvelope> localVarResponse = getAccountAllocationWithHttpInfo(accountId, asOf, xFinaticEnvironment, headers);
+  public AccountAllocationEnvelope getAccountAllocation(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<AccountAllocationEnvelope> localVarResponse = getAccountAllocationWithHttpInfo(accountId, asOf, baseCurrency, xFinaticEnvironment, headers);
     return localVarResponse.getData();
   }
 
@@ -504,12 +512,13 @@ public class AccountsApi {
    * One account&#39;s allocation and concentration from its daily snapshots.  Needs the BALANCES and POSITIONS data clusters.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;AccountAllocationEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountAllocationEnvelope> getAccountAllocationWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getAccountAllocationWithHttpInfo(accountId, asOf, xFinaticEnvironment, null);
+  public ApiResponse<AccountAllocationEnvelope> getAccountAllocationWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAccountAllocationWithHttpInfo(accountId, asOf, baseCurrency, xFinaticEnvironment, null);
   }
 
   /**
@@ -517,13 +526,14 @@ public class AccountsApi {
    * One account&#39;s allocation and concentration from its daily snapshots.  Needs the BALANCES and POSITIONS data clusters.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;AccountAllocationEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountAllocationEnvelope> getAccountAllocationWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getAccountAllocationRequestBuilder(accountId, asOf, xFinaticEnvironment, headers);
+  public ApiResponse<AccountAllocationEnvelope> getAccountAllocationWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getAccountAllocationRequestBuilder(accountId, asOf, baseCurrency, xFinaticEnvironment, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -570,7 +580,7 @@ public class AccountsApi {
     }
   }
 
-  private HttpRequest.Builder getAccountAllocationRequestBuilder(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getAccountAllocationRequestBuilder(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'accountId' is set
     if (accountId == null) {
       throw new ApiException(400, "Missing the required parameter 'accountId' when calling getAccountAllocation");
@@ -586,6 +596,308 @@ public class AccountsApi {
     String localVarQueryParameterBaseName;
     localVarQueryParameterBaseName = "asOf";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("asOf", asOf));
+    localVarQueryParameterBaseName = "baseCurrency";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("baseCurrency", baseCurrency));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (xFinaticEnvironment != null) {
+      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Get Account Trading Behavior
+   * 
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @return TradingBehaviorEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public TradingBehaviorEnvelope getAccountBehaviorAnalytics(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAccountBehaviorAnalytics(accountId, startDate, endDate, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Account Trading Behavior
+   * 
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return TradingBehaviorEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public TradingBehaviorEnvelope getAccountBehaviorAnalytics(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<TradingBehaviorEnvelope> localVarResponse = getAccountBehaviorAnalyticsWithHttpInfo(accountId, startDate, endDate, xFinaticEnvironment, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get Account Trading Behavior
+   * 
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @return ApiResponse&lt;TradingBehaviorEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<TradingBehaviorEnvelope> getAccountBehaviorAnalyticsWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAccountBehaviorAnalyticsWithHttpInfo(accountId, startDate, endDate, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Account Trading Behavior
+   * 
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;TradingBehaviorEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<TradingBehaviorEnvelope> getAccountBehaviorAnalyticsWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getAccountBehaviorAnalyticsRequestBuilder(accountId, startDate, endDate, xFinaticEnvironment, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getAccountBehaviorAnalytics", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<TradingBehaviorEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        TradingBehaviorEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<TradingBehaviorEnvelope>() {});
+        
+
+        return new ApiResponse<TradingBehaviorEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getAccountBehaviorAnalyticsRequestBuilder(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'accountId' is set
+    if (accountId == null) {
+      throw new ApiException(400, "Missing the required parameter 'accountId' when calling getAccountBehaviorAnalytics");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/accounts/{accountId}/analytics/behavior"
+        .replace("{accountId}", ApiClient.urlEncode(accountId.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "startDate";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("startDate", startDate));
+    localVarQueryParameterBaseName = "endDate";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("endDate", endDate));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (xFinaticEnvironment != null) {
+      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Get Account Concentration
+   * 
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+   * @param xFinaticEnvironment  (optional)
+   * @return PositionConcentrationEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public PositionConcentrationEnvelope getAccountConcentrationAnalytics(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable Integer top, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAccountConcentrationAnalytics(accountId, asOf, top, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Account Concentration
+   * 
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return PositionConcentrationEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public PositionConcentrationEnvelope getAccountConcentrationAnalytics(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable Integer top, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<PositionConcentrationEnvelope> localVarResponse = getAccountConcentrationAnalyticsWithHttpInfo(accountId, asOf, top, xFinaticEnvironment, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get Account Concentration
+   * 
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+   * @param xFinaticEnvironment  (optional)
+   * @return ApiResponse&lt;PositionConcentrationEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<PositionConcentrationEnvelope> getAccountConcentrationAnalyticsWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable Integer top, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAccountConcentrationAnalyticsWithHttpInfo(accountId, asOf, top, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Account Concentration
+   * 
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;PositionConcentrationEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<PositionConcentrationEnvelope> getAccountConcentrationAnalyticsWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable Integer top, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getAccountConcentrationAnalyticsRequestBuilder(accountId, asOf, top, xFinaticEnvironment, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getAccountConcentrationAnalytics", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<PositionConcentrationEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        PositionConcentrationEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<PositionConcentrationEnvelope>() {});
+        
+
+        return new ApiResponse<PositionConcentrationEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getAccountConcentrationAnalyticsRequestBuilder(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable Integer top, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'accountId' is set
+    if (accountId == null) {
+      throw new ApiException(400, "Missing the required parameter 'accountId' when calling getAccountConcentrationAnalytics");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/accounts/{accountId}/analytics/concentration"
+        .replace("{accountId}", ApiClient.urlEncode(accountId.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "asOf";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("asOf", asOf));
+    localVarQueryParameterBaseName = "top";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("top", top));
 
     if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
       StringJoiner queryJoiner = new StringJoiner("&");
@@ -621,12 +933,13 @@ public class AccountsApi {
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return AccountRealizedPnlEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountRealizedPnlEnvelope getAccountRealizedPnl(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getAccountRealizedPnl(accountId, startDate, endDate, xFinaticEnvironment, null);
+  public AccountRealizedPnlEnvelope getAccountRealizedPnl(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAccountRealizedPnl(accountId, startDate, endDate, baseCurrency, xFinaticEnvironment, null);
   }
 
   /**
@@ -635,13 +948,14 @@ public class AccountsApi {
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return AccountRealizedPnlEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountRealizedPnlEnvelope getAccountRealizedPnl(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    ApiResponse<AccountRealizedPnlEnvelope> localVarResponse = getAccountRealizedPnlWithHttpInfo(accountId, startDate, endDate, xFinaticEnvironment, headers);
+  public AccountRealizedPnlEnvelope getAccountRealizedPnl(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<AccountRealizedPnlEnvelope> localVarResponse = getAccountRealizedPnlWithHttpInfo(accountId, startDate, endDate, baseCurrency, xFinaticEnvironment, headers);
     return localVarResponse.getData();
   }
 
@@ -651,12 +965,13 @@ public class AccountsApi {
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;AccountRealizedPnlEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountRealizedPnlEnvelope> getAccountRealizedPnlWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getAccountRealizedPnlWithHttpInfo(accountId, startDate, endDate, xFinaticEnvironment, null);
+  public ApiResponse<AccountRealizedPnlEnvelope> getAccountRealizedPnlWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAccountRealizedPnlWithHttpInfo(accountId, startDate, endDate, baseCurrency, xFinaticEnvironment, null);
   }
 
   /**
@@ -665,13 +980,14 @@ public class AccountsApi {
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;AccountRealizedPnlEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountRealizedPnlEnvelope> getAccountRealizedPnlWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getAccountRealizedPnlRequestBuilder(accountId, startDate, endDate, xFinaticEnvironment, headers);
+  public ApiResponse<AccountRealizedPnlEnvelope> getAccountRealizedPnlWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getAccountRealizedPnlRequestBuilder(accountId, startDate, endDate, baseCurrency, xFinaticEnvironment, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -718,7 +1034,7 @@ public class AccountsApi {
     }
   }
 
-  private HttpRequest.Builder getAccountRealizedPnlRequestBuilder(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getAccountRealizedPnlRequestBuilder(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'accountId' is set
     if (accountId == null) {
       throw new ApiException(400, "Missing the required parameter 'accountId' when calling getAccountRealizedPnl");
@@ -736,6 +1052,8 @@ public class AccountsApi {
     localVarQueryParams.addAll(ApiClient.parameterToPairs("startDate", startDate));
     localVarQueryParameterBaseName = "endDate";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("endDate", endDate));
+    localVarQueryParameterBaseName = "baseCurrency";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("baseCurrency", baseCurrency));
 
     if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
       StringJoiner queryJoiner = new StringJoiner("&");
@@ -931,17 +1249,159 @@ public class AccountsApi {
   }
 
   /**
-   * Get Account Value History
-   * One account&#39;s value over time with time-weighted returns.  Daily snapshots of synced balances in the account&#39;s reported currency; days without a snapshot are null. Returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals (&#x60;&#x60;netExternalFlows&#x60;&#x60;). Needs the BALANCES data cluster.
+   * Get Account Risk Adjusted Returns
+   * 
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
    * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+   * @param riskFreeRate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
    * @param xFinaticEnvironment  (optional)
-   * @return AccountValueHistoryEnvelope
+   * @return RiskAdjustedReturnsEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountValueHistoryEnvelope getAccountValueHistory(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getAccountValueHistory(accountId, startDate, endDate, xFinaticEnvironment, null);
+  public RiskAdjustedReturnsEnvelope getAccountRiskAdjustedAnalytics(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable BigDecimal riskFreeRate, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAccountRiskAdjustedAnalytics(accountId, startDate, endDate, riskFreeRate, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Account Risk Adjusted Returns
+   * 
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+   * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+   * @param riskFreeRate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return RiskAdjustedReturnsEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public RiskAdjustedReturnsEnvelope getAccountRiskAdjustedAnalytics(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable BigDecimal riskFreeRate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<RiskAdjustedReturnsEnvelope> localVarResponse = getAccountRiskAdjustedAnalyticsWithHttpInfo(accountId, startDate, endDate, riskFreeRate, xFinaticEnvironment, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get Account Risk Adjusted Returns
+   * 
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+   * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+   * @param riskFreeRate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @return ApiResponse&lt;RiskAdjustedReturnsEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RiskAdjustedReturnsEnvelope> getAccountRiskAdjustedAnalyticsWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable BigDecimal riskFreeRate, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAccountRiskAdjustedAnalyticsWithHttpInfo(accountId, startDate, endDate, riskFreeRate, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Account Risk Adjusted Returns
+   * 
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+   * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+   * @param riskFreeRate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;RiskAdjustedReturnsEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RiskAdjustedReturnsEnvelope> getAccountRiskAdjustedAnalyticsWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable BigDecimal riskFreeRate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getAccountRiskAdjustedAnalyticsRequestBuilder(accountId, startDate, endDate, riskFreeRate, xFinaticEnvironment, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getAccountRiskAdjustedAnalytics", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<RiskAdjustedReturnsEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        RiskAdjustedReturnsEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RiskAdjustedReturnsEnvelope>() {});
+        
+
+        return new ApiResponse<RiskAdjustedReturnsEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getAccountRiskAdjustedAnalyticsRequestBuilder(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable BigDecimal riskFreeRate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'accountId' is set
+    if (accountId == null) {
+      throw new ApiException(400, "Missing the required parameter 'accountId' when calling getAccountRiskAdjustedAnalytics");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/accounts/{accountId}/analytics/risk-adjusted"
+        .replace("{accountId}", ApiClient.urlEncode(accountId.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "startDate";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("startDate", startDate));
+    localVarQueryParameterBaseName = "endDate";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("endDate", endDate));
+    localVarQueryParameterBaseName = "riskFreeRate";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("riskFreeRate", riskFreeRate));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (xFinaticEnvironment != null) {
+      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
   }
 
   /**
@@ -950,13 +1410,29 @@ public class AccountsApi {
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
    * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @return AccountValueHistoryEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public AccountValueHistoryEnvelope getAccountValueHistory(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAccountValueHistory(accountId, startDate, endDate, baseCurrency, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Account Value History
+   * One account&#39;s value over time with time-weighted returns.  Daily snapshots of synced balances in the account&#39;s reported currency; days without a snapshot are null. Returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals (&#x60;&#x60;netExternalFlows&#x60;&#x60;). Needs the BALANCES data cluster.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+   * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return AccountValueHistoryEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountValueHistoryEnvelope getAccountValueHistory(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    ApiResponse<AccountValueHistoryEnvelope> localVarResponse = getAccountValueHistoryWithHttpInfo(accountId, startDate, endDate, xFinaticEnvironment, headers);
+  public AccountValueHistoryEnvelope getAccountValueHistory(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<AccountValueHistoryEnvelope> localVarResponse = getAccountValueHistoryWithHttpInfo(accountId, startDate, endDate, baseCurrency, xFinaticEnvironment, headers);
     return localVarResponse.getData();
   }
 
@@ -966,12 +1442,13 @@ public class AccountsApi {
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
    * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;AccountValueHistoryEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountValueHistoryEnvelope> getAccountValueHistoryWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getAccountValueHistoryWithHttpInfo(accountId, startDate, endDate, xFinaticEnvironment, null);
+  public ApiResponse<AccountValueHistoryEnvelope> getAccountValueHistoryWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAccountValueHistoryWithHttpInfo(accountId, startDate, endDate, baseCurrency, xFinaticEnvironment, null);
   }
 
   /**
@@ -980,13 +1457,14 @@ public class AccountsApi {
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
    * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;AccountValueHistoryEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountValueHistoryEnvelope> getAccountValueHistoryWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getAccountValueHistoryRequestBuilder(accountId, startDate, endDate, xFinaticEnvironment, headers);
+  public ApiResponse<AccountValueHistoryEnvelope> getAccountValueHistoryWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getAccountValueHistoryRequestBuilder(accountId, startDate, endDate, baseCurrency, xFinaticEnvironment, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1033,7 +1511,7 @@ public class AccountsApi {
     }
   }
 
-  private HttpRequest.Builder getAccountValueHistoryRequestBuilder(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getAccountValueHistoryRequestBuilder(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'accountId' is set
     if (accountId == null) {
       throw new ApiException(400, "Missing the required parameter 'accountId' when calling getAccountValueHistory");
@@ -1051,6 +1529,8 @@ public class AccountsApi {
     localVarQueryParams.addAll(ApiClient.parameterToPairs("startDate", startDate));
     localVarQueryParameterBaseName = "endDate";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("endDate", endDate));
+    localVarQueryParameterBaseName = "baseCurrency";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("baseCurrency", baseCurrency));
 
     if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
       StringJoiner queryJoiner = new StringJoiner("&");
@@ -1085,12 +1565,13 @@ public class AccountsApi {
    * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (&#x60;&#x60;totalValueByCurrency&#x60;&#x60;; &#x60;&#x60;totalValue&#x60;&#x60; only when one currency is involved; &#x60;&#x60;cash&#x60;&#x60; is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
    * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
    * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return AccountAllocationEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountAllocationEnvelope getAllocation(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getAllocation(asOf, accountMode, xFinaticEnvironment, null);
+  public AccountAllocationEnvelope getAllocation(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAllocation(asOf, accountMode, baseCurrency, xFinaticEnvironment, null);
   }
 
   /**
@@ -1098,13 +1579,14 @@ public class AccountsApi {
    * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (&#x60;&#x60;totalValueByCurrency&#x60;&#x60;; &#x60;&#x60;totalValue&#x60;&#x60; only when one currency is involved; &#x60;&#x60;cash&#x60;&#x60; is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
    * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
    * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return AccountAllocationEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountAllocationEnvelope getAllocation(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    ApiResponse<AccountAllocationEnvelope> localVarResponse = getAllocationWithHttpInfo(asOf, accountMode, xFinaticEnvironment, headers);
+  public AccountAllocationEnvelope getAllocation(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<AccountAllocationEnvelope> localVarResponse = getAllocationWithHttpInfo(asOf, accountMode, baseCurrency, xFinaticEnvironment, headers);
     return localVarResponse.getData();
   }
 
@@ -1113,12 +1595,13 @@ public class AccountsApi {
    * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (&#x60;&#x60;totalValueByCurrency&#x60;&#x60;; &#x60;&#x60;totalValue&#x60;&#x60; only when one currency is involved; &#x60;&#x60;cash&#x60;&#x60; is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
    * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
    * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;AccountAllocationEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountAllocationEnvelope> getAllocationWithHttpInfo(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getAllocationWithHttpInfo(asOf, accountMode, xFinaticEnvironment, null);
+  public ApiResponse<AccountAllocationEnvelope> getAllocationWithHttpInfo(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getAllocationWithHttpInfo(asOf, accountMode, baseCurrency, xFinaticEnvironment, null);
   }
 
   /**
@@ -1126,13 +1609,14 @@ public class AccountsApi {
    * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (&#x60;&#x60;totalValueByCurrency&#x60;&#x60;; &#x60;&#x60;totalValue&#x60;&#x60; only when one currency is involved; &#x60;&#x60;cash&#x60;&#x60; is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
    * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
    * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;AccountAllocationEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountAllocationEnvelope> getAllocationWithHttpInfo(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getAllocationRequestBuilder(asOf, accountMode, xFinaticEnvironment, headers);
+  public ApiResponse<AccountAllocationEnvelope> getAllocationWithHttpInfo(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getAllocationRequestBuilder(asOf, accountMode, baseCurrency, xFinaticEnvironment, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1179,7 +1663,7 @@ public class AccountsApi {
     }
   }
 
-  private HttpRequest.Builder getAllocationRequestBuilder(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getAllocationRequestBuilder(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -1190,6 +1674,302 @@ public class AccountsApi {
     String localVarQueryParameterBaseName;
     localVarQueryParameterBaseName = "asOf";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("asOf", asOf));
+    localVarQueryParameterBaseName = "accountMode";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("accountMode", accountMode));
+    localVarQueryParameterBaseName = "baseCurrency";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("baseCurrency", baseCurrency));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (xFinaticEnvironment != null) {
+      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Get Accounts Trading Behavior
+   * 
+   * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @return TradingBehaviorEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public TradingBehaviorEnvelope getBehaviorAnalytics(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getBehaviorAnalytics(startDate, endDate, accountMode, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Accounts Trading Behavior
+   * 
+   * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return TradingBehaviorEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public TradingBehaviorEnvelope getBehaviorAnalytics(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<TradingBehaviorEnvelope> localVarResponse = getBehaviorAnalyticsWithHttpInfo(startDate, endDate, accountMode, xFinaticEnvironment, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get Accounts Trading Behavior
+   * 
+   * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @return ApiResponse&lt;TradingBehaviorEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<TradingBehaviorEnvelope> getBehaviorAnalyticsWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getBehaviorAnalyticsWithHttpInfo(startDate, endDate, accountMode, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Accounts Trading Behavior
+   * 
+   * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;TradingBehaviorEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<TradingBehaviorEnvelope> getBehaviorAnalyticsWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getBehaviorAnalyticsRequestBuilder(startDate, endDate, accountMode, xFinaticEnvironment, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getBehaviorAnalytics", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<TradingBehaviorEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        TradingBehaviorEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<TradingBehaviorEnvelope>() {});
+        
+
+        return new ApiResponse<TradingBehaviorEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getBehaviorAnalyticsRequestBuilder(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/accounts/analytics/behavior";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "startDate";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("startDate", startDate));
+    localVarQueryParameterBaseName = "endDate";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("endDate", endDate));
+    localVarQueryParameterBaseName = "accountMode";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("accountMode", accountMode));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (xFinaticEnvironment != null) {
+      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Get Accounts Concentration
+   * 
+   * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @return PositionConcentrationEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public PositionConcentrationEnvelope getConcentrationAnalytics(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable Integer top, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getConcentrationAnalytics(asOf, top, accountMode, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Accounts Concentration
+   * 
+   * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return PositionConcentrationEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public PositionConcentrationEnvelope getConcentrationAnalytics(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable Integer top, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<PositionConcentrationEnvelope> localVarResponse = getConcentrationAnalyticsWithHttpInfo(asOf, top, accountMode, xFinaticEnvironment, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get Accounts Concentration
+   * 
+   * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @return ApiResponse&lt;PositionConcentrationEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<PositionConcentrationEnvelope> getConcentrationAnalyticsWithHttpInfo(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable Integer top, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getConcentrationAnalyticsWithHttpInfo(asOf, top, accountMode, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Accounts Concentration
+   * 
+   * @param asOf Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+   * @param top How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;PositionConcentrationEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<PositionConcentrationEnvelope> getConcentrationAnalyticsWithHttpInfo(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable Integer top, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getConcentrationAnalyticsRequestBuilder(asOf, top, accountMode, xFinaticEnvironment, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getConcentrationAnalytics", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<PositionConcentrationEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        PositionConcentrationEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<PositionConcentrationEnvelope>() {});
+        
+
+        return new ApiResponse<PositionConcentrationEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getConcentrationAnalyticsRequestBuilder(@jakarta.annotation.Nullable LocalDate asOf, @jakarta.annotation.Nullable Integer top, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/accounts/analytics/concentration";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "asOf";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("asOf", asOf));
+    localVarQueryParameterBaseName = "top";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("top", top));
     localVarQueryParameterBaseName = "accountMode";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("accountMode", accountMode));
 
@@ -1515,12 +2295,13 @@ public class AccountsApi {
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return AccountRealizedPnlEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountRealizedPnlEnvelope getRealizedPnl(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getRealizedPnl(startDate, endDate, accountMode, xFinaticEnvironment, null);
+  public AccountRealizedPnlEnvelope getRealizedPnl(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getRealizedPnl(startDate, endDate, accountMode, baseCurrency, xFinaticEnvironment, null);
   }
 
   /**
@@ -1529,13 +2310,14 @@ public class AccountsApi {
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return AccountRealizedPnlEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountRealizedPnlEnvelope getRealizedPnl(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    ApiResponse<AccountRealizedPnlEnvelope> localVarResponse = getRealizedPnlWithHttpInfo(startDate, endDate, accountMode, xFinaticEnvironment, headers);
+  public AccountRealizedPnlEnvelope getRealizedPnl(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<AccountRealizedPnlEnvelope> localVarResponse = getRealizedPnlWithHttpInfo(startDate, endDate, accountMode, baseCurrency, xFinaticEnvironment, headers);
     return localVarResponse.getData();
   }
 
@@ -1545,12 +2327,13 @@ public class AccountsApi {
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;AccountRealizedPnlEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountRealizedPnlEnvelope> getRealizedPnlWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getRealizedPnlWithHttpInfo(startDate, endDate, accountMode, xFinaticEnvironment, null);
+  public ApiResponse<AccountRealizedPnlEnvelope> getRealizedPnlWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getRealizedPnlWithHttpInfo(startDate, endDate, accountMode, baseCurrency, xFinaticEnvironment, null);
   }
 
   /**
@@ -1559,13 +2342,14 @@ public class AccountsApi {
    * @param startDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param endDate Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
    * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;AccountRealizedPnlEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountRealizedPnlEnvelope> getRealizedPnlWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getRealizedPnlRequestBuilder(startDate, endDate, accountMode, xFinaticEnvironment, headers);
+  public ApiResponse<AccountRealizedPnlEnvelope> getRealizedPnlWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getRealizedPnlRequestBuilder(startDate, endDate, accountMode, baseCurrency, xFinaticEnvironment, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1612,7 +2396,7 @@ public class AccountsApi {
     }
   }
 
-  private HttpRequest.Builder getRealizedPnlRequestBuilder(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getRealizedPnlRequestBuilder(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -1625,6 +2409,161 @@ public class AccountsApi {
     localVarQueryParams.addAll(ApiClient.parameterToPairs("startDate", startDate));
     localVarQueryParameterBaseName = "endDate";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("endDate", endDate));
+    localVarQueryParameterBaseName = "accountMode";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("accountMode", accountMode));
+    localVarQueryParameterBaseName = "baseCurrency";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("baseCurrency", baseCurrency));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (xFinaticEnvironment != null) {
+      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Get Accounts Risk Adjusted Returns
+   * 
+   * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+   * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+   * @param riskFreeRate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @return RiskAdjustedReturnsEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public RiskAdjustedReturnsEnvelope getRiskAdjustedAnalytics(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable BigDecimal riskFreeRate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getRiskAdjustedAnalytics(startDate, endDate, riskFreeRate, accountMode, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Accounts Risk Adjusted Returns
+   * 
+   * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+   * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+   * @param riskFreeRate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return RiskAdjustedReturnsEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public RiskAdjustedReturnsEnvelope getRiskAdjustedAnalytics(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable BigDecimal riskFreeRate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<RiskAdjustedReturnsEnvelope> localVarResponse = getRiskAdjustedAnalyticsWithHttpInfo(startDate, endDate, riskFreeRate, accountMode, xFinaticEnvironment, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get Accounts Risk Adjusted Returns
+   * 
+   * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+   * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+   * @param riskFreeRate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @return ApiResponse&lt;RiskAdjustedReturnsEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RiskAdjustedReturnsEnvelope> getRiskAdjustedAnalyticsWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable BigDecimal riskFreeRate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getRiskAdjustedAnalyticsWithHttpInfo(startDate, endDate, riskFreeRate, accountMode, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Accounts Risk Adjusted Returns
+   * 
+   * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+   * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+   * @param riskFreeRate Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+   * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;RiskAdjustedReturnsEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RiskAdjustedReturnsEnvelope> getRiskAdjustedAnalyticsWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable BigDecimal riskFreeRate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getRiskAdjustedAnalyticsRequestBuilder(startDate, endDate, riskFreeRate, accountMode, xFinaticEnvironment, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getRiskAdjustedAnalytics", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<RiskAdjustedReturnsEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        RiskAdjustedReturnsEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RiskAdjustedReturnsEnvelope>() {});
+        
+
+        return new ApiResponse<RiskAdjustedReturnsEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getRiskAdjustedAnalyticsRequestBuilder(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable BigDecimal riskFreeRate, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/accounts/analytics/risk-adjusted";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "startDate";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("startDate", startDate));
+    localVarQueryParameterBaseName = "endDate";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("endDate", endDate));
+    localVarQueryParameterBaseName = "riskFreeRate";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("riskFreeRate", riskFreeRate));
     localVarQueryParameterBaseName = "accountMode";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("accountMode", accountMode));
 
@@ -1783,65 +2722,69 @@ public class AccountsApi {
 
   /**
    * Get Accounts Value History
-   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
+   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with &#x60;&#x60;baseCurrency&#x60;&#x60;, which adds &#x60;&#x60;converted&#x60;&#x60;: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
    * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
    * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
    * @param groupBy Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
    * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return AccountValueHistoryEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountValueHistoryEnvelope getValueHistory(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getValueHistory(startDate, endDate, groupBy, accountMode, xFinaticEnvironment, null);
+  public AccountValueHistoryEnvelope getValueHistory(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getValueHistory(startDate, endDate, groupBy, accountMode, baseCurrency, xFinaticEnvironment, null);
   }
 
   /**
    * Get Accounts Value History
-   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
+   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with &#x60;&#x60;baseCurrency&#x60;&#x60;, which adds &#x60;&#x60;converted&#x60;&#x60;: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
    * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
    * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
    * @param groupBy Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
    * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return AccountValueHistoryEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AccountValueHistoryEnvelope getValueHistory(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    ApiResponse<AccountValueHistoryEnvelope> localVarResponse = getValueHistoryWithHttpInfo(startDate, endDate, groupBy, accountMode, xFinaticEnvironment, headers);
+  public AccountValueHistoryEnvelope getValueHistory(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<AccountValueHistoryEnvelope> localVarResponse = getValueHistoryWithHttpInfo(startDate, endDate, groupBy, accountMode, baseCurrency, xFinaticEnvironment, headers);
     return localVarResponse.getData();
   }
 
   /**
    * Get Accounts Value History
-   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
+   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with &#x60;&#x60;baseCurrency&#x60;&#x60;, which adds &#x60;&#x60;converted&#x60;&#x60;: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
    * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
    * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
    * @param groupBy Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
    * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;AccountValueHistoryEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountValueHistoryEnvelope> getValueHistoryWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getValueHistoryWithHttpInfo(startDate, endDate, groupBy, accountMode, xFinaticEnvironment, null);
+  public ApiResponse<AccountValueHistoryEnvelope> getValueHistoryWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getValueHistoryWithHttpInfo(startDate, endDate, groupBy, accountMode, baseCurrency, xFinaticEnvironment, null);
   }
 
   /**
    * Get Accounts Value History
-   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
+   * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with &#x60;&#x60;baseCurrency&#x60;&#x60;, which adds &#x60;&#x60;converted&#x60;&#x60;: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
    * @param startDate First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
    * @param endDate Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
    * @param groupBy Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
    * @param accountMode Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+   * @param baseCurrency Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;AccountValueHistoryEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountValueHistoryEnvelope> getValueHistoryWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getValueHistoryRequestBuilder(startDate, endDate, groupBy, accountMode, xFinaticEnvironment, headers);
+  public ApiResponse<AccountValueHistoryEnvelope> getValueHistoryWithHttpInfo(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getValueHistoryRequestBuilder(startDate, endDate, groupBy, accountMode, baseCurrency, xFinaticEnvironment, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1888,7 +2831,7 @@ public class AccountsApi {
     }
   }
 
-  private HttpRequest.Builder getValueHistoryRequestBuilder(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getValueHistoryRequestBuilder(@jakarta.annotation.Nullable LocalDate startDate, @jakarta.annotation.Nullable LocalDate endDate, @jakarta.annotation.Nullable String groupBy, @jakarta.annotation.Nullable String accountMode, @jakarta.annotation.Nullable String baseCurrency, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -1905,6 +2848,306 @@ public class AccountsApi {
     localVarQueryParams.addAll(ApiClient.parameterToPairs("groupBy", groupBy));
     localVarQueryParameterBaseName = "accountMode";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("accountMode", accountMode));
+    localVarQueryParameterBaseName = "baseCurrency";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("baseCurrency", baseCurrency));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (xFinaticEnvironment != null) {
+      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Get Account Holdings As Of
+   * What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (&#x60;&#x60;validFrom&#x60;&#x60;), whether the broker reported it or it was replayed from fills (&#x60;&#x60;source&#x60;&#x60;) and whether &#x60;&#x60;validFrom&#x60;&#x60; is a fill or transaction time or the sync that first saw it (&#x60;&#x60;changeTimeBasis&#x60;&#x60;). &#x60;&#x60;coverage.complete&#x60;&#x60; is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; &#x60;&#x60;coverage.reason&#x60;&#x60; says which. Needs the POSITIONS data cluster.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param asOf Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @return HoldingsAsOfEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public HoldingsAsOfEnvelope listAccountHoldings(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable OffsetDateTime asOf, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return listAccountHoldings(accountId, asOf, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Account Holdings As Of
+   * What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (&#x60;&#x60;validFrom&#x60;&#x60;), whether the broker reported it or it was replayed from fills (&#x60;&#x60;source&#x60;&#x60;) and whether &#x60;&#x60;validFrom&#x60;&#x60; is a fill or transaction time or the sync that first saw it (&#x60;&#x60;changeTimeBasis&#x60;&#x60;). &#x60;&#x60;coverage.complete&#x60;&#x60; is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; &#x60;&#x60;coverage.reason&#x60;&#x60; says which. Needs the POSITIONS data cluster.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param asOf Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return HoldingsAsOfEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public HoldingsAsOfEnvelope listAccountHoldings(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable OffsetDateTime asOf, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<HoldingsAsOfEnvelope> localVarResponse = listAccountHoldingsWithHttpInfo(accountId, asOf, xFinaticEnvironment, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get Account Holdings As Of
+   * What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (&#x60;&#x60;validFrom&#x60;&#x60;), whether the broker reported it or it was replayed from fills (&#x60;&#x60;source&#x60;&#x60;) and whether &#x60;&#x60;validFrom&#x60;&#x60; is a fill or transaction time or the sync that first saw it (&#x60;&#x60;changeTimeBasis&#x60;&#x60;). &#x60;&#x60;coverage.complete&#x60;&#x60; is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; &#x60;&#x60;coverage.reason&#x60;&#x60; says which. Needs the POSITIONS data cluster.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param asOf Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @return ApiResponse&lt;HoldingsAsOfEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<HoldingsAsOfEnvelope> listAccountHoldingsWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable OffsetDateTime asOf, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return listAccountHoldingsWithHttpInfo(accountId, asOf, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Account Holdings As Of
+   * What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (&#x60;&#x60;validFrom&#x60;&#x60;), whether the broker reported it or it was replayed from fills (&#x60;&#x60;source&#x60;&#x60;) and whether &#x60;&#x60;validFrom&#x60;&#x60; is a fill or transaction time or the sync that first saw it (&#x60;&#x60;changeTimeBasis&#x60;&#x60;). &#x60;&#x60;coverage.complete&#x60;&#x60; is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; &#x60;&#x60;coverage.reason&#x60;&#x60; says which. Needs the POSITIONS data cluster.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param asOf Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;HoldingsAsOfEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<HoldingsAsOfEnvelope> listAccountHoldingsWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable OffsetDateTime asOf, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listAccountHoldingsRequestBuilder(accountId, asOf, xFinaticEnvironment, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listAccountHoldings", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<HoldingsAsOfEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        HoldingsAsOfEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HoldingsAsOfEnvelope>() {});
+        
+
+        return new ApiResponse<HoldingsAsOfEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listAccountHoldingsRequestBuilder(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nullable OffsetDateTime asOf, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'accountId' is set
+    if (accountId == null) {
+      throw new ApiException(400, "Missing the required parameter 'accountId' when calling listAccountHoldings");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/accounts/{accountId}/holdings"
+        .replace("{accountId}", ApiClient.urlEncode(accountId.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "asOf";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("asOf", asOf));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (xFinaticEnvironment != null) {
+      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Get Account Holding Changes
+   * Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same &#x60;&#x60;source&#x60;&#x60; / &#x60;&#x60;changeTimeBasis&#x60;&#x60; / &#x60;&#x60;drift&#x60;&#x60; provenance as the as-of read. &#x60;&#x60;coverage&#x60;&#x60; describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param from Start of the span (exclusive). (required)
+   * @param to End of the span (inclusive); defaults to now. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @return HoldingChangesEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public HoldingChangesEnvelope listAccountHoldingsChanges(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nonnull OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return listAccountHoldingsChanges(accountId, from, to, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Account Holding Changes
+   * Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same &#x60;&#x60;source&#x60;&#x60; / &#x60;&#x60;changeTimeBasis&#x60;&#x60; / &#x60;&#x60;drift&#x60;&#x60; provenance as the as-of read. &#x60;&#x60;coverage&#x60;&#x60; describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param from Start of the span (exclusive). (required)
+   * @param to End of the span (inclusive); defaults to now. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return HoldingChangesEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public HoldingChangesEnvelope listAccountHoldingsChanges(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nonnull OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<HoldingChangesEnvelope> localVarResponse = listAccountHoldingsChangesWithHttpInfo(accountId, from, to, xFinaticEnvironment, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get Account Holding Changes
+   * Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same &#x60;&#x60;source&#x60;&#x60; / &#x60;&#x60;changeTimeBasis&#x60;&#x60; / &#x60;&#x60;drift&#x60;&#x60; provenance as the as-of read. &#x60;&#x60;coverage&#x60;&#x60; describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param from Start of the span (exclusive). (required)
+   * @param to End of the span (inclusive); defaults to now. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @return ApiResponse&lt;HoldingChangesEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<HoldingChangesEnvelope> listAccountHoldingsChangesWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nonnull OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return listAccountHoldingsChangesWithHttpInfo(accountId, from, to, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Account Holding Changes
+   * Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same &#x60;&#x60;source&#x60;&#x60; / &#x60;&#x60;changeTimeBasis&#x60;&#x60; / &#x60;&#x60;drift&#x60;&#x60; provenance as the as-of read. &#x60;&#x60;coverage&#x60;&#x60; describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+   * @param from Start of the span (exclusive). (required)
+   * @param to End of the span (inclusive); defaults to now. (optional)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;HoldingChangesEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<HoldingChangesEnvelope> listAccountHoldingsChangesWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nonnull OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listAccountHoldingsChangesRequestBuilder(accountId, from, to, xFinaticEnvironment, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listAccountHoldingsChanges", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<HoldingChangesEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        HoldingChangesEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HoldingChangesEnvelope>() {});
+        
+
+        return new ApiResponse<HoldingChangesEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listAccountHoldingsChangesRequestBuilder(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nonnull OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'accountId' is set
+    if (accountId == null) {
+      throw new ApiException(400, "Missing the required parameter 'accountId' when calling listAccountHoldingsChanges");
+    }
+    // verify the required parameter 'from' is set
+    if (from == null) {
+      throw new ApiException(400, "Missing the required parameter 'from' when calling listAccountHoldingsChanges");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/accounts/{accountId}/holdings/changes"
+        .replace("{accountId}", ApiClient.urlEncode(accountId.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "from";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("from", from));
+    localVarQueryParameterBaseName = "to";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("to", to));
 
     if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
       StringJoiner queryJoiner = new StringJoiner("&");

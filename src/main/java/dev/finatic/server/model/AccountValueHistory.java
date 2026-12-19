@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
+import dev.finatic.server.model.ConvertedTotal;
 import dev.finatic.server.model.CurrencyValueHistory;
 import dev.finatic.server.model.TotalvaluebycurrencyValue;
 import java.math.BigDecimal;
@@ -41,6 +42,7 @@ import dev.finatic.server.ApiClient;
  * Account value over time, per currency.
  */
 @JsonPropertyOrder({
+  AccountValueHistory.JSON_PROPERTY_CONVERTED,
   AccountValueHistory.JSON_PROPERTY_COVERAGE_START,
   AccountValueHistory.JSON_PROPERTY_CURRENCIES,
   AccountValueHistory.JSON_PROPERTY_END_DATE,
@@ -53,6 +55,10 @@ import dev.finatic.server.ApiClient;
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
 public class AccountValueHistory {
+  public static final String JSON_PROPERTY_CONVERTED = "converted";
+  @jakarta.annotation.Nullable
+  private ConvertedTotal converted;
+
   public static final String JSON_PROPERTY_COVERAGE_START = "coverageStart";
   @jakarta.annotation.Nullable
   private LocalDate coverageStart;
@@ -165,6 +171,30 @@ public class AccountValueHistory {
 
   public AccountValueHistory() { 
   }
+
+  public AccountValueHistory converted(@jakarta.annotation.Nullable ConvertedTotal converted) {
+    this.converted = converted;
+    return this;
+  }
+
+  /**
+   * Get converted
+   * @return converted
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_CONVERTED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public ConvertedTotal getConverted() {
+    return converted;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_CONVERTED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setConverted(@jakarta.annotation.Nullable ConvertedTotal converted) {
+    this.converted = converted;
+  }
+
 
   public AccountValueHistory coverageStart(@jakarta.annotation.Nullable LocalDate coverageStart) {
     this.coverageStart = coverageStart;
@@ -410,7 +440,8 @@ public class AccountValueHistory {
       return false;
     }
     AccountValueHistory accountValueHistory = (AccountValueHistory) o;
-    return Objects.equals(this.coverageStart, accountValueHistory.coverageStart) &&
+    return Objects.equals(this.converted, accountValueHistory.converted) &&
+        Objects.equals(this.coverageStart, accountValueHistory.coverageStart) &&
         Objects.equals(this.currencies, accountValueHistory.currencies) &&
         Objects.equals(this.endDate, accountValueHistory.endDate) &&
         Objects.equals(this.groupBy, accountValueHistory.groupBy) &&
@@ -423,13 +454,14 @@ public class AccountValueHistory {
 
   @Override
   public int hashCode() {
-    return Objects.hash(coverageStart, currencies, endDate, groupBy, latestValue, latestValueByCurrency, scope, startDate, totalCurrency);
+    return Objects.hash(converted, coverageStart, currencies, endDate, groupBy, latestValue, latestValueByCurrency, scope, startDate, totalCurrency);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class AccountValueHistory {\n");
+    sb.append("    converted: ").append(toIndentedString(converted)).append("\n");
     sb.append("    coverageStart: ").append(toIndentedString(coverageStart)).append("\n");
     sb.append("    currencies: ").append(toIndentedString(currencies)).append("\n");
     sb.append("    endDate: ").append(toIndentedString(endDate)).append("\n");
@@ -485,6 +517,11 @@ public class AccountValueHistory {
     }
 
     StringJoiner joiner = new StringJoiner("&");
+
+    // add `converted` to the URL query string
+    if (getConverted() != null) {
+      joiner.add(getConverted().toUrlQueryString(prefix + "converted" + suffix));
+    }
 
     // add `coverageStart` to the URL query string
     if (getCoverageStart() != null) {

@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
+import dev.finatic.server.model.ConvertedTotal;
 import dev.finatic.server.model.CurrencyAllocation;
 import dev.finatic.server.model.OutOfDateAccount;
 import dev.finatic.server.model.TotalvaluebycurrencyValue;
@@ -43,6 +44,7 @@ import dev.finatic.server.ApiClient;
  */
 @JsonPropertyOrder({
   AccountAllocation.JSON_PROPERTY_AS_OF_DATE,
+  AccountAllocation.JSON_PROPERTY_CONVERTED,
   AccountAllocation.JSON_PROPERTY_CURRENCIES,
   AccountAllocation.JSON_PROPERTY_OLDEST_SNAPSHOT_DATE,
   AccountAllocation.JSON_PROPERTY_OUT_OF_DATE_ACCOUNTS,
@@ -56,6 +58,10 @@ public class AccountAllocation {
   public static final String JSON_PROPERTY_AS_OF_DATE = "asOfDate";
   @jakarta.annotation.Nonnull
   private LocalDate asOfDate;
+
+  public static final String JSON_PROPERTY_CONVERTED = "converted";
+  @jakarta.annotation.Nullable
+  private ConvertedTotal converted;
 
   public static final String JSON_PROPERTY_CURRENCIES = "currencies";
   @jakarta.annotation.Nonnull
@@ -148,6 +154,30 @@ public class AccountAllocation {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setAsOfDate(@jakarta.annotation.Nonnull LocalDate asOfDate) {
     this.asOfDate = asOfDate;
+  }
+
+
+  public AccountAllocation converted(@jakarta.annotation.Nullable ConvertedTotal converted) {
+    this.converted = converted;
+    return this;
+  }
+
+  /**
+   * Get converted
+   * @return converted
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_CONVERTED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public ConvertedTotal getConverted() {
+    return converted;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_CONVERTED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setConverted(@jakarta.annotation.Nullable ConvertedTotal converted) {
+    this.converted = converted;
   }
 
 
@@ -356,6 +386,7 @@ public class AccountAllocation {
     }
     AccountAllocation accountAllocation = (AccountAllocation) o;
     return Objects.equals(this.asOfDate, accountAllocation.asOfDate) &&
+        Objects.equals(this.converted, accountAllocation.converted) &&
         Objects.equals(this.currencies, accountAllocation.currencies) &&
         Objects.equals(this.oldestSnapshotDate, accountAllocation.oldestSnapshotDate) &&
         Objects.equals(this.outOfDateAccounts, accountAllocation.outOfDateAccounts) &&
@@ -367,7 +398,7 @@ public class AccountAllocation {
 
   @Override
   public int hashCode() {
-    return Objects.hash(asOfDate, currencies, oldestSnapshotDate, outOfDateAccounts, scope, totalCurrency, totalValue, totalValueByCurrency);
+    return Objects.hash(asOfDate, converted, currencies, oldestSnapshotDate, outOfDateAccounts, scope, totalCurrency, totalValue, totalValueByCurrency);
   }
 
   @Override
@@ -375,6 +406,7 @@ public class AccountAllocation {
     StringBuilder sb = new StringBuilder();
     sb.append("class AccountAllocation {\n");
     sb.append("    asOfDate: ").append(toIndentedString(asOfDate)).append("\n");
+    sb.append("    converted: ").append(toIndentedString(converted)).append("\n");
     sb.append("    currencies: ").append(toIndentedString(currencies)).append("\n");
     sb.append("    oldestSnapshotDate: ").append(toIndentedString(oldestSnapshotDate)).append("\n");
     sb.append("    outOfDateAccounts: ").append(toIndentedString(outOfDateAccounts)).append("\n");
@@ -432,6 +464,11 @@ public class AccountAllocation {
     // add `asOfDate` to the URL query string
     if (getAsOfDate() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sasOfDate%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAsOfDate()))));
+    }
+
+    // add `converted` to the URL query string
+    if (getConverted() != null) {
+      joiner.add(getConverted().toUrlQueryString(prefix + "converted" + suffix));
     }
 
     // add `currencies` to the URL query string

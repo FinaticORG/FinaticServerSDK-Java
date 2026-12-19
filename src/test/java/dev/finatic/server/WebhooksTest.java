@@ -42,7 +42,7 @@ class WebhooksTest {
   }
 
   static Instant at(JsonNode fx, long offsetSeconds) {
-    return OffsetDateTime.parse(fx.get("createdAt").asText()).toInstant().plusSeconds(offsetSeconds);
+    return Instant.ofEpochSecond(fx.get("sentAt").asLong() + offsetSeconds);
   }
 
   static String sign(String secret, String body) throws Exception {
@@ -59,25 +59,55 @@ class WebhooksTest {
   interface Executable { void run() throws Exception; }
 
   @TestFactory
-  List<DynamicTest> senderSignedFixturesVerify() {
-    assertTrue(FIXTURES.get("fixtures").size() > 0);
+  List<DynamicTest> sharedCases() {
+    assertTrue(FIXTURES.get("cases").size() > 0);
     List<DynamicTest> tests = new java.util.ArrayList<>();
-    for (JsonNode fx : FIXTURES.get("fixtures")) {
-      tests.add(DynamicTest.dynamicTest(fx.get("name").asText(), () -> {
-        WebhookEvent event = Webhooks.verify(body(fx), headers(fx), secret(), Webhooks.DEFAULT_TOLERANCE, at(fx, 0));
-        assertFalse(event.getEventId().isEmpty());
-        assertTrue(event.isKnownEventType(), event.getEventType());
-        if (Webhooks.GROUPED_SYNC_EVENT_RESOURCES.containsKey(event.getEventType())) {
-          assertNotNull(event.getSyncSummary());
-          assertNotNull(event.getSyncSummary().getResult().getResourceUrl());
-        } else {
-          assertNull(event.getSyncSummary());
+    for (JsonNode c : FIXTURES.get("cases")) {
+      tests.add(DynamicTest.dynamicTest(c.get("name").asText(), () -> {
+        JsonNode fx = null;
+        for (JsonNode f : FIXTURES.get("fixtures")) {
+          if (f.get("name").asText().equals(c.get("fixture").asText())) {
+            fx = f;
+          }
         }
-        assertNotNull(event.getPayload());
-        assertTrue(Webhooks.verifySignature(body(fx), fx.get("headers").get("Finatic-Signature").asText(), secret()));
+        assertNotNull(fx);
+        Map<String, Object> h = new HashMap<>();
+        fx.get("headers").fields().forEachRemaining(e -> h.put(e.getKey(), e.getValue().asText()));
+        if (c.has("removeHeaders")) {
+          c.get("removeHeaders").forEach(n -> h.remove(n.asText()));
+        }
+        if (c.has("setHeaders")) {
+          c.get("setHeaders").fields().forEachRemaining(e -> h.put(e.getKey(), e.getValue().asText()));
+        }
+        Map<String, Object> sent = new HashMap<>();
+        String nameCase = c.has("headerNameCase") ? c.get("headerNameCase").asText() : "";
+        h.forEach((k, v) -> sent.put(nameCase.equals("lower") ? k.toLowerCase() : nameCase.equals("upper") ? k.toUpperCase() : k, v));
+        String bodyText = fx.get("body").asText() + (c.has("bodySuffix") ? c.get("bodySuffix").asText() : "");
+        List<String> secrets = new java.util.ArrayList<>();
+        c.get("secrets").forEach(n -> secrets.add(n.asText()));
+        Duration tol = Duration.ofSeconds(c.get("tolerance").asLong());
+        Instant now = Instant.ofEpochSecond(c.get("now").asLong());
+        String expect = c.get("expect").asText();
+        if (expect.equals("ok")) {
+          WebhookEvent event = Webhooks.verify(bodyText.getBytes(StandardCharsets.UTF_8), sent, secrets, tol, now);
+          assertFalse(event.getEventId().isEmpty());
+          assertTrue(event.isKnownEventType(), event.getEventType());
+          assertNotNull(event.getPayload());
+        } else {
+          assertEquals(expect, reason(() -> Webhooks.verify(bodyText.getBytes(StandardCharsets.UTF_8), sent, secrets, tol, now)));
+        }
       }));
     }
     return tests;
+  }
+
+  @Test
+  void singleSecretOverloadsAndV1Helper() throws Exception {
+    JsonNode fx = fixture(0);
+    WebhookEvent event = Webhooks.verify(body(fx), headers(fx), secret(), Webhooks.DEFAULT_TOLERANCE, at(fx, 0));
+    assertFalse(event.getEventId().isEmpty());
+    assertTrue(Webhooks.verifySignature(body(fx), fx.get("headers").get("Finatic-Signature").asText(), secret()));
+    assertThrows(IllegalArgumentException.class, () -> Webhooks.verify(body(fx), headers(fx), ""));
   }
 
   @Test
@@ -86,30 +116,6 @@ class WebhooksTest {
     String sig = fx.get("headers").get("X-Finatic-Signature").asText();
     Webhooks.verify(body(fx), Map.of("x-finatic-signature", sig), secret(), Webhooks.DEFAULT_TOLERANCE, at(fx, 0));
     Webhooks.verify(body(fx), Map.of("FINATIC-SIGNATURE", List.of(sig)), secret(), Webhooks.DEFAULT_TOLERANCE, at(fx, 0));
-  }
-
-  @Test
-  void rejections() {
-    JsonNode fx = fixture(0);
-    String sig = fx.get("headers").get("Finatic-Signature").asText();
-    Duration tol = Webhooks.DEFAULT_TOLERANCE;
-    assertEquals("signature_mismatch", reason(() -> Webhooks.verify((fx.get("body").asText() + " ").getBytes(StandardCharsets.UTF_8), headers(fx), secret(), tol, at(fx, 0))));
-    assertEquals("signature_mismatch", reason(() -> Webhooks.verify(body(fx), headers(fx), secret() + "x", tol, at(fx, 0))));
-    assertEquals("missing_signature", reason(() -> Webhooks.verify(body(fx), Map.of(), secret(), tol, at(fx, 0))));
-    assertEquals("invalid_signature_format", reason(() -> Webhooks.verify(body(fx), Map.of("Finatic-Signature", sig.substring(7)), secret(), tol, at(fx, 0))));
-    assertEquals("invalid_signature_format", reason(() -> Webhooks.verify(body(fx), Map.of("Finatic-Signature", "sha256=abcd"), secret(), tol, at(fx, 0))));
-    assertEquals("timestamp_outside_tolerance", reason(() -> Webhooks.verify(body(fx), headers(fx), secret(), tol, at(fx, 301))));
-    assertEquals("timestamp_outside_tolerance", reason(() -> Webhooks.verify(body(fx), headers(fx), secret(), tol, at(fx, -301))));
-    assertThrows(IllegalArgumentException.class, () -> Webhooks.verify(body(fx), headers(fx), ""));
-  }
-
-  @Test
-  void toleranceWindow() throws Exception {
-    JsonNode fx = fixture(0);
-    Webhooks.verify(body(fx), headers(fx), secret(), Webhooks.DEFAULT_TOLERANCE, at(fx, 299));
-    Webhooks.verify(body(fx), headers(fx), secret(), Duration.ZERO); // skips the window
-    Webhooks.verify(body(fx), headers(fx), secret(), null, Instant.now());
-    assertEquals("timestamp_outside_tolerance", reason(() -> Webhooks.verify(body(fx), headers(fx), secret(), Duration.ofSeconds(10), at(fx, 11))));
   }
 
   @Test
@@ -123,27 +129,16 @@ class WebhooksTest {
   }
 
   @Test
-  void invalidPayloadAndTimestamp() throws Exception {
+  void invalidPayload() throws Exception {
     Instant now = Instant.parse("2026-12-12T15:04:05Z");
     Map<String, String> cases = Map.of(
         "not json", "invalid_payload",
         "[1,2]", "invalid_payload",
-        "{\"eventId\":\"e\"}", "missing_timestamp",
         "{\"createdAt\":\"2026-12-12T15:04:05Z\",\"eventId\":\"e\"}", "invalid_payload");
     for (Map.Entry<String, String> c : cases.entrySet()) {
       String b = c.getKey();
       String sig = sign("whsec_test", b);
       assertEquals(c.getValue(), reason(() -> Webhooks.verify(b.getBytes(StandardCharsets.UTF_8), Map.of("Finatic-Signature", sig), "whsec_test", Webhooks.DEFAULT_TOLERANCE, now)), b);
     }
-  }
-
-  @Test
-  void groupedSyncOrdersRequireFills() throws Exception {
-    String body = "{\"companyAccountId\":\"c\",\"createdAt\":\"2026-12-12T15:04:05Z\",\"environment\":\"live\",\"eventId\":\"evt_1\",\"eventType\":\"account.orders.updated\",\"resource\":{\"accountId\":\"a\",\"grantId\":\"g\",\"resourceId\":\"r\",\"resourceType\":\"orders\"},\"data\":{\"batchId\":\"1c2d3e4f-5a6b-4c7d-8e9f-a0b1c2d3e4f5\",\"origin\":\"poll\",\"completedAt\":\"2026-12-12T15:04:05Z\",\"changeCounts\":{\"created\":1,\"updated\":0,\"deleted\":0,\"unchanged\":0},\"result\":{\"resourceUrl\":\"/x\",\"cursor\":\"c\"}}}";
-    String sig = sign("whsec_test", body);
-    assertEquals("invalid_payload", reason(() -> Webhooks.verify(body.getBytes(StandardCharsets.UTF_8), Map.of("Finatic-Signature", sig), "whsec_test", Duration.ZERO)));
-    JsonNode tx = new ObjectMapper().readTree(body.replace("account.orders.updated", "account.transactions.updated").replace("\"orders\"", "\"transactions\""));
-    assertNotNull(Webhooks.decodeGroupedSync(tx));
-    assertThrows(IllegalArgumentException.class, () -> Webhooks.decodeGroupedSync(new ObjectMapper().readTree("{\"eventType\":\"order.created\"}")));
   }
 }

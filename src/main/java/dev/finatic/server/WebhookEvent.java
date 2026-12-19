@@ -2,7 +2,6 @@
 package dev.finatic.server;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import dev.finatic.server.model.FDXSyncSummaryData;
 import dev.finatic.server.model.FDXWebhookPayload;
 import java.time.OffsetDateTime;
 import java.util.Map;
@@ -21,11 +20,10 @@ public final class WebhookEvent {
   private final Map<String, Object> data;
   private final JsonNode json;
   private final FDXWebhookPayload payload;
-  private final FDXSyncSummaryData syncSummary;
   private final byte[] raw;
 
   WebhookEvent(JsonNode json, OffsetDateTime createdAt, Map<String, Object> data,
-      FDXWebhookPayload payload, FDXSyncSummaryData syncSummary, byte[] raw) {
+      FDXWebhookPayload payload, byte[] raw) {
     this.json = json;
     this.eventId = json.get("eventId").asText();
     this.eventType = json.get("eventType").asText();
@@ -39,7 +37,6 @@ public final class WebhookEvent {
     this.resourceId = text(resource, "resourceId");
     this.data = data;
     this.payload = payload;
-    this.syncSummary = syncSummary;
     this.raw = raw.clone();
   }
 
@@ -65,8 +62,6 @@ public final class WebhookEvent {
   public JsonNode getJson() { return json; }
   /** The generated model; enum fields newer than this SDK read as null. */
   public FDXWebhookPayload getPayload() { return payload; }
-  /** Decoded data of grouped-sync events (account.orders.updated / account.transactions.updated), else null. */
-  public FDXSyncSummaryData getSyncSummary() { return syncSummary; }
   /** The exact body that was verified. */
   public byte[] getRaw() { return raw.clone(); }
 

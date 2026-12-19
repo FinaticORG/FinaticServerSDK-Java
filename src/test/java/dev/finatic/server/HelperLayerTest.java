@@ -24,7 +24,8 @@ class HelperLayerTest {
     assertEquals(400, e.getStatusCode());
     assertEquals("bad", e.getCode());
     assertEquals("symbol", e.getField());
-    assertEquals("client", e.getCategory());
+    // "client" is not a stable category: normalized by status (400 -> INTERNAL)
+    assertEquals("INTERNAL", e.getCategory());
     assertEquals("tr1", e.getTraceId());
     assertEquals(java.time.Duration.ofSeconds(3), e.getRetryAfter());
     assertEquals("validation", e.getDetails().get("type"));
@@ -61,7 +62,8 @@ class HelperLayerTest {
   void nonEnvelopeBodiesStillSurface() {
     FinaticApiException e = parse(api(502, "<html>bad gateway</html>", Map.of()));
     assertEquals(502, e.getStatusCode());
-    assertNull(e.getCode());
+    assertEquals("INTERNAL", e.getCode());
+    assertTrue(e.isRetryable());
     assertNull(e.getField());
     assertEquals("<html>bad gateway</html>", e.getDetails().get("body"));
     assertEquals(0, parse(new ApiException(new java.io.IOException("reset"))).getStatusCode());

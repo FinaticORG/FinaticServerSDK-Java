@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+- **webhooks:** signature v2. `Finatic-Signature-Timestamp` + `Finatic-Signature-V2`
+  sign `<send time>.<body>`; the replay window is measured on the signed send time
+  (not the body `createdAt`), so late deliveries verify. v1-only deliveries still verify
+  (no freshness check). `Webhooks.verify(..., List<String> secrets, ...)` accepts several
+  secrets for rotation.
+
+### BREAKING CHANGES
+
+- **webhooks:** removed the summary events `account.orders.updated` and
+  `account.transactions.updated`, `Webhooks.decodeGroupedSync`,
+  `Webhooks.GROUPED_SYNC_EVENT_RESOURCES` and `WebhookEvent.getSyncSummary()`. Use the
+  per-item `order.*` / `account.transaction.created` events. `account.risk.updated` is
+  now in the catalog.
+
 ## 0.4.1
 
 ### Fixes

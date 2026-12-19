@@ -104,13 +104,11 @@ public class FDXWebhookSubscriptionCreate {
     
     ACCOUNT_BALANCE_UPDATED(String.valueOf("account.balance.updated")),
     
+    ACCOUNT_RISK_UPDATED(String.valueOf("account.risk.updated")),
+    
     ACCOUNT_POSITION_UPDATED(String.valueOf("account.position.updated")),
     
     ACCOUNT_TRANSACTION_CREATED(String.valueOf("account.transaction.created")),
-    
-    ACCOUNT_ORDERS_UPDATED(String.valueOf("account.orders.updated")),
-    
-    ACCOUNT_TRANSACTIONS_UPDATED(String.valueOf("account.transactions.updated")),
     
     ORDER_CREATED(String.valueOf("order.created")),
     

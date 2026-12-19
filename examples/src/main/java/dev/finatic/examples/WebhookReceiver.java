@@ -23,10 +23,6 @@ public final class WebhookReceiver {
         WebhookEvent event = Webhooks.verify(body, exchange.getRequestHeaders(), secret);
         if (seen.add(event.getEventId())) {
           System.out.println(event.getEventType() + " " + event.getEventId());
-          if (event.getSyncSummary() != null) {
-            System.out.println("  batch " + event.getSyncSummary().getBatchId() + " -> "
-                + event.getSyncSummary().getResult().getResourceUrl());
-          }
         }
       } catch (WebhookVerificationException e) {
         status = 400;

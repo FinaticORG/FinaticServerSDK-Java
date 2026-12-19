@@ -38,7 +38,9 @@ public enum FDXOrderType {
   
   STOP_LIMIT("STOP_LIMIT"),
   
-  TRAILING_STOP("TRAILING_STOP");
+  TRAILING_STOP("TRAILING_STOP"),
+  
+  MARKET_IF_TOUCHED("MARKET_IF_TOUCHED");
 
   private String value;
 

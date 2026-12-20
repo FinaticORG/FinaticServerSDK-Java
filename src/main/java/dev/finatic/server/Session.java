@@ -43,7 +43,8 @@ public final class Session {
 
   @Override
   public String toString() {
-    return "Session{sessionId=" + sessionId + ", status=" + status + ", authenticated="
-        + authenticated + "}";
+    // The session id is a bearer credential: never print it.
+    return "Session{sessionId=" + (sessionId == null ? "null" : "[redacted]") + ", status=" + status
+        + ", authenticated=" + authenticated + "}";
   }
 }

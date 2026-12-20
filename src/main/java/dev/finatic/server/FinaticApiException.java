@@ -73,6 +73,10 @@ public class FinaticApiException extends RuntimeException {
 
   static FinaticApiException fromEnvelope(Map<String, Object> error, String traceId, int status, Throwable cause,
       Duration retryAfter) {
+    if (status == 0) {
+      // An error envelope inside an HTTP 2xx: the envelope's own status is the real one.
+      status = envelopeStatus(error.get("status"));
+    }
     Object message = error.get("message");
     Object code = error.get("code");
     String category = categoryOf(error.get("category"), code, message, status);
@@ -82,6 +86,20 @@ public class FinaticApiException extends RuntimeException {
     }
     return new FinaticApiException(status, code instanceof String c && !c.isBlank() ? c : category,
         message == null ? null : message.toString(), trace, error, cause, fieldOf(error), category, retryAfter);
+  }
+
+  private static int envelopeStatus(Object value) {
+    if (value instanceof Number n) {
+      return n.intValue();
+    }
+    if (value instanceof String t) {
+      try {
+        return Integer.parseInt(t.trim());
+      } catch (NumberFormatException e) {
+        return 0;
+      }
+    }
+    return 0;
   }
 
   /** Whether trying again later may succeed: true exactly for HTTP 429, 502, 503, 504. */

@@ -71,7 +71,7 @@ public final class FinaticServer {
     this.environment = Environment.resolve(this.apiKey, b.environment);
     int retries = b.maxRetries != null ? b.maxRetries : envRetries();
     HttpClient base = b.httpClient != null ? b.httpClient : HttpClient.newHttpClient();
-    this.httpClient = new RetryingHttpClient(base, retries).requestFilter(this::withApiKey);
+    this.httpClient = new RetryingHttpClient(base, retries).requestFilter(this::withClientHeaders);
     this.mapper = createObjectMapper();
     String baseUrl = b.baseUrl.endsWith("/") ? b.baseUrl.substring(0, b.baseUrl.length() - 1) : b.baseUrl;
     RetryingHttpClient client = this.httpClient;
@@ -87,9 +87,6 @@ public final class FinaticServer {
       String sid = sessionId;
       if (sid != null) {
         builder.setHeader("x-session-id", sid);
-      }
-      if (environment != null) {
-        builder.setHeader("X-Finatic-Environment", environment.value());
       }
     });
     if (b.timeout != null) {
@@ -117,13 +114,24 @@ public final class FinaticServer {
     return rest.equals("session/init") || rest.equals("sessions") || rest.startsWith("sessions/");
   }
 
-  private java.net.http.HttpRequest withApiKey(java.net.http.HttpRequest request) {
-    if (!isApiKeyRoute(request.uri().getPath())) {
+  /**
+   * Adds the client-wide headers the generated request builders cannot see. The environment is a
+   * default only: a per-call {@code xFinaticEnvironment} argument (already on the request) wins.
+   */
+  private java.net.http.HttpRequest withClientHeaders(java.net.http.HttpRequest request) {
+    boolean addKey = isApiKeyRoute(request.uri().getPath());
+    boolean addEnv = environment != null && request.headers().firstValue("X-Finatic-Environment").isEmpty();
+    if (!addKey && !addEnv) {
       return request;
     }
-    return java.net.http.HttpRequest.newBuilder(request, (name, value) -> true)
-        .setHeader("x-api-key", apiKey)
-        .build();
+    java.net.http.HttpRequest.Builder b = java.net.http.HttpRequest.newBuilder(request, (name, value) -> true);
+    if (addKey) {
+      b.setHeader("x-api-key", apiKey);
+    }
+    if (addEnv) {
+      b.setHeader("X-Finatic-Environment", environment.value());
+    }
+    return b.build();
   }
 
   private static int envRetries() {

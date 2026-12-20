@@ -98,10 +98,11 @@ public final class PortalOptions {
     try {
       uri = URI.create(portalUrl);
     } catch (RuntimeException e) {
-      throw new IllegalArgumentException("finatic: invalid portal URL received from API: " + portalUrl);
+      // The portal URL is a secret: never put it in the message.
+      throw new IllegalArgumentException("finatic: invalid portal URL received from API");
     }
     if (uri.getScheme() == null || uri.getHost() == null) {
-      throw new IllegalArgumentException("finatic: invalid portal URL received from API: " + portalUrl);
+      throw new IllegalArgumentException("finatic: invalid portal URL received from API");
     }
     Map<String, String> query = new LinkedHashMap<>();
     if (uri.getRawQuery() != null && !uri.getRawQuery().isEmpty()) {

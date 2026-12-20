@@ -89,9 +89,17 @@ AccountOrderPayload order = new AccountOrderPayload()
     .putAdditionalProperty("orderType", "market")
     .putAdditionalProperty("action", "buy")
     .putAdditionalProperty("orderQty", 1)
-    .putAdditionalProperty("timeInForce", "day"); // fields are per account: GET /api/v1/accounts/{id}/order-schema
+    .putAdditionalProperty("timeInForce", "day"); // fields are per account: getOrderSchemas (GET /api/v1/accounts/{id}/order-schemas)
 finatic.accounts().placeOrder(UUID.fromString(accountId), "partner-order-123",
     new AccountOrderCommandRequest().order(order), null);
+
+// Modify sends only the fields that change, with the same wire names:
+// orderQty, action, price, stopPrice, timeInForce.
+AccountOrderPayload change = new AccountOrderPayload()
+    .putAdditionalProperty("orderQty", 2)
+    .putAdditionalProperty("price", "187.50");
+finatic.accounts().modifyOrder(UUID.fromString(accountId), orderId, "partner-modify-1",
+    new AccountOrderCommandRequest().order(change), null);
 ```
 
 The body goes out as `{"order": {...}}`.

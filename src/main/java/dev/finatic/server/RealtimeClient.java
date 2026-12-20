@@ -721,20 +721,29 @@ public final class RealtimeClient implements AutoCloseable {
         listener.onClose(1006);
         return null;
       });
-      return new Socket() {
-        private CompletableFuture<?> tail = ws;
+      return ordered(ws);
+    };
+  }
 
-        @Override
-        public synchronized void send(String text) {
-          // Each frame waits for the previous one, but a failed send does not skip every later frame.
-          tail = tail.handle((x, e) -> null).thenCompose(x -> ws.join().sendText(text, true));
-        }
+  /**
+   * Sends and the close frame go out in call order. A close issued right after a send (an
+   * unsubscribe just after {@code ready} closes the socket) used to overtake the frame still queued
+   * behind the previous send, so the frame was lost or the send failed on a closing socket.
+   */
+  static Socket ordered(CompletableFuture<WebSocket> ws) {
+    return new Socket() {
+      private CompletableFuture<?> tail = ws;
 
-        @Override
-        public void close(int code) {
-          ws.thenAccept(w -> w.sendClose(code, ""));
-        }
-      };
+      @Override
+      public synchronized void send(String text) {
+        // Each frame waits for the previous one, but a failed send does not skip every later frame.
+        tail = tail.handle((x, e) -> null).thenCompose(x -> ws.join().sendText(text, true));
+      }
+
+      @Override
+      public synchronized void close(int code) {
+        tail = tail.handle((x, e) -> null).thenCompose(x -> ws.join().sendClose(code, ""));
+      }
     };
   }
 }

@@ -140,8 +140,45 @@ class DecimalConformanceTest {
     assertEquals(0, value.compareTo(back.get("quantity").decimalValue()), name);
   }
 
+  static Stream<JsonNode> floatCases() { return ConformanceTest.cases("decimal.json", "serialize_float"); }
+
+  @ParameterizedTest
+  @MethodSource("floatCases")
+  void nativeDoubleIsWrittenAsShortestDigits(JsonNode c) throws Exception {
+    String name = c.get("name").asText();
+    double d = Double.parseDouble(c.get("double").asText());
+    String want = c.get("expect_wire_number").asText();
+    // typed model via the helper
+    dev.finatic.server.model.FDXOrderLeg leg = new dev.finatic.server.model.FDXOrderLeg();
+    leg.setQuantity(Decimals.of(d));
+    leg.setLimitPrice(Decimals.of(d));
+    String wire = MAPPER.writeValueAsString(leg);
+    assertTrue(wire.contains("\"quantity\":" + want + ",") || wire.contains("\"quantity\":" + want + "}"), name + ": " + wire);
+    // untyped body: a raw Double
+    String raw = MAPPER.writeValueAsString(Map.of("price", d));
+    assertEquals("{\"price\":" + want + "}", raw, name);
+  }
+
+  @Test
+  void nonFiniteDoublesAreRejected() {
+    for (JsonNode n : (Iterable<JsonNode>) () -> ConformanceTest.load("decimal.json").get("serialize_float_reject").iterator()) {
+      double d = Double.parseDouble(n.asText());
+      assertThrows(IllegalArgumentException.class, () -> Decimals.of(d), n.asText());
+      assertThrows(com.fasterxml.jackson.core.JsonProcessingException.class,
+          () -> MAPPER.writeValueAsString(Map.of("price", d)), n.asText());
+    }
+  }
+
+  @Test
+  void floatHelperNeverUsesTheBinaryExpansion() {
+    assertEquals("0.1", Decimals.of(0.1).toPlainString());
+    assertEquals("0.1", Decimals.of(0.1f).toPlainString());
+    assertEquals("187.25", Decimals.of("187.25").toPlainString());
+  }
+
   @Test
   void vectorsAreLoaded() {
+    assertTrue(floatCases().count() >= 10);
     assertTrue(parseCases().count() >= 12);
     assertTrue(serializeCases().count() >= 4);
   }

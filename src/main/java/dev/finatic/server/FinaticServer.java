@@ -154,7 +154,7 @@ public final class FinaticServer {
     // Decimals never pass through a binary double (COV15-04): untyped numbers with a fraction (webhook data
     // maps, Object-typed fields, JsonNode trees) read as BigDecimal, and BigDecimal is written as plain digits.
     ObjectMapper mapper = ApiClient.createDefaultObjectMapper()
-        .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+        .enable(com.fasterxml.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
         .enable(com.fasterxml.jackson.core.JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
     mapper.setNodeFactory(com.fasterxml.jackson.databind.node.JsonNodeFactory.withExactBigDecimals(true));
     // a native double/float in a request body is written as its shortest round-trip digits (decimal rule, Floats)

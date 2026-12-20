@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **BREAKING (realtime):** `ResumeGap.earliestSequence` is now `Long` (null when the server holds no events) instead of `long`: source-compatible for readers that box it, but binary-incompatible and a null-check is needed. Mark the next version as breaking.
+
 ## 0.4.1
 
 ### Fixes

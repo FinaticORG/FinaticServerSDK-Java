@@ -280,6 +280,17 @@ class RealtimeClientTest {
   }
 
   @Test
+  void eventsWithoutAnEventIdAreNotDeduplicated() {
+    List<RealtimeClient.Message> got = new ArrayList<>();
+    client.subscribe(got::add);
+    socket().frame("{\"type\":\"ready\"}");
+    socket().frame(event(1, "s1", ""));
+    socket().frame(event(2, "s1", ""));
+    socket().frame("{\"type\":\"event\",\"sequence\":3,\"subscriptionId\":\"s1\",\"event\":{\"eventType\":\"account.updated\"}}");
+    assertEquals(3, got.size());
+  }
+
+  @Test
   void resumeGapWithNothingBufferedHasNullEarliest() {
     List<RealtimeClient.ResumeGap> gaps = new ArrayList<>();
     client.onResumeGap(gaps::add);

@@ -2,9 +2,15 @@
 
 ## Unreleased
 
+- **Fix (environment):** a per-call `xFinaticEnvironment` argument (for example `placeOrder(..., "sandbox")`) is no longer overwritten by the client's environment; the client environment is now only the default when the call sets none.
+- **Fix (pagination):** **BREAKING (behavior):** `iterate*` and `Pagination.byPageToken`/`byOffset` throw `FinaticApiException` with code `Pagination.PAGINATION_STALLED` when `has_more` is true but the next token or offset is missing, repeats an earlier page (A-B-A loops included) or does not advance. They used to stop silently, so a truncated listing looked complete.
+- **Fix (errors):** an error envelope inside an HTTP 2xx keeps the envelope's `error.status`, so `getStatusCode()`, `getCategory()` and `isRetryable()` reflect a 429/503 instead of 0/INTERNAL/false.
+- **Fix (realtime):** events without an `eventId` are no longer deduplicated against each other (the second one used to be dropped). One shared `HttpClient` serves every realtime socket instead of a new one per reconnect, and a failed frame send no longer skips every later frame on that socket.
+- **Security:** `Session.toString()` and `RealtimeClient.Ticket.toString()` redact the session id, ticket and ticket URL, and an invalid portal URL error no longer includes the (secret) URL.
+- **Docs:** the modify-order example and tests use the wire fields `orderQty`, `action`, `price`, `stopPrice`; the order-schema route is `getOrderSchemas` (`/order-schemas`).
 - **Fix (webhooks):** `Webhooks.verify` no longer rejects a validly signed delivery whose data shape is unknown. **BREAKING:** the API dropped grouped-sync summaries, so `decodeGroupedSync`, `GROUPED_SYNC_EVENT_RESOURCES` and `WebhookEvent.getSyncSummary()` are removed. Signature verification is unchanged.
 - **Spec:** regenerated from FinaticAPI develop: adds `createConnectLink`, `rotateWebhookSecret`, `resumeWebhookSubscription`, `listWebhookRedeliveries`, `createWebhookRedelivery`, `getWebhookRedelivery`. **BREAKING:** removes `CompanyApi` (mt-ingest-host) and `iterateAccountResource`, both removed from the API. List `meta` is the typed `PageMeta`; `Pagination.Page.of(rows, meta)` builds a page from it.
-- **BREAKING (realtime):** `ResumeGap.earliestSequence` is now `Long` (null when the server holds no events) instead of `long`: source-compatible for readers that box it, but binary-incompatible and a null-check is needed. Mark the next version as breaking.
+- **BREAKING (realtime):** `ResumeGap.earliestSequence` is now `Long` (null when the server holds no events) instead of `long`: source-compatible for readers that box it, but binary-incompatible and a null-check is needed.
 
 ## 0.4.1
 

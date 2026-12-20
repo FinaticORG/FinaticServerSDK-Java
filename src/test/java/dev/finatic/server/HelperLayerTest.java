@@ -87,14 +87,35 @@ class HelperLayerTest {
   }
 
   @Test
-  void offsetStopsWhenNotAdvancing() {
+  void offsetThatDoesNotAdvanceThrows() {
     int[] calls = {0};
-    long n = Pagination.<Integer>byOffset(o -> {
+    java.util.Iterator<Integer> it = Pagination.<Integer>byOffset(o -> {
       calls[0]++;
       return new Pagination.Page<>(List.of(1), Map.of("has_more", true, "next_offset", 0));
-    }).stream().count();
-    assertEquals(1, n);
+    }).iterator();
+    assertEquals(1, it.next());
+    FinaticApiException e = assertThrows(FinaticApiException.class, it::hasNext);
+    assertEquals(Pagination.PAGINATION_STALLED, e.getCode());
     assertEquals(1, calls[0]);
+  }
+
+  @Test
+  void tokenLoopOrMissingTokenThrowsInsteadOfStoppingSilently() {
+    // A -> B -> A: an earlier token comes back.
+    java.util.Iterator<Integer> loop = Pagination.<Integer>byPageToken(t -> new Pagination.Page<>(List.of(1),
+        Map.of("has_more", true, "next_page_token", t == null || t.equals("b") ? "a" : "b"))).iterator();
+    for (int i = 0; i < 3; i++) {
+      assertEquals(1, loop.next());
+    }
+    assertEquals(Pagination.PAGINATION_STALLED, assertThrows(FinaticApiException.class, loop::hasNext).getCode());
+    // has_more with no token at all.
+    java.util.Iterator<Integer> missing = Pagination.<Integer>byPageToken(t -> new Pagination.Page<>(List.of(1),
+        Map.of("has_more", true))).iterator();
+    assertEquals(1, missing.next());
+    assertEquals(Pagination.PAGINATION_STALLED, assertThrows(FinaticApiException.class, missing::hasNext).getCode());
+    // has_more false ends normally even without a token.
+    assertEquals(1, Pagination.<Integer>byPageToken(t -> new Pagination.Page<>(List.of(1),
+        Map.of("has_more", false))).stream().count());
   }
 
   @Test
@@ -114,5 +135,30 @@ class HelperLayerTest {
     assertEquals(Environment.SANDBOX, c.environment());
     assertEquals(java.time.Duration.ofSeconds(5), c.apiClient().getReadTimeout());
     assertThrows(IllegalStateException.class, c::realtime);
+  }
+
+  @Test
+  void stringFormsAndErrorsNeverCarrySecrets() {
+    Session s = new Session(new dev.finatic.server.model.SessionResponseData().sessionId("sess_secret_1")
+        .status(dev.finatic.server.model.SessionStatus.ACTIVE).userId("u1"));
+    assertFalse(s.toString().contains("sess_secret_1"), s.toString());
+    RealtimeClient.Ticket t = new RealtimeClient.Ticket("tkt_secret", "wss://rt.example/ws?ticket=tkt_secret");
+    assertFalse(t.toString().contains("tkt_secret"), t.toString());
+    IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        () -> PortalOptions.none().apply("/portal/tok_secret"));
+    assertFalse(e.getMessage().contains("tok_secret"), e.getMessage());
+  }
+
+  @Test
+  void errorEnvelopeInsideHttp2xxKeepsItsStatus() {
+    FinaticApiException e = FinaticApiException.fromEnvelope(
+        Map.of("code", "rate_limited", "message", "slow down", "status", 429), "t", 0);
+    assertEquals(429, e.getStatusCode());
+    assertTrue(e.isRetryable());
+    assertEquals("RATE_LIMITED", e.getCategory());
+    assertEquals(503, FinaticApiException.fromEnvelope(Map.of("message", "x", "status", "503"), "t", 0).getStatusCode());
+    assertEquals(0, FinaticApiException.fromEnvelope(Map.of("message", "x"), "t", 0).getStatusCode());
+    // A real HTTP status wins over the envelope's.
+    assertEquals(500, FinaticApiException.fromEnvelope(Map.of("message", "x", "status", 429), "t", 500).getStatusCode());
   }
 }

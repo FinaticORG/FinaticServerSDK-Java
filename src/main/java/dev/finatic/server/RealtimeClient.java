@@ -45,7 +45,13 @@ public final class RealtimeClient implements AutoCloseable {
   public enum Status { IDLE, CONNECTING, OPEN, RECONNECTING, CLOSED, ERROR }
 
   /** A one-time WebSocket ticket (valid about 30 seconds). */
-  public record Ticket(String ticket, String url) {}
+  public record Ticket(String ticket, String url) {
+    /** The ticket is a credential: never print it (or the URL, which may carry it). */
+    @Override
+    public String toString() {
+      return "Ticket[ticket=[redacted], url=[redacted]]";
+    }
+  }
 
   /** One delivered event and its place in the stream. {@code event} is the webhook body. */
   public record Message(long sequence, String subscriptionId, Map<String, Object> event) {}
@@ -483,6 +489,10 @@ public final class RealtimeClient implements AutoCloseable {
 
   /** At-least-once delivery: skip an event already handled for this subscription. */
   private boolean isDuplicate(String subscriptionId, String eventId) {
+    if (eventId.isEmpty()) {
+      // No id to compare: deliver it rather than drop every later id-less event.
+      return false;
+    }
     String key = subscriptionId + ":" + eventId;
     if (!seen.add(key)) {
       return true;
@@ -668,9 +678,14 @@ public final class RealtimeClient implements AutoCloseable {
   }
 
   /** The JDK java.net.http.WebSocket. Opens asynchronously; sends queue until the handshake completes. */
+  /** One HTTP client for every realtime socket, so reconnects do not each leave a client (and its threads) behind. */
+  private static final class SocketHttp {
+    static final HttpClient CLIENT = HttpClient.newHttpClient();
+  }
+
   private static SocketFactory defaultSocketFactory() {
     return (url, listener) -> {
-      CompletableFuture<WebSocket> ws = HttpClient.newHttpClient().newWebSocketBuilder()
+      CompletableFuture<WebSocket> ws = SocketHttp.CLIENT.newWebSocketBuilder()
           .buildAsync(URI.create(url), new WebSocket.Listener() {
             private final StringBuilder partial = new StringBuilder();
 
@@ -711,7 +726,8 @@ public final class RealtimeClient implements AutoCloseable {
 
         @Override
         public synchronized void send(String text) {
-          tail = tail.thenCompose(x -> ws.join().sendText(text, true));
+          // Each frame waits for the previous one, but a failed send does not skip every later frame.
+          tail = tail.handle((x, e) -> null).thenCompose(x -> ws.join().sendText(text, true));
         }
 
         @Override

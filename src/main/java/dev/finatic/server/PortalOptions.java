@@ -22,6 +22,7 @@ public final class PortalOptions {
   final List<String> brokers;
   final String kind;
   final List<String> assetClasses;
+  final List<String> assetTypes;
   final List<String> capabilities;
   final List<String> stage;
   final String email;
@@ -33,6 +34,7 @@ public final class PortalOptions {
     brokers = b.brokers;
     kind = b.kind;
     assetClasses = b.assetClasses;
+    assetTypes = b.assetTypes;
     capabilities = b.capabilities;
     stage = b.stage;
     email = b.email;
@@ -55,6 +57,7 @@ public final class PortalOptions {
     private List<String> brokers = List.of();
     private String kind;
     private List<String> assetClasses = List.of();
+    private List<String> assetTypes = List.of();
     private List<String> capabilities = List.of();
     private List<String> stage = List.of();
     private String email;
@@ -70,6 +73,8 @@ public final class PortalOptions {
     public Builder kind(String kind) { this.kind = kind; return this; }
     /** Asset classes (AND). */
     public Builder assetClasses(List<String> v) { this.assetClasses = List.copyOf(v); return this; }
+    /** Alias of {@link #assetClasses(List)}; both are merged (asset classes first) and de-duplicated. */
+    public Builder assetTypes(List<String> v) { this.assetTypes = List.copyOf(v); return this; }
     /** Functional capabilities (AND). */
     public Builder capabilities(List<String> v) { this.capabilities = List.copyOf(v); return this; }
     /** Brokers in any of "production", "beta", "alpha". */
@@ -119,7 +124,9 @@ public final class PortalOptions {
     if (kind != null && !kind.isEmpty()) {
       query.put("type", kind);
     }
-    List<String> classes = dedupe(assetClasses);
+    List<String> merged = new ArrayList<>(assetClasses);
+    merged.addAll(assetTypes);
+    List<String> classes = dedupe(merged);
     if (!classes.isEmpty()) {
       query.put("asset_classes", String.join(",", classes));
     }

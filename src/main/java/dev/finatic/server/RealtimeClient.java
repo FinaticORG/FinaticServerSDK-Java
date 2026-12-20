@@ -118,8 +118,8 @@ public final class RealtimeClient implements AutoCloseable {
   public static final int MAX_MISSED_PONGS = 2;
   public static final long BACKOFF_BASE_MS = 500;
   public static final long BACKOFF_MAX_MS = 30_000;
-  private static final int DEDUPE_CAPACITY = 1_000;
-  private static final Set<Integer> FATAL_TICKET_STATUSES = Set.of(400, 401, 403, 404, 422);
+  static final int DEDUPE_CAPACITY = 1_000;
+  static final Set<Integer> FATAL_TICKET_STATUSES = Set.of(400, 401, 403, 404, 422);
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   private static final class Sub {

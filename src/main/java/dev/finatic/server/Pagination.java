@@ -69,7 +69,7 @@ public final class Pagination {
 
   private static FinaticApiException stalled(String why) {
     return new FinaticApiException(0, PAGINATION_STALLED,
-        "finatic: listing incomplete: has_more is true but " + why, null, null, null);
+        "listing incomplete: has_more is true but " + why, null, null, null);
   }
 
   /**

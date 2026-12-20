@@ -47,7 +47,7 @@ public class FinaticApiException extends RuntimeException {
     return status != 0 ? "finatic: " + msg + " (HTTP " + status + ")" : "finatic: " + msg;
   }
 
-  /** HTTP status, 0 when the error came in a 2xx envelope. */
+  /** HTTP status (for an error envelope inside a 2xx, the envelope's {@code error.status}); 0 when unknown. */
   public int getStatusCode() { return statusCode; }
   /** Stable error code from the envelope, may be null. */
   public String getCode() { return code; }

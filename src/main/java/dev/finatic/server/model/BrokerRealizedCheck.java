@@ -78,7 +78,9 @@ public class BrokerRealizedCheck {
     
     AGREES_BEFORE_MISSING_FEES(String.valueOf("agrees_before_missing_fees")),
     
-    DIFFERS(String.valueOf("differs"));
+    DIFFERS(String.valueOf("differs")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -103,7 +105,7 @@ public class BrokerRealizedCheck {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -117,7 +119,9 @@ public class BrokerRealizedCheck {
   public enum WindowEnum {
     DAY(String.valueOf("day")),
     
-    WEEK(String.valueOf("week"));
+    WEEK(String.valueOf("week")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -142,7 +146,7 @@ public class BrokerRealizedCheck {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

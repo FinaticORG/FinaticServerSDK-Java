@@ -64,7 +64,9 @@ public enum FDXOrderEventType {
   
   CONDITION_TRIGGERED("CONDITION_TRIGGERED"),
   
-  STRATEGY_COMPLETED("STRATEGY_COMPLETED");
+  STRATEGY_COMPLETED("STRATEGY_COMPLETED"),
+  
+  UNKNOWN_DEFAULT_OPEN_API("unknown_default_open_api");
 
   private String value;
 
@@ -89,7 +91,7 @@ public enum FDXOrderEventType {
         return b;
       }
     }
-    throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    return UNKNOWN_DEFAULT_OPEN_API;
   }
 
   /**

@@ -69,7 +69,9 @@ public class RiskAdjustedReturns {
   public enum ScopeEnum {
     ACCOUNT(String.valueOf("account")),
     
-    ACCOUNTS(String.valueOf("accounts"));
+    ACCOUNTS(String.valueOf("accounts")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -94,7 +96,7 @@ public class RiskAdjustedReturns {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

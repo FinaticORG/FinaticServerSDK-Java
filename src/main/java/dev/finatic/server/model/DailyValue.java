@@ -47,7 +47,9 @@ public class DailyValue {
   public enum BasisEnum {
     SNAPSHOT(String.valueOf("snapshot")),
     
-    RECONSTRUCTED(String.valueOf("reconstructed"));
+    RECONSTRUCTED(String.valueOf("reconstructed")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -72,7 +74,7 @@ public class DailyValue {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

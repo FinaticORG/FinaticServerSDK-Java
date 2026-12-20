@@ -47,7 +47,9 @@ public class UserOffboardingConnectionResult {
   public enum ActionEnum {
     COMPANY_GRANTS_REVOKED(String.valueOf("company_grants_revoked")),
     
-    CONNECTION_DELETION_STARTED(String.valueOf("connection_deletion_started"));
+    CONNECTION_DELETION_STARTED(String.valueOf("connection_deletion_started")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -72,7 +74,7 @@ public class UserOffboardingConnectionResult {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

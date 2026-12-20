@@ -65,7 +65,9 @@ public class HoldingsCoverage {
     
     STALE(String.valueOf("stale")),
     
-    NOT_TRACKED(String.valueOf("not_tracked"));
+    NOT_TRACKED(String.valueOf("not_tracked")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 

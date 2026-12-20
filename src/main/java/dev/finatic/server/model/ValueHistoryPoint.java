@@ -117,7 +117,9 @@ public class ValueHistoryPoint {
     
     RECONSTRUCTED(String.valueOf("reconstructed")),
     
-    MIXED(String.valueOf("mixed"));
+    MIXED(String.valueOf("mixed")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 

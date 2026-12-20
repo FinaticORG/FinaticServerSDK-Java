@@ -1,7 +1,6 @@
 // Hand-written (not generated).
 package dev.finatic.server;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.finatic.server.api.AccountGrantsApi;
 import dev.finatic.server.api.AccountsApi;
@@ -147,12 +146,12 @@ public final class FinaticServer {
   }
 
   /**
-   * The generated models' mapper, plus unknown enum values read as null so a value newer than this
-   * SDK does not fail the whole response.
+   * The generated models' mapper. An enum value newer than this SDK reads as the enum's
+   * {@code UNKNOWN_DEFAULT_OPEN_API} constant (never null, never an exception), so the rest of the
+   * response still decodes and a comparison such as {@code status == FILLED} cannot misread it.
    */
   public static ObjectMapper createObjectMapper() {
-    return ApiClient.createDefaultObjectMapper()
-        .enable(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL);
+    return ApiClient.createDefaultObjectMapper();
   }
 
   /** Starts a builder for the company API key. */

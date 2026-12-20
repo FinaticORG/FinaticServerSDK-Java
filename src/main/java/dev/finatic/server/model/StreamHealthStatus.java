@@ -38,7 +38,9 @@ public enum StreamHealthStatus {
   
   NO_RECENT_SIGNAL("no_recent_signal"),
   
-  NOT_STREAMED("not_streamed");
+  NOT_STREAMED("not_streamed"),
+  
+  UNKNOWN_DEFAULT_OPEN_API("unknown_default_open_api");
 
   private String value;
 
@@ -63,7 +65,7 @@ public enum StreamHealthStatus {
         return b;
       }
     }
-    throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    return UNKNOWN_DEFAULT_OPEN_API;
   }
 
   /**

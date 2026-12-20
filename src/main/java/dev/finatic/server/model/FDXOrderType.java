@@ -40,7 +40,9 @@ public enum FDXOrderType {
   
   TRAILING_STOP("TRAILING_STOP"),
   
-  MARKET_IF_TOUCHED("MARKET_IF_TOUCHED");
+  MARKET_IF_TOUCHED("MARKET_IF_TOUCHED"),
+  
+  UNKNOWN_DEFAULT_OPEN_API("unknown_default_open_api");
 
   private String value;
 
@@ -65,7 +67,7 @@ public enum FDXOrderType {
         return b;
       }
     }
-    throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    return UNKNOWN_DEFAULT_OPEN_API;
   }
 
   /**

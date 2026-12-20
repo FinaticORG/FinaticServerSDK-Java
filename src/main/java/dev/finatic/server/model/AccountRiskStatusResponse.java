@@ -86,7 +86,9 @@ public class AccountRiskStatusResponse {
     
     BLOCKED(String.valueOf("blocked")),
     
-    UNKNOWN(String.valueOf("unknown"));
+    UNKNOWN(String.valueOf("unknown")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -111,7 +113,7 @@ public class AccountRiskStatusResponse {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -125,7 +127,9 @@ public class AccountRiskStatusResponse {
   public enum SupportLevelEnum {
     SUPPORTED(String.valueOf("supported")),
     
-    PARTIAL(String.valueOf("partial"));
+    PARTIAL(String.valueOf("partial")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -150,7 +154,7 @@ public class AccountRiskStatusResponse {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

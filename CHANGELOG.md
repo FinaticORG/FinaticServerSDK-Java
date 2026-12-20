@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Fix (realtime):** a close (for example from `unsubscribe`) is sent after the frames queued before it instead of overtaking them, so a `resume` or `subscribe` sent just before closing is no longer lost.
+- **Fix (models):** an enum value newer than this SDK (a new order status, order type or asset type) now reads as the enum's `UNKNOWN_DEFAULT_OPEN_API` constant. Before, `createObjectMapper()` read it as `null`, so `order.getStatus() == ...` silently misclassified it. **BREAKING (source):** every generated enum has the extra constant, so an exhaustive `switch` needs a default arm. The raw string is not kept (COV15-05).
 - **Fix (realtime):** event handlers and status/error/gap listeners run on the client's executor, in order, one at a time and outside the client lock, so a slow or blocking handler no longer stalls pings, subscribe, close or reads (COV15-11).
 - **Fix (realtime):** numbers with a fraction in event maps are `BigDecimal`, not `Double`, so a quantity or balance with many digits is not rounded (COV15-04). Integers stay `Integer`/`Long`.
 - **Fix (realtime):** after 5 consecutive failed connection attempts `onError` receives a `connect_failed` error (and again every 5 attempts) while the client keeps retrying; before, a dead network or wrong URL stayed silent (COV15-27).

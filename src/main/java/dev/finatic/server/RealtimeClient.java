@@ -362,7 +362,8 @@ public final class RealtimeClient implements AutoCloseable {
               }
             }
           });
-          send(Map.of("type", "auth", "ticket", ticket.ticket()));
+          // First frame on the socket; written directly, ahead of (and not counted in) the paced queue.
+          socket.send(MAPPER.writeValueAsString(Map.of("type", "auth", "ticket", ticket.ticket())));
         } catch (Exception e) {
           fail(new RealtimeError(e.getMessage() == null ? "WebSocket open failed" : e.getMessage(), null, null));
         }

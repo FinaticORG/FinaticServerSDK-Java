@@ -85,6 +85,7 @@ class RealtimeClientTest {
   final List<RealtimeClient.Status> statuses = new ArrayList<>();
   final List<RealtimeClient.RealtimeError> errors = new ArrayList<>();
   RealtimeClient client;
+  long nowNanos;
 
   @BeforeEach
   void setUp() {
@@ -98,7 +99,7 @@ class RealtimeClientTest {
       FakeSocket s = new FakeSocket(url, l);
       sockets.add(s);
       return s;
-    }, timers, Runnable::run, () -> 0.5);
+    }, timers, Runnable::run, () -> 0.5, () -> nowNanos);
     client.onStatusChange((s, e) -> statuses.add(s));
     client.onError(errors::add);
   }
@@ -276,5 +277,84 @@ class RealtimeClientTest {
     }
     socket().frame(event(2000, "s1", "e0"));
     assertEquals(1002, got.size());
+  }
+
+  @Test
+  void resumeGapWithNothingBufferedHasNullEarliest() {
+    List<RealtimeClient.ResumeGap> gaps = new ArrayList<>();
+    client.onResumeGap(gaps::add);
+    client.subscribe(m -> { });
+    socket().frame("{\"type\":\"ready\"}");
+    socket().frame("{\"type\":\"resume_gap\",\"fromSequence\":3,\"earliestSequence\":null,\"latestSequence\":20}");
+    assertEquals(1, gaps.size());
+    assertNull(gaps.get(0).earliestSequence());
+    assertEquals(20, gaps.get(0).latestSequence());
+  }
+
+  @Test
+  void malformedFramesAreIgnoredWhole() {
+    List<RealtimeClient.Message> got = new ArrayList<>();
+    List<RealtimeClient.ResumeGap> gaps = new ArrayList<>();
+    client.onResumeGap(gaps::add);
+    client.subscribe(got::add);
+    socket().frame("{\"type\":\"ready\",\"latestSequence\":5}");
+    socket().frame("not json");
+    socket().frame("{\"type\":\"mystery\"}");
+    socket().frame("{\"type\":\"event\",\"sequence\":-1,\"subscriptionId\":\"s1\",\"event\":{\"eventId\":\"a\"}}");
+    socket().frame("{\"type\":\"event\",\"sequence\":true,\"subscriptionId\":\"s1\",\"event\":{\"eventId\":\"b\"}}");
+    socket().frame("{\"type\":\"event\",\"sequence\":99,\"subscriptionId\":7,\"event\":{\"eventId\":\"c\"}}");
+    socket().frame("{\"type\":\"event\",\"sequence\":99,\"subscriptionId\":\"s1\",\"event\":\"x\"}");
+    socket().frame("{\"type\":\"resume_gap\",\"fromSequence\":1,\"earliestSequence\":\"2\",\"latestSequence\":50}");
+    assertTrue(got.isEmpty());
+    assertTrue(gaps.isEmpty());
+    socket().listener.onClose(1006);
+    timers.fire(false);
+    socket().frame("{\"type\":\"ready\"}");
+    // the position was never moved by a malformed frame
+    assertEquals(5, parse(socket().sent.get(1)).get("fromSequence").asInt());
+  }
+
+  @Test
+  void fractionalHeartbeatSeconds() {
+    client.subscribe(m -> { });
+    socket().frame("{\"type\":\"ready\",\"heartbeatSeconds\":0.25}");
+    assertEquals(Duration.ofMillis(250), timers.last(true).delay());
+  }
+
+  @Test
+  void ticketIsPercentEncodedExceptUnreserved() {
+    assertEquals("a%20b%2Bc%26d%23e%3Ff%3Dg%2Ah~i-j_k.l%C3%A9", RealtimeClient.percentEncode("a b+c&d#e?f=g*h~i-j_k.lé"));
+  }
+
+  @Test
+  void burstIsPacedToTheReadyLimit() {
+    for (int i = 0; i < 12; i++) {
+      client.subscribe(m -> { });
+    }
+    socket().frame("{\"type\":\"ready\",\"latestSequence\":1,\"limits\":{\"maxMessagesPerSecond\":10}}");
+    assertEquals(10, socket().sent.size());
+    FakeTimers.Task wait = timers.last(false);
+    assertEquals(Duration.ofMillis(1050), wait.delay());
+    nowNanos += 1_050_000_000L;
+    wait.run().run();
+    // the rest goes out in order once the window moved
+    assertEquals(12, socket().sent.size());
+    assertEquals("s11", parse(socket().sent.get(10)).get("subscriptionId").asText());
+    assertEquals("s12", parse(socket().sent.get(11)).get("subscriptionId").asText());
+  }
+
+  @Test
+  void pacingHistoryIsPerSocket() {
+    for (int i = 0; i < 10; i++) {
+      client.subscribe(m -> { });
+    }
+    socket().frame("{\"type\":\"ready\"}");
+    assertEquals(10, socket().sent.size());
+    socket().listener.onClose(1006);
+    timers.fire(false);
+    socket().frame("{\"type\":\"ready\"}");
+    // the new socket starts with an empty window: 10 subscribes at once, resume waits
+    assertEquals(10, socket().sent.size());
+    assertEquals(Duration.ofMillis(1050), timers.last(false).delay());
   }
 }

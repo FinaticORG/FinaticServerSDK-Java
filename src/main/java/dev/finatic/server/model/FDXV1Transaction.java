@@ -83,7 +83,7 @@ public class FDXV1Transaction {
   private String status;
 
   public static final String JSON_PROPERTY_TRANSACTION_AMOUNT = "transactionAmount";
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   private Transactionamount transactionAmount;
 
   public static final String JSON_PROPERTY_TRANSACTION_DATE = "transactionDate";
@@ -273,7 +273,7 @@ public class FDXV1Transaction {
   }
 
 
-  public FDXV1Transaction transactionAmount(@jakarta.annotation.Nonnull Transactionamount transactionAmount) {
+  public FDXV1Transaction transactionAmount(@jakarta.annotation.Nullable Transactionamount transactionAmount) {
     this.transactionAmount = transactionAmount;
     return this;
   }
@@ -282,17 +282,17 @@ public class FDXV1Transaction {
    * Get transactionAmount
    * @return transactionAmount
    */
-  @jakarta.annotation.Nonnull
-  @JsonProperty(value = JSON_PROPERTY_TRANSACTION_AMOUNT, required = true)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_TRANSACTION_AMOUNT, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public Transactionamount getTransactionAmount() {
     return transactionAmount;
   }
 
 
-  @JsonProperty(value = JSON_PROPERTY_TRANSACTION_AMOUNT, required = true)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setTransactionAmount(@jakarta.annotation.Nonnull Transactionamount transactionAmount) {
+  @JsonProperty(value = JSON_PROPERTY_TRANSACTION_AMOUNT, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTransactionAmount(@jakarta.annotation.Nullable Transactionamount transactionAmount) {
     this.transactionAmount = transactionAmount;
   }
 

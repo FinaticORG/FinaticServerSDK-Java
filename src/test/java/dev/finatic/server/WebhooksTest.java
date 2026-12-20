@@ -66,13 +66,6 @@ class WebhooksTest {
       tests.add(DynamicTest.dynamicTest(fx.get("name").asText(), () -> {
         WebhookEvent event = Webhooks.verify(body(fx), headers(fx), secret(), Webhooks.DEFAULT_TOLERANCE, at(fx, 0));
         assertFalse(event.getEventId().isEmpty());
-        assertTrue(event.isKnownEventType(), event.getEventType());
-        if (Webhooks.GROUPED_SYNC_EVENT_RESOURCES.containsKey(event.getEventType())) {
-          assertNotNull(event.getSyncSummary());
-          assertNotNull(event.getSyncSummary().getResult().getResourceUrl());
-        } else {
-          assertNull(event.getSyncSummary());
-        }
         assertNotNull(event.getPayload());
         assertTrue(Webhooks.verifySignature(body(fx), fx.get("headers").get("Finatic-Signature").asText(), secret()));
       }));
@@ -138,12 +131,11 @@ class WebhooksTest {
   }
 
   @Test
-  void groupedSyncOrdersRequireFills() throws Exception {
-    String body = "{\"companyAccountId\":\"c\",\"createdAt\":\"2026-12-12T15:04:05Z\",\"environment\":\"live\",\"eventId\":\"evt_1\",\"eventType\":\"account.orders.updated\",\"resource\":{\"accountId\":\"a\",\"grantId\":\"g\",\"resourceId\":\"r\",\"resourceType\":\"orders\"},\"data\":{\"batchId\":\"1c2d3e4f-5a6b-4c7d-8e9f-a0b1c2d3e4f5\",\"origin\":\"poll\",\"completedAt\":\"2026-12-12T15:04:05Z\",\"changeCounts\":{\"created\":1,\"updated\":0,\"deleted\":0,\"unchanged\":0},\"result\":{\"resourceUrl\":\"/x\",\"cursor\":\"c\"}}}";
+  void validlySignedEventOfUnknownShapeIsAccepted() throws Exception {
+    String body = "{\"companyAccountId\":\"c\",\"createdAt\":\"2026-12-12T15:04:05Z\",\"environment\":\"live\",\"eventId\":\"evt_1\",\"eventType\":\"account.orders.updated\",\"resource\":{\"accountId\":\"a\",\"grantId\":\"g\",\"resourceId\":\"r\",\"resourceType\":\"orders\"},\"data\":{\"origin\":\"stream\",\"changeCounts\":{\"created\":1},\"accountId\":null}}";
     String sig = sign("whsec_test", body);
-    assertEquals("invalid_payload", reason(() -> Webhooks.verify(body.getBytes(StandardCharsets.UTF_8), Map.of("Finatic-Signature", sig), "whsec_test", Duration.ZERO)));
-    JsonNode tx = new ObjectMapper().readTree(body.replace("account.orders.updated", "account.transactions.updated").replace("\"orders\"", "\"transactions\""));
-    assertNotNull(Webhooks.decodeGroupedSync(tx));
-    assertThrows(IllegalArgumentException.class, () -> Webhooks.decodeGroupedSync(new ObjectMapper().readTree("{\"eventType\":\"order.created\"}")));
+    WebhookEvent event = Webhooks.verify(body.getBytes(StandardCharsets.UTF_8), Map.of("Finatic-Signature", sig), "whsec_test", Duration.ZERO);
+    assertFalse(event.isKnownEventType());
+    assertEquals("stream", event.getData().get("origin"));
   }
 }

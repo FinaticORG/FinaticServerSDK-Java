@@ -39,7 +39,6 @@ import dev.finatic.server.model.FinaticAPIErrorResponse;
 import dev.finatic.server.model.HoldingChangesEnvelope;
 import dev.finatic.server.model.HoldingsAsOfEnvelope;
 import java.time.LocalDate;
-import dev.finatic.server.model.ObjectListEnvelope;
 import java.time.OffsetDateTime;
 import dev.finatic.server.model.PositionConcentrationEnvelope;
 import dev.finatic.server.model.RiskAdjustedReturnsEnvelope;
@@ -1054,171 +1053,6 @@ public class AccountsApi {
     localVarQueryParams.addAll(ApiClient.parameterToPairs("endDate", endDate));
     localVarQueryParameterBaseName = "baseCurrency";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("baseCurrency", baseCurrency));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    if (xFinaticEnvironment != null) {
-      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
-    }
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * List Account Resource
-   * List account-scoped balances, positions, transactions, or orders.
-   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
-   * @param resource  (required)
-   * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
-   * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
-   * @param xFinaticEnvironment  (optional)
-   * @return ObjectListEnvelope
-   * @throws ApiException if fails to make API call
-   */
-  public ObjectListEnvelope getAccountResource(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nonnull String resource, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable Integer offset, @jakarta.annotation.Nullable String pageToken, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getAccountResource(accountId, resource, limit, offset, pageToken, xFinaticEnvironment, null);
-  }
-
-  /**
-   * List Account Resource
-   * List account-scoped balances, positions, transactions, or orders.
-   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
-   * @param resource  (required)
-   * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
-   * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
-   * @param xFinaticEnvironment  (optional)
-   * @param headers Optional headers to include in the request
-   * @return ObjectListEnvelope
-   * @throws ApiException if fails to make API call
-   */
-  public ObjectListEnvelope getAccountResource(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nonnull String resource, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable Integer offset, @jakarta.annotation.Nullable String pageToken, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    ApiResponse<ObjectListEnvelope> localVarResponse = getAccountResourceWithHttpInfo(accountId, resource, limit, offset, pageToken, xFinaticEnvironment, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * List Account Resource
-   * List account-scoped balances, positions, transactions, or orders.
-   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
-   * @param resource  (required)
-   * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
-   * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
-   * @param xFinaticEnvironment  (optional)
-   * @return ApiResponse&lt;ObjectListEnvelope&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<ObjectListEnvelope> getAccountResourceWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nonnull String resource, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable Integer offset, @jakarta.annotation.Nullable String pageToken, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getAccountResourceWithHttpInfo(accountId, resource, limit, offset, pageToken, xFinaticEnvironment, null);
-  }
-
-  /**
-   * List Account Resource
-   * List account-scoped balances, positions, transactions, or orders.
-   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
-   * @param resource  (required)
-   * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
-   * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
-   * @param xFinaticEnvironment  (optional)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;ObjectListEnvelope&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<ObjectListEnvelope> getAccountResourceWithHttpInfo(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nonnull String resource, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable Integer offset, @jakarta.annotation.Nullable String pageToken, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getAccountResourceRequestBuilder(accountId, resource, limit, offset, pageToken, xFinaticEnvironment, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("getAccountResource", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<ObjectListEnvelope>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        ObjectListEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ObjectListEnvelope>() {});
-        
-
-        return new ApiResponse<ObjectListEnvelope>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder getAccountResourceRequestBuilder(@jakarta.annotation.Nonnull UUID accountId, @jakarta.annotation.Nonnull String resource, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable Integer offset, @jakarta.annotation.Nullable String pageToken, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'accountId' is set
-    if (accountId == null) {
-      throw new ApiException(400, "Missing the required parameter 'accountId' when calling getAccountResource");
-    }
-    // verify the required parameter 'resource' is set
-    if (resource == null) {
-      throw new ApiException(400, "Missing the required parameter 'resource' when calling getAccountResource");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/api/v1/accounts/{accountId}/{resource}"
-        .replace("{accountId}", ApiClient.urlEncode(accountId.toString()))
-        .replace("{resource}", ApiClient.urlEncode(resource.toString()));
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "limit";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
-    localVarQueryParameterBaseName = "offset";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("offset", offset));
-    localVarQueryParameterBaseName = "pageToken";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("pageToken", pageToken));
 
     if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
       StringJoiner queryJoiner = new StringJoiner("&");
@@ -3298,7 +3132,7 @@ public class AccountsApi {
    * List account-scoped balances.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return FDXV1BalanceListEnvelope
@@ -3313,7 +3147,7 @@ public class AccountsApi {
    * List account-scoped balances.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
@@ -3330,7 +3164,7 @@ public class AccountsApi {
    * List account-scoped balances.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;FDXV1BalanceListEnvelope&gt;
@@ -3345,7 +3179,7 @@ public class AccountsApi {
    * List account-scoped balances.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
@@ -3751,7 +3585,7 @@ public class AccountsApi {
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param orderId  (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param xFinaticEnvironment  (optional)
    * @return FDXBrokerOrderFillListEnvelope
    * @throws ApiException if fails to make API call
@@ -3766,7 +3600,7 @@ public class AccountsApi {
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param orderId  (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return FDXBrokerOrderFillListEnvelope
@@ -3783,7 +3617,7 @@ public class AccountsApi {
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param orderId  (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;FDXBrokerOrderFillListEnvelope&gt;
    * @throws ApiException if fails to make API call
@@ -3798,7 +3632,7 @@ public class AccountsApi {
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param orderId  (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;FDXBrokerOrderFillListEnvelope&gt;
@@ -3909,9 +3743,9 @@ public class AccountsApi {
    * List account-scoped orders, optionally for one sync batch.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param syncBatchId  (optional)
-   * @param cursor  (optional)
+   * @param cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param clientOrderId Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)
    * @param xFinaticEnvironment  (optional)
@@ -3927,9 +3761,9 @@ public class AccountsApi {
    * List account-scoped orders, optionally for one sync batch.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param syncBatchId  (optional)
-   * @param cursor  (optional)
+   * @param cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param clientOrderId Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)
    * @param xFinaticEnvironment  (optional)
@@ -3947,9 +3781,9 @@ public class AccountsApi {
    * List account-scoped orders, optionally for one sync batch.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param syncBatchId  (optional)
-   * @param cursor  (optional)
+   * @param cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param clientOrderId Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)
    * @param xFinaticEnvironment  (optional)
@@ -3965,9 +3799,9 @@ public class AccountsApi {
    * List account-scoped orders, optionally for one sync batch.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param syncBatchId  (optional)
-   * @param cursor  (optional)
+   * @param cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param clientOrderId Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)
    * @param xFinaticEnvironment  (optional)
@@ -4083,7 +3917,7 @@ public class AccountsApi {
    * List account-scoped positions.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return FDXBrokerPositionListEnvelope
@@ -4098,7 +3932,7 @@ public class AccountsApi {
    * List account-scoped positions.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
@@ -4115,7 +3949,7 @@ public class AccountsApi {
    * List account-scoped positions.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;FDXBrokerPositionListEnvelope&gt;
@@ -4130,7 +3964,7 @@ public class AccountsApi {
    * List account-scoped positions.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
@@ -4239,9 +4073,9 @@ public class AccountsApi {
    * List account-scoped transactions, optionally for one sync batch.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param syncBatchId  (optional)
-   * @param cursor  (optional)
+   * @param cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return FDXV1TransactionListEnvelope
@@ -4256,9 +4090,9 @@ public class AccountsApi {
    * List account-scoped transactions, optionally for one sync batch.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param syncBatchId  (optional)
-   * @param cursor  (optional)
+   * @param cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
@@ -4275,9 +4109,9 @@ public class AccountsApi {
    * List account-scoped transactions, optionally for one sync batch.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param syncBatchId  (optional)
-   * @param cursor  (optional)
+   * @param cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;FDXV1TransactionListEnvelope&gt;
@@ -4292,9 +4126,9 @@ public class AccountsApi {
    * List account-scoped transactions, optionally for one sync batch.
    * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
    * @param limit  (optional, default to 100)
-   * @param offset  (optional, default to 0)
+   * @param offset Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
    * @param syncBatchId  (optional)
-   * @param cursor  (optional)
+   * @param cursor Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
    * @param pageToken Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request

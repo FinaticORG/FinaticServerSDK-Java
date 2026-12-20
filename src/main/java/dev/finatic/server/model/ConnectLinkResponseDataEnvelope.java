@@ -24,7 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
-import dev.finatic.server.model.ObjectListPayload;
+import dev.finatic.server.model.ConnectLinkResponseDataPayload;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -35,23 +35,23 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import dev.finatic.server.ApiClient;
 /**
- * ObjectListEnvelope
+ * ConnectLinkResponseDataEnvelope
  */
 @JsonPropertyOrder({
-  ObjectListEnvelope.JSON_PROPERTY_ERROR,
-  ObjectListEnvelope.JSON_PROPERTY_SUCCESS,
-  ObjectListEnvelope.JSON_PROPERTY_TRACE_ID,
-  ObjectListEnvelope.JSON_PROPERTY_WARNING
+  ConnectLinkResponseDataEnvelope.JSON_PROPERTY_ERROR,
+  ConnectLinkResponseDataEnvelope.JSON_PROPERTY_SUCCESS,
+  ConnectLinkResponseDataEnvelope.JSON_PROPERTY_TRACE_ID,
+  ConnectLinkResponseDataEnvelope.JSON_PROPERTY_WARNING
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
-public class ObjectListEnvelope {
+public class ConnectLinkResponseDataEnvelope {
   public static final String JSON_PROPERTY_ERROR = "error";
   @jakarta.annotation.Nullable
   private Map<String, Object> error;
 
   public static final String JSON_PROPERTY_SUCCESS = "success";
   @jakarta.annotation.Nullable
-  private ObjectListPayload success;
+  private ConnectLinkResponseDataPayload success;
 
   public static final String JSON_PROPERTY_TRACE_ID = "trace_id";
   @jakarta.annotation.Nullable
@@ -61,15 +61,15 @@ public class ObjectListEnvelope {
   @jakarta.annotation.Nullable
   private List<Map<String, Object>> warning;
 
-  public ObjectListEnvelope() { 
+  public ConnectLinkResponseDataEnvelope() { 
   }
 
-  public ObjectListEnvelope error(@jakarta.annotation.Nullable Map<String, Object> error) {
+  public ConnectLinkResponseDataEnvelope error(@jakarta.annotation.Nullable Map<String, Object> error) {
     this.error = error;
     return this;
   }
 
-  public ObjectListEnvelope putErrorItem(String key, Object errorItem) {
+  public ConnectLinkResponseDataEnvelope putErrorItem(String key, Object errorItem) {
     if (this.error == null) {
       this.error = new HashMap<>();
     }
@@ -96,7 +96,7 @@ public class ObjectListEnvelope {
   }
 
 
-  public ObjectListEnvelope success(@jakarta.annotation.Nullable ObjectListPayload success) {
+  public ConnectLinkResponseDataEnvelope success(@jakarta.annotation.Nullable ConnectLinkResponseDataPayload success) {
     this.success = success;
     return this;
   }
@@ -108,19 +108,19 @@ public class ObjectListEnvelope {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_SUCCESS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public ObjectListPayload getSuccess() {
+  public ConnectLinkResponseDataPayload getSuccess() {
     return success;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_SUCCESS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSuccess(@jakarta.annotation.Nullable ObjectListPayload success) {
+  public void setSuccess(@jakarta.annotation.Nullable ConnectLinkResponseDataPayload success) {
     this.success = success;
   }
 
 
-  public ObjectListEnvelope traceId(@jakarta.annotation.Nullable String traceId) {
+  public ConnectLinkResponseDataEnvelope traceId(@jakarta.annotation.Nullable String traceId) {
     this.traceId = traceId;
     return this;
   }
@@ -144,12 +144,12 @@ public class ObjectListEnvelope {
   }
 
 
-  public ObjectListEnvelope warning(@jakarta.annotation.Nullable List<Map<String, Object>> warning) {
+  public ConnectLinkResponseDataEnvelope warning(@jakarta.annotation.Nullable List<Map<String, Object>> warning) {
     this.warning = warning;
     return this;
   }
 
-  public ObjectListEnvelope addWarningItem(Map<String, Object> warningItem) {
+  public ConnectLinkResponseDataEnvelope addWarningItem(Map<String, Object> warningItem) {
     if (this.warning == null) {
       this.warning = new ArrayList<>();
     }
@@ -177,7 +177,7 @@ public class ObjectListEnvelope {
 
 
   /**
-   * Return true if this ObjectListEnvelope object is equal to o.
+   * Return true if this ConnectLinkResponseDataEnvelope object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -187,11 +187,11 @@ public class ObjectListEnvelope {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    ObjectListEnvelope objectListEnvelope = (ObjectListEnvelope) o;
-    return Objects.equals(this.error, objectListEnvelope.error) &&
-        Objects.equals(this.success, objectListEnvelope.success) &&
-        Objects.equals(this.traceId, objectListEnvelope.traceId) &&
-        Objects.equals(this.warning, objectListEnvelope.warning);
+    ConnectLinkResponseDataEnvelope connectLinkResponseDataEnvelope = (ConnectLinkResponseDataEnvelope) o;
+    return Objects.equals(this.error, connectLinkResponseDataEnvelope.error) &&
+        Objects.equals(this.success, connectLinkResponseDataEnvelope.success) &&
+        Objects.equals(this.traceId, connectLinkResponseDataEnvelope.traceId) &&
+        Objects.equals(this.warning, connectLinkResponseDataEnvelope.warning);
   }
 
   @Override
@@ -202,7 +202,7 @@ public class ObjectListEnvelope {
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class ObjectListEnvelope {\n");
+    sb.append("class ConnectLinkResponseDataEnvelope {\n");
     sb.append("    error: ").append(toIndentedString(error)).append("\n");
     sb.append("    success: ").append(toIndentedString(success)).append("\n");
     sb.append("    traceId: ").append(toIndentedString(traceId)).append("\n");

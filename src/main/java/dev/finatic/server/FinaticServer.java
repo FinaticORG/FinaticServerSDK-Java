@@ -20,7 +20,6 @@ import dev.finatic.server.model.FDXV1Balance;
 import dev.finatic.server.model.FDXV1BalanceListEnvelope;
 import dev.finatic.server.model.FDXV1Transaction;
 import dev.finatic.server.model.FDXV1TransactionListEnvelope;
-import dev.finatic.server.model.ObjectListEnvelope;
 import dev.finatic.server.model.PortalUrlResponseEnvelope;
 import dev.finatic.server.model.SessionResponseData;
 import dev.finatic.server.model.SessionResponseDataEnvelope;
@@ -348,7 +347,7 @@ public final class FinaticServer {
       FDXBrokerOrderListEnvelope r = call(() -> accounts.listOrders(id, limitOf(limit), null, null, null, token, null, null));
       checkEnvelope(r.getError(), r.getTraceId());
       return r.getSuccess() == null ? new Pagination.Page<>(null, null)
-          : new Pagination.Page<>(r.getSuccess().getData(), r.getSuccess().getMeta());
+          : Pagination.Page.of(r.getSuccess().getData(), r.getSuccess().getMeta());
     });
   }
 
@@ -359,7 +358,7 @@ public final class FinaticServer {
       FDXBrokerPositionListEnvelope r = call(() -> accounts.listPositions(id, limitOf(limit), null, token, null));
       checkEnvelope(r.getError(), r.getTraceId());
       return r.getSuccess() == null ? new Pagination.Page<>(null, null)
-          : new Pagination.Page<>(r.getSuccess().getData(), r.getSuccess().getMeta());
+          : Pagination.Page.of(r.getSuccess().getData(), r.getSuccess().getMeta());
     });
   }
 
@@ -370,7 +369,7 @@ public final class FinaticServer {
       FDXV1BalanceListEnvelope r = call(() -> accounts.listBalances(id, limitOf(limit), null, token, null));
       checkEnvelope(r.getError(), r.getTraceId());
       return r.getSuccess() == null ? new Pagination.Page<>(null, null)
-          : new Pagination.Page<>(r.getSuccess().getData(), r.getSuccess().getMeta());
+          : Pagination.Page.of(r.getSuccess().getData(), r.getSuccess().getMeta());
     });
   }
 
@@ -381,14 +380,8 @@ public final class FinaticServer {
       FDXV1TransactionListEnvelope r = call(() -> accounts.listTransactions(id, limitOf(limit), null, null, null, token, null));
       checkEnvelope(r.getError(), r.getTraceId());
       return r.getSuccess() == null ? new Pagination.Page<>(null, null)
-          : new Pagination.Page<>(r.getSuccess().getData(), r.getSuccess().getMeta());
+          : Pagination.Page.of(r.getSuccess().getData(), r.getSuccess().getMeta());
     });
-  }
-
-  /** Every row of an account resource ({@code GET /api/v1/accounts/{accountId}/{resource}}). */
-  public Pagination.Paged<Map<String, Object>> iterateAccountResource(String accountId, String resource, int limit) {
-    UUID id = UUID.fromString(accountId);
-    return Pagination.byPageToken(token -> objectPage(call(() -> accounts.getAccountResource(id, resource, limitOf(limit), null, token, null))));
   }
 
   /** Every fill of an order (offset pagination, {@code limit <= 1000}). */
@@ -398,13 +391,7 @@ public final class FinaticServer {
       FDXBrokerOrderFillListEnvelope r = call(() -> accounts.listOrderFills(id, orderId, limitOf(limit), offset > 0 ? offset : null, null));
       checkEnvelope(r.getError(), r.getTraceId());
       return r.getSuccess() == null ? new Pagination.Page<>(null, null)
-          : new Pagination.Page<>(r.getSuccess().getData(), r.getSuccess().getMeta());
+          : Pagination.Page.of(r.getSuccess().getData(), r.getSuccess().getMeta());
     });
-  }
-
-  private static Pagination.Page<Map<String, Object>> objectPage(ObjectListEnvelope r) {
-    checkEnvelope(r.getError(), r.getTraceId());
-    return r.getSuccess() == null ? new Pagination.Page<>(null, null)
-        : new Pagination.Page<>(r.getSuccess().getData(), r.getSuccess().getMeta());
   }
 }

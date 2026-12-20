@@ -41,6 +41,10 @@ import dev.finatic.server.ApiClient;
   FDXWebhookSubscription.JSON_PROPERTY_ENVIRONMENT,
   FDXWebhookSubscription.JSON_PROPERTY_EVENT_TYPES,
   FDXWebhookSubscription.JSON_PROPERTY_ID,
+  FDXWebhookSubscription.JSON_PROPERTY_PAUSED_AT,
+  FDXWebhookSubscription.JSON_PROPERTY_PAUSED_REASON,
+  FDXWebhookSubscription.JSON_PROPERTY_SECRET,
+  FDXWebhookSubscription.JSON_PROPERTY_SECRET_ROTATED_AT,
   FDXWebhookSubscription.JSON_PROPERTY_STATUS,
   FDXWebhookSubscription.JSON_PROPERTY_UPDATED_AT,
   FDXWebhookSubscription.JSON_PROPERTY_URL
@@ -101,6 +105,22 @@ public class FDXWebhookSubscription {
   public static final String JSON_PROPERTY_ID = "id";
   @jakarta.annotation.Nonnull
   private String id;
+
+  public static final String JSON_PROPERTY_PAUSED_AT = "pausedAt";
+  @jakarta.annotation.Nullable
+  private OffsetDateTime pausedAt;
+
+  public static final String JSON_PROPERTY_PAUSED_REASON = "pausedReason";
+  @jakarta.annotation.Nullable
+  private String pausedReason;
+
+  public static final String JSON_PROPERTY_SECRET = "secret";
+  @jakarta.annotation.Nullable
+  private String secret;
+
+  public static final String JSON_PROPERTY_SECRET_ROTATED_AT = "secretRotatedAt";
+  @jakarta.annotation.Nullable
+  private OffsetDateTime secretRotatedAt;
 
   /**
    * Gets or Sets status
@@ -282,6 +302,102 @@ public class FDXWebhookSubscription {
   }
 
 
+  public FDXWebhookSubscription pausedAt(@jakarta.annotation.Nullable OffsetDateTime pausedAt) {
+    this.pausedAt = pausedAt;
+    return this;
+  }
+
+  /**
+   * Get pausedAt
+   * @return pausedAt
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_PAUSED_AT, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public OffsetDateTime getPausedAt() {
+    return pausedAt;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_PAUSED_AT, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setPausedAt(@jakarta.annotation.Nullable OffsetDateTime pausedAt) {
+    this.pausedAt = pausedAt;
+  }
+
+
+  public FDXWebhookSubscription pausedReason(@jakarta.annotation.Nullable String pausedReason) {
+    this.pausedReason = pausedReason;
+    return this;
+  }
+
+  /**
+   * Get pausedReason
+   * @return pausedReason
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_PAUSED_REASON, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getPausedReason() {
+    return pausedReason;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_PAUSED_REASON, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setPausedReason(@jakarta.annotation.Nullable String pausedReason) {
+    this.pausedReason = pausedReason;
+  }
+
+
+  public FDXWebhookSubscription secret(@jakarta.annotation.Nullable String secret) {
+    this.secret = secret;
+    return this;
+  }
+
+  /**
+   * Get secret
+   * @return secret
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_SECRET, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getSecret() {
+    return secret;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_SECRET, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setSecret(@jakarta.annotation.Nullable String secret) {
+    this.secret = secret;
+  }
+
+
+  public FDXWebhookSubscription secretRotatedAt(@jakarta.annotation.Nullable OffsetDateTime secretRotatedAt) {
+    this.secretRotatedAt = secretRotatedAt;
+    return this;
+  }
+
+  /**
+   * Get secretRotatedAt
+   * @return secretRotatedAt
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_SECRET_ROTATED_AT, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public OffsetDateTime getSecretRotatedAt() {
+    return secretRotatedAt;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_SECRET_ROTATED_AT, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setSecretRotatedAt(@jakarta.annotation.Nullable OffsetDateTime secretRotatedAt) {
+    this.secretRotatedAt = secretRotatedAt;
+  }
+
+
   public FDXWebhookSubscription status(@jakarta.annotation.Nullable StatusEnum status) {
     this.status = status;
     return this;
@@ -371,6 +487,10 @@ public class FDXWebhookSubscription {
         Objects.equals(this.environment, fdXWebhookSubscription.environment) &&
         Objects.equals(this.eventTypes, fdXWebhookSubscription.eventTypes) &&
         Objects.equals(this.id, fdXWebhookSubscription.id) &&
+        Objects.equals(this.pausedAt, fdXWebhookSubscription.pausedAt) &&
+        Objects.equals(this.pausedReason, fdXWebhookSubscription.pausedReason) &&
+        Objects.equals(this.secret, fdXWebhookSubscription.secret) &&
+        Objects.equals(this.secretRotatedAt, fdXWebhookSubscription.secretRotatedAt) &&
         Objects.equals(this.status, fdXWebhookSubscription.status) &&
         Objects.equals(this.updatedAt, fdXWebhookSubscription.updatedAt) &&
         Objects.equals(this.url, fdXWebhookSubscription.url);
@@ -378,7 +498,7 @@ public class FDXWebhookSubscription {
 
   @Override
   public int hashCode() {
-    return Objects.hash(createdAt, description, environment, eventTypes, id, status, updatedAt, url);
+    return Objects.hash(createdAt, description, environment, eventTypes, id, pausedAt, pausedReason, secret, secretRotatedAt, status, updatedAt, url);
   }
 
   @Override
@@ -390,6 +510,10 @@ public class FDXWebhookSubscription {
     sb.append("    environment: ").append(toIndentedString(environment)).append("\n");
     sb.append("    eventTypes: ").append(toIndentedString(eventTypes)).append("\n");
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
+    sb.append("    pausedAt: ").append(toIndentedString(pausedAt)).append("\n");
+    sb.append("    pausedReason: ").append(toIndentedString(pausedReason)).append("\n");
+    sb.append("    secret: ").append(toIndentedString(secret)).append("\n");
+    sb.append("    secretRotatedAt: ").append(toIndentedString(secretRotatedAt)).append("\n");
     sb.append("    status: ").append(toIndentedString(status)).append("\n");
     sb.append("    updatedAt: ").append(toIndentedString(updatedAt)).append("\n");
     sb.append("    url: ").append(toIndentedString(url)).append("\n");
@@ -467,6 +591,26 @@ public class FDXWebhookSubscription {
     // add `id` to the URL query string
     if (getId() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sid%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getId()))));
+    }
+
+    // add `pausedAt` to the URL query string
+    if (getPausedAt() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%spausedAt%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPausedAt()))));
+    }
+
+    // add `pausedReason` to the URL query string
+    if (getPausedReason() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%spausedReason%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPausedReason()))));
+    }
+
+    // add `secret` to the URL query string
+    if (getSecret() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%ssecret%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSecret()))));
+    }
+
+    // add `secretRotatedAt` to the URL query string
+    if (getSecretRotatedAt() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%ssecretRotatedAt%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSecretRotatedAt()))));
     }
 
     // add `status` to the URL query string

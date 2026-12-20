@@ -3,7 +3,6 @@ package dev.finatic.server;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.finatic.server.model.FDXSyncSummaryData;
 import dev.finatic.server.model.FDXWebhookPayload;
 import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
@@ -38,9 +37,6 @@ public final class Webhooks {
   public static final Duration DEFAULT_TOLERANCE = Duration.ofSeconds(300);
   /** Signature headers, checked in order. */
   public static final List<String> SIGNATURE_HEADERS = List.of("Finatic-Signature", "X-Finatic-Signature");
-  /** Grouped-sync event types and their resource. */
-  public static final Map<String, String> GROUPED_SYNC_EVENT_RESOURCES =
-      Map.of("account.orders.updated", "orders", "account.transactions.updated", "transactions");
 
   private static final Pattern HEX_SHA256 = Pattern.compile("^[0-9a-fA-F]{64}$");
   private static final String PREFIX = "sha256=";
@@ -147,16 +143,7 @@ public final class Webhooks {
       throw new WebhookVerificationException(WebhookVerificationException.INVALID_PAYLOAD,
           "signature is valid but the body does not match FDXWebhookPayload: " + e.getMessage());
     }
-    FDXSyncSummaryData summary = null;
-    if (GROUPED_SYNC_EVENT_RESOURCES.containsKey(json.get("eventType").asText())) {
-      try {
-        summary = decodeGroupedSync(json);
-      } catch (IllegalArgumentException e) {
-        throw new WebhookVerificationException(WebhookVerificationException.INVALID_PAYLOAD,
-            "invalid grouped-sync event: " + e.getMessage());
-      }
-    }
-    return new WebhookEvent(json, createdAt, data, payload, summary, rawBody);
+    return new WebhookEvent(json, createdAt, data, payload, rawBody);
   }
 
   /**
@@ -179,53 +166,6 @@ public final class Webhooks {
     } catch (NoSuchAlgorithmException | InvalidKeyException e) {
       throw new IllegalStateException("HmacSHA256 unavailable", e);
     }
-  }
-
-  /**
-   * Returns the typed sync summary of a grouped-sync event (parsed body). Checks the event type,
-   * resource scope and count variant but does not authenticate the delivery; call {@link #verify}
-   * first.
-   *
-   * @throws IllegalArgumentException for non-grouped or malformed events
-   */
-  public static FDXSyncSummaryData decodeGroupedSync(JsonNode event) {
-    String eventType = WebhookEvent.text(event, "eventType");
-    String expected = eventType == null ? null : GROUPED_SYNC_EVENT_RESOURCES.get(eventType);
-    if (expected == null) {
-      throw new IllegalArgumentException("'" + eventType + "' is not a grouped-sync event");
-    }
-    JsonNode resource = event.get("resource");
-    if (!expected.equals(WebhookEvent.text(resource, "resourceType"))) {
-      throw new IllegalArgumentException("grouped event resourceType does not match eventType");
-    }
-    if (isBlank(WebhookEvent.text(resource, "accountId")) || isBlank(WebhookEvent.text(resource, "grantId"))) {
-      throw new IllegalArgumentException("grouped event resource requires accountId and grantId");
-    }
-    JsonNode data = event.get("data");
-    if (data == null || !data.isObject()) {
-      throw new IllegalArgumentException("grouped-sync event has no data object");
-    }
-    for (String field : List.of("batchId", "changeCounts", "completedAt", "origin", "result")) {
-      if (data.get(field) == null || data.get(field).isNull()) {
-        throw new IllegalArgumentException("invalid grouped-sync data: no " + field);
-      }
-    }
-    boolean hasFills = data.get("changeCounts").has("fillsCreated");
-    if ("account.orders.updated".equals(eventType) && !hasFills) {
-      throw new IllegalArgumentException("account.orders.updated requires changeCounts.fillsCreated");
-    }
-    if ("account.transactions.updated".equals(eventType) && hasFills) {
-      throw new IllegalArgumentException("account.transactions.updated must not include changeCounts.fillsCreated");
-    }
-    try {
-      return MAPPER.treeToValue(data, FDXSyncSummaryData.class);
-    } catch (Exception e) {
-      throw new IllegalArgumentException("invalid grouped-sync data: " + e.getMessage(), e);
-    }
-  }
-
-  private static boolean isBlank(String s) {
-    return s == null || s.isEmpty();
   }
 
   private static String header(Map<String, ?> headers, String name) {

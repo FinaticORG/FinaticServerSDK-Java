@@ -24,7 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
-import dev.finatic.server.model.MtIngestHostStatus;
+import dev.finatic.server.model.ConnectLinkResponseData;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -33,26 +33,26 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import dev.finatic.server.ApiClient;
 /**
- * MtIngestHostStatusPayload
+ * ConnectLinkResponseDataPayload
  */
 @JsonPropertyOrder({
-  MtIngestHostStatusPayload.JSON_PROPERTY_DATA,
-  MtIngestHostStatusPayload.JSON_PROPERTY_META
+  ConnectLinkResponseDataPayload.JSON_PROPERTY_DATA,
+  ConnectLinkResponseDataPayload.JSON_PROPERTY_META
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
-public class MtIngestHostStatusPayload {
+public class ConnectLinkResponseDataPayload {
   public static final String JSON_PROPERTY_DATA = "data";
   @jakarta.annotation.Nullable
-  private MtIngestHostStatus data;
+  private ConnectLinkResponseData data;
 
   public static final String JSON_PROPERTY_META = "meta";
   @jakarta.annotation.Nullable
   private Map<String, Object> meta;
 
-  public MtIngestHostStatusPayload() { 
+  public ConnectLinkResponseDataPayload() { 
   }
 
-  public MtIngestHostStatusPayload data(@jakarta.annotation.Nullable MtIngestHostStatus data) {
+  public ConnectLinkResponseDataPayload data(@jakarta.annotation.Nullable ConnectLinkResponseData data) {
     this.data = data;
     return this;
   }
@@ -64,24 +64,24 @@ public class MtIngestHostStatusPayload {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_DATA, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public MtIngestHostStatus getData() {
+  public ConnectLinkResponseData getData() {
     return data;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_DATA, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setData(@jakarta.annotation.Nullable MtIngestHostStatus data) {
+  public void setData(@jakarta.annotation.Nullable ConnectLinkResponseData data) {
     this.data = data;
   }
 
 
-  public MtIngestHostStatusPayload meta(@jakarta.annotation.Nullable Map<String, Object> meta) {
+  public ConnectLinkResponseDataPayload meta(@jakarta.annotation.Nullable Map<String, Object> meta) {
     this.meta = meta;
     return this;
   }
 
-  public MtIngestHostStatusPayload putMetaItem(String key, Object metaItem) {
+  public ConnectLinkResponseDataPayload putMetaItem(String key, Object metaItem) {
     if (this.meta == null) {
       this.meta = new HashMap<>();
     }
@@ -109,7 +109,7 @@ public class MtIngestHostStatusPayload {
 
 
   /**
-   * Return true if this MtIngestHostStatusPayload object is equal to o.
+   * Return true if this ConnectLinkResponseDataPayload object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -119,9 +119,9 @@ public class MtIngestHostStatusPayload {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    MtIngestHostStatusPayload mtIngestHostStatusPayload = (MtIngestHostStatusPayload) o;
-    return Objects.equals(this.data, mtIngestHostStatusPayload.data) &&
-        Objects.equals(this.meta, mtIngestHostStatusPayload.meta);
+    ConnectLinkResponseDataPayload connectLinkResponseDataPayload = (ConnectLinkResponseDataPayload) o;
+    return Objects.equals(this.data, connectLinkResponseDataPayload.data) &&
+        Objects.equals(this.meta, connectLinkResponseDataPayload.meta);
   }
 
   @Override
@@ -132,7 +132,7 @@ public class MtIngestHostStatusPayload {
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class MtIngestHostStatusPayload {\n");
+    sb.append("class ConnectLinkResponseDataPayload {\n");
     sb.append("    data: ").append(toIndentedString(data)).append("\n");
     sb.append("    meta: ").append(toIndentedString(meta)).append("\n");
     sb.append("}");

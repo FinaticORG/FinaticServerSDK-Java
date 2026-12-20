@@ -345,12 +345,10 @@ class FinaticServerTest {
     routes.put("GET /api/v1/accounts/" + ACCT + "/positions", r -> new Resp(403, error("forbidden", "no grant")));
     routes.put("GET /api/v1/accounts/" + ACCT + "/balances", r ->
         new Resp(200, envelope(List.of(Map.of("balanceId", "1"), Map.of("balanceId", "2")), Map.of("has_more", true, "next_page_token", "n"))));
-    routes.put("GET /api/v1/accounts/" + ACCT + "/lots", r -> new Resp(200, envelope(List.of(Map.of("lot", "1")), null)));
     FinaticServer c = start("k");
     FinaticApiException e = assertThrows(FinaticApiException.class, () -> c.iteratePositions(ACCT, 0).iterator().hasNext());
     assertEquals("forbidden", e.getCode());
     assertEquals("1", c.iterateBalances(ACCT, 0).iterator().next().getBalanceId());
-    assertEquals(1, c.iterateAccountResource(ACCT, "lots", 10).stream().count());
   }
 
   @Test

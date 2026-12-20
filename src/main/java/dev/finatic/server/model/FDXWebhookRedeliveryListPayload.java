@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
+import dev.finatic.server.model.FDXWebhookRedelivery;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -34,31 +35,31 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import dev.finatic.server.ApiClient;
 /**
- * ObjectListPayload
+ * FDXWebhookRedeliveryListPayload
  */
 @JsonPropertyOrder({
-  ObjectListPayload.JSON_PROPERTY_DATA,
-  ObjectListPayload.JSON_PROPERTY_META
+  FDXWebhookRedeliveryListPayload.JSON_PROPERTY_DATA,
+  FDXWebhookRedeliveryListPayload.JSON_PROPERTY_META
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
-public class ObjectListPayload {
+public class FDXWebhookRedeliveryListPayload {
   public static final String JSON_PROPERTY_DATA = "data";
   @jakarta.annotation.Nullable
-  private List<Map<String, Object>> data;
+  private List<FDXWebhookRedelivery> data;
 
   public static final String JSON_PROPERTY_META = "meta";
   @jakarta.annotation.Nullable
   private Map<String, Object> meta;
 
-  public ObjectListPayload() { 
+  public FDXWebhookRedeliveryListPayload() { 
   }
 
-  public ObjectListPayload data(@jakarta.annotation.Nullable List<Map<String, Object>> data) {
+  public FDXWebhookRedeliveryListPayload data(@jakarta.annotation.Nullable List<FDXWebhookRedelivery> data) {
     this.data = data;
     return this;
   }
 
-  public ObjectListPayload addDataItem(Map<String, Object> dataItem) {
+  public FDXWebhookRedeliveryListPayload addDataItem(FDXWebhookRedelivery dataItem) {
     if (this.data == null) {
       this.data = new ArrayList<>();
     }
@@ -73,24 +74,24 @@ public class ObjectListPayload {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_DATA, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public List<Map<String, Object>> getData() {
+  public List<FDXWebhookRedelivery> getData() {
     return data;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_DATA, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setData(@jakarta.annotation.Nullable List<Map<String, Object>> data) {
+  public void setData(@jakarta.annotation.Nullable List<FDXWebhookRedelivery> data) {
     this.data = data;
   }
 
 
-  public ObjectListPayload meta(@jakarta.annotation.Nullable Map<String, Object> meta) {
+  public FDXWebhookRedeliveryListPayload meta(@jakarta.annotation.Nullable Map<String, Object> meta) {
     this.meta = meta;
     return this;
   }
 
-  public ObjectListPayload putMetaItem(String key, Object metaItem) {
+  public FDXWebhookRedeliveryListPayload putMetaItem(String key, Object metaItem) {
     if (this.meta == null) {
       this.meta = new HashMap<>();
     }
@@ -118,7 +119,7 @@ public class ObjectListPayload {
 
 
   /**
-   * Return true if this ObjectListPayload object is equal to o.
+   * Return true if this FDXWebhookRedeliveryListPayload object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -128,9 +129,9 @@ public class ObjectListPayload {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    ObjectListPayload objectListPayload = (ObjectListPayload) o;
-    return Objects.equals(this.data, objectListPayload.data) &&
-        Objects.equals(this.meta, objectListPayload.meta);
+    FDXWebhookRedeliveryListPayload fdXWebhookRedeliveryListPayload = (FDXWebhookRedeliveryListPayload) o;
+    return Objects.equals(this.data, fdXWebhookRedeliveryListPayload.data) &&
+        Objects.equals(this.meta, fdXWebhookRedeliveryListPayload.meta);
   }
 
   @Override
@@ -141,7 +142,7 @@ public class ObjectListPayload {
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class ObjectListPayload {\n");
+    sb.append("class FDXWebhookRedeliveryListPayload {\n");
     sb.append("    data: ").append(toIndentedString(data)).append("\n");
     sb.append("    meta: ").append(toIndentedString(meta)).append("\n");
     sb.append("}");
@@ -194,9 +195,10 @@ public class ObjectListPayload {
     // add `data` to the URL query string
     if (getData() != null) {
       for (int i = 0; i < getData().size(); i++) {
-        joiner.add(String.format(java.util.Locale.ROOT, "%sdata%s%s=%s", prefix, suffix,
-            "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix),
-            ApiClient.urlEncode(ApiClient.valueToString(getData().get(i)))));
+        if (getData().get(i) != null) {
+          joiner.add(getData().get(i).toUrlQueryString(String.format(java.util.Locale.ROOT, "%sdata%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix))));
+        }
       }
     }
 

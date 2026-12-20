@@ -9,6 +9,8 @@ import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import dev.finatic.server.model.PageMeta;
+
 /** Lazy pagination over list endpoints. Errors surface as {@link FinaticApiException} from iteration. */
 public final class Pagination {
   private Pagination() {}
@@ -18,6 +20,27 @@ public final class Pagination {
     public Page {
       rows = rows == null ? List.of() : rows;
       meta = meta == null ? Map.of() : meta;
+    }
+
+    /** A page from a generated list response whose {@code success.meta} is the typed {@link PageMeta}. */
+    public static <T> Page<T> of(List<T> rows, PageMeta meta) {
+      Map<String, Object> map = new java.util.LinkedHashMap<>();
+      if (meta != null) {
+        putIfSet(map, "has_more", meta.getHasMore());
+        putIfSet(map, "limit", meta.getLimit());
+        putIfSet(map, "next_page_token", meta.getNextPageToken());
+        putIfSet(map, "next_offset", meta.getNextOffset());
+        putIfSet(map, "offset", meta.getOffset());
+        putIfSet(map, "cursor", meta.getCursor());
+        putIfSet(map, "sync_batch_id", meta.getSyncBatchId());
+      }
+      return new Page<>(rows, map);
+    }
+
+    private static void putIfSet(Map<String, Object> map, String key, Object value) {
+      if (value != null) {
+        map.put(key, value);
+      }
     }
   }
 

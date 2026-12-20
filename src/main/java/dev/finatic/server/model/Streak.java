@@ -53,7 +53,9 @@ public class Streak {
   public enum KindEnum {
     WIN(String.valueOf("win")),
     
-    LOSS(String.valueOf("loss"));
+    LOSS(String.valueOf("loss")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -78,7 +80,7 @@ public class Streak {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

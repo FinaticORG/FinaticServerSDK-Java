@@ -56,7 +56,9 @@ public class FDXWebhookEventDefinition {
   public enum EnvironmentsEnum {
     LIVE(String.valueOf("live")),
     
-    SANDBOX(String.valueOf("sandbox"));
+    SANDBOX(String.valueOf("sandbox")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -81,7 +83,7 @@ public class FDXWebhookEventDefinition {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

@@ -72,7 +72,9 @@ public class FDXWebhookPayload {
   public enum EnvironmentEnum {
     LIVE(String.valueOf("live")),
     
-    SANDBOX(String.valueOf("sandbox"));
+    SANDBOX(String.valueOf("sandbox")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -97,7 +99,7 @@ public class FDXWebhookPayload {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -147,7 +149,9 @@ public class FDXWebhookPayload {
     
     CONNECTION_REAUTH_REQUIRED(String.valueOf("connection.reauth.required")),
     
-    USER_MERGED(String.valueOf("user.merged"));
+    USER_MERGED(String.valueOf("user.merged")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -172,7 +176,7 @@ public class FDXWebhookPayload {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -192,7 +196,9 @@ public class FDXWebhookPayload {
    * Gets or Sets schemaVersion
    */
   public enum SchemaVersionEnum {
-    V1(String.valueOf("v1"));
+    V1(String.valueOf("v1")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -217,7 +223,7 @@ public class FDXWebhookPayload {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

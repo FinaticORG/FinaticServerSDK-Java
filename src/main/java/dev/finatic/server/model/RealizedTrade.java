@@ -66,7 +66,9 @@ public class RealizedTrade {
   public enum DirectionEnum {
     LONG(String.valueOf("long")),
     
-    SHORT(String.valueOf("short"));
+    SHORT(String.valueOf("short")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -91,7 +93,7 @@ public class RealizedTrade {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

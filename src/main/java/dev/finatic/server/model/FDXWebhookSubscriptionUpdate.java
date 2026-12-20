@@ -85,7 +85,9 @@ public class FDXWebhookSubscriptionUpdate {
     
     CONNECTION_REAUTH_REQUIRED(String.valueOf("connection.reauth.required")),
     
-    USER_MERGED(String.valueOf("user.merged"));
+    USER_MERGED(String.valueOf("user.merged")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -110,7 +112,7 @@ public class FDXWebhookSubscriptionUpdate {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -126,7 +128,9 @@ public class FDXWebhookSubscriptionUpdate {
     
     DISABLED(String.valueOf("disabled")),
     
-    REVOKED(String.valueOf("revoked"));
+    REVOKED(String.valueOf("revoked")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 

@@ -77,7 +77,9 @@ public class AccountValueHistory {
   public enum GroupByEnum {
     ACCOUNT(String.valueOf("account")),
     
-    USER(String.valueOf("user"));
+    USER(String.valueOf("user")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -128,7 +130,9 @@ public class AccountValueHistory {
     
     USER(String.valueOf("user")),
     
-    COMPANY(String.valueOf("company"));
+    COMPANY(String.valueOf("company")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -153,7 +157,7 @@ public class AccountValueHistory {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

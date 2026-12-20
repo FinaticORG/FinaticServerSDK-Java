@@ -68,7 +68,9 @@ public class AccountRealizedPnl {
    * Realized P&amp;L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.
    */
   public enum BasisEnum {
-    ESTIMATED_FROM_FILLS(String.valueOf("estimated_from_fills"));
+    ESTIMATED_FROM_FILLS(String.valueOf("estimated_from_fills")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -93,7 +95,7 @@ public class AccountRealizedPnl {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -133,7 +135,9 @@ public class AccountRealizedPnl {
    * Gets or Sets method
    */
   public enum MethodEnum {
-    FIFO(String.valueOf("fifo"));
+    FIFO(String.valueOf("fifo")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -158,7 +162,7 @@ public class AccountRealizedPnl {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -192,7 +196,9 @@ public class AccountRealizedPnl {
     
     USER(String.valueOf("user")),
     
-    COMPANY(String.valueOf("company"));
+    COMPANY(String.valueOf("company")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -217,7 +223,7 @@ public class AccountRealizedPnl {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

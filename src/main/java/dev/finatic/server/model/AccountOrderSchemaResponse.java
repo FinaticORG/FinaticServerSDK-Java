@@ -55,7 +55,9 @@ public class AccountOrderSchemaResponse {
     
     MODIFY(String.valueOf("MODIFY")),
     
-    CANCEL(String.valueOf("CANCEL"));
+    CANCEL(String.valueOf("CANCEL")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -80,7 +82,7 @@ public class AccountOrderSchemaResponse {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

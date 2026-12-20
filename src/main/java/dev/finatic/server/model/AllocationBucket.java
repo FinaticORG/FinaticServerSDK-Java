@@ -75,7 +75,9 @@ public class AllocationBucket {
   public enum ValueSourceEnum {
     BROKER(String.valueOf("broker")),
     
-    CALCULATED(String.valueOf("calculated"));
+    CALCULATED(String.valueOf("calculated")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 

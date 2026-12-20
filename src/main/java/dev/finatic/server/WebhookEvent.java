@@ -60,7 +60,7 @@ public final class WebhookEvent {
   public Map<String, Object> getData() { return data; }
   /** The whole body as a JSON tree (keeps fields newer than this SDK). */
   public JsonNode getJson() { return json; }
-  /** The generated model; enum fields newer than this SDK read as null. */
+  /** The generated model; enum fields newer than this SDK read as UNKNOWN_DEFAULT_OPEN_API. */
   public FDXWebhookPayload getPayload() { return payload; }
   /** The exact body that was verified. */
   public byte[] getRaw() { return raw.clone(); }

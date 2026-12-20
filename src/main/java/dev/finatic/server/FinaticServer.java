@@ -1,7 +1,6 @@
 // Hand-written (not generated).
 package dev.finatic.server;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.finatic.server.api.AccountGrantsApi;
 import dev.finatic.server.api.AccountsApi;
@@ -147,14 +146,14 @@ public final class FinaticServer {
   }
 
   /**
-   * The generated models' mapper, plus unknown enum values read as null so a value newer than this
-   * SDK does not fail the whole response.
+   * The generated models' mapper. An enum value newer than this SDK reads as the enum's
+   * {@code UNKNOWN_DEFAULT_OPEN_API} constant (never null, never an exception), so the rest of the
+   * response still decodes and a comparison such as {@code status == FILLED} cannot misread it.
    */
   public static ObjectMapper createObjectMapper() {
     // Decimals never pass through a binary double (COV15-04): untyped numbers with a fraction (webhook data
     // maps, Object-typed fields, JsonNode trees) read as BigDecimal, and BigDecimal is written as plain digits.
     ObjectMapper mapper = ApiClient.createDefaultObjectMapper()
-        .enable(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL)
         .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
         .enable(com.fasterxml.jackson.core.JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
     mapper.setNodeFactory(com.fasterxml.jackson.databind.node.JsonNodeFactory.withExactBigDecimals(true));

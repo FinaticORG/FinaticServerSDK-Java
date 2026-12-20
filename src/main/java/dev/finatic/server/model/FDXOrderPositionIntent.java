@@ -36,7 +36,9 @@ public enum FDXOrderPositionIntent {
   
   SELL_TO_OPEN("SELL_TO_OPEN"),
   
-  SELL_TO_CLOSE("SELL_TO_CLOSE");
+  SELL_TO_CLOSE("SELL_TO_CLOSE"),
+  
+  UNKNOWN_DEFAULT_OPEN_API("unknown_default_open_api");
 
   private String value;
 
@@ -61,7 +63,7 @@ public enum FDXOrderPositionIntent {
         return b;
       }
     }
-    throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    return UNKNOWN_DEFAULT_OPEN_API;
   }
 
   /**

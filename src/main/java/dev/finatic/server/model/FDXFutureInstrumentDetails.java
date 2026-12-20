@@ -65,7 +65,9 @@ public class FDXFutureInstrumentDetails {
   public enum IdentityQualityEnum {
     EXACT(String.valueOf("EXACT")),
     
-    ROOT_ONLY(String.valueOf("ROOT_ONLY"));
+    ROOT_ONLY(String.valueOf("ROOT_ONLY")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -90,7 +92,7 @@ public class FDXFutureInstrumentDetails {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

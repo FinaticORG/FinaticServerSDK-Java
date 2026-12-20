@@ -52,7 +52,13 @@ public enum FDXOrderStatus {
   
   REJECTED("REJECTED"),
   
-  EXPIRED("EXPIRED");
+  EXPIRED("EXPIRED"),
+  
+  ASSIGNED("ASSIGNED"),
+  
+  EXERCISED("EXERCISED"),
+  
+  CORRECTED("CORRECTED");
 
   private String value;
 

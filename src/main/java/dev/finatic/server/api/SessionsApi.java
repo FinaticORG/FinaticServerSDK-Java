@@ -18,6 +18,7 @@ import dev.finatic.server.ApiResponse;
 import dev.finatic.server.Configuration;
 import dev.finatic.server.Pair;
 
+import dev.finatic.server.model.ConnectLinkResponseDataEnvelope;
 import dev.finatic.server.model.CreateSessionRequest;
 import dev.finatic.server.model.DictStrUnionStrNoneTypeEnvelope;
 import dev.finatic.server.model.FinaticAPIErrorResponse;
@@ -166,6 +167,122 @@ public class SessionsApi {
       file.deleteOnExit(); // best effort cleanup
     }
     return file;
+  }
+
+  /**
+   * Create Connect Link
+   * Personal API key: get a Connect link for the key&#39;s own owner.  The link opens the owner&#39;s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner&#39;s own workspace only, on the owner&#39;s own consent choices (whether the key may trade is the key&#39;s setting): it cannot grant anything to a company. Poll &#x60;&#x60;GET /sessions/{sessionId}/sync-status&#x60;&#x60; with the key for the result. Needs the &#x60;&#x60;connect.links&#x60;&#x60; ability.
+   * @param xFinaticEnvironment Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted. (optional)
+   * @return ConnectLinkResponseDataEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public ConnectLinkResponseDataEnvelope createConnectLink(@jakarta.annotation.Nullable FinaticEnvironment xFinaticEnvironment) throws ApiException {
+    return createConnectLink(xFinaticEnvironment, null);
+  }
+
+  /**
+   * Create Connect Link
+   * Personal API key: get a Connect link for the key&#39;s own owner.  The link opens the owner&#39;s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner&#39;s own workspace only, on the owner&#39;s own consent choices (whether the key may trade is the key&#39;s setting): it cannot grant anything to a company. Poll &#x60;&#x60;GET /sessions/{sessionId}/sync-status&#x60;&#x60; with the key for the result. Needs the &#x60;&#x60;connect.links&#x60;&#x60; ability.
+   * @param xFinaticEnvironment Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted. (optional)
+   * @param headers Optional headers to include in the request
+   * @return ConnectLinkResponseDataEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public ConnectLinkResponseDataEnvelope createConnectLink(@jakarta.annotation.Nullable FinaticEnvironment xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectLinkResponseDataEnvelope> localVarResponse = createConnectLinkWithHttpInfo(xFinaticEnvironment, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Create Connect Link
+   * Personal API key: get a Connect link for the key&#39;s own owner.  The link opens the owner&#39;s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner&#39;s own workspace only, on the owner&#39;s own consent choices (whether the key may trade is the key&#39;s setting): it cannot grant anything to a company. Poll &#x60;&#x60;GET /sessions/{sessionId}/sync-status&#x60;&#x60; with the key for the result. Needs the &#x60;&#x60;connect.links&#x60;&#x60; ability.
+   * @param xFinaticEnvironment Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted. (optional)
+   * @return ApiResponse&lt;ConnectLinkResponseDataEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ConnectLinkResponseDataEnvelope> createConnectLinkWithHttpInfo(@jakarta.annotation.Nullable FinaticEnvironment xFinaticEnvironment) throws ApiException {
+    return createConnectLinkWithHttpInfo(xFinaticEnvironment, null);
+  }
+
+  /**
+   * Create Connect Link
+   * Personal API key: get a Connect link for the key&#39;s own owner.  The link opens the owner&#39;s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner&#39;s own workspace only, on the owner&#39;s own consent choices (whether the key may trade is the key&#39;s setting): it cannot grant anything to a company. Poll &#x60;&#x60;GET /sessions/{sessionId}/sync-status&#x60;&#x60; with the key for the result. Needs the &#x60;&#x60;connect.links&#x60;&#x60; ability.
+   * @param xFinaticEnvironment Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted. (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;ConnectLinkResponseDataEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ConnectLinkResponseDataEnvelope> createConnectLinkWithHttpInfo(@jakarta.annotation.Nullable FinaticEnvironment xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createConnectLinkRequestBuilder(xFinaticEnvironment, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createConnectLink", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<ConnectLinkResponseDataEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        ConnectLinkResponseDataEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ConnectLinkResponseDataEnvelope>() {});
+        
+
+        return new ApiResponse<ConnectLinkResponseDataEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createConnectLinkRequestBuilder(@jakarta.annotation.Nullable FinaticEnvironment xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/sessions/connect-links";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    if (xFinaticEnvironment != null) {
+      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
   }
 
   /**

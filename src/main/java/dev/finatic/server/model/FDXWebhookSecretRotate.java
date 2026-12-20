@@ -30,46 +30,48 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import dev.finatic.server.ApiClient;
 /**
- * Only a hostname may be supplied; activation is worker-owned.
+ * Rotate a webhook endpoint&#39;s signing secret.
  */
 @JsonPropertyOrder({
-  MtIngestHostWrite.JSON_PROPERTY_HOSTNAME
+  FDXWebhookSecretRotate.JSON_PROPERTY_OVERLAP_HOURS
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
-public class MtIngestHostWrite {
-  public static final String JSON_PROPERTY_HOSTNAME = "hostname";
-  @jakarta.annotation.Nonnull
-  private String hostname;
+public class FDXWebhookSecretRotate {
+  public static final String JSON_PROPERTY_OVERLAP_HOURS = "overlapHours";
+  @jakarta.annotation.Nullable
+  private Integer overlapHours = 24;
 
-  public MtIngestHostWrite() { 
+  public FDXWebhookSecretRotate() { 
   }
 
-  public MtIngestHostWrite hostname(@jakarta.annotation.Nonnull String hostname) {
-    this.hostname = hostname;
+  public FDXWebhookSecretRotate overlapHours(@jakarta.annotation.Nullable Integer overlapHours) {
+    this.overlapHours = overlapHours;
     return this;
   }
 
   /**
-   * Get hostname
-   * @return hostname
+   * Hours the previous secret stays valid. During the overlap each delivery carries &#x60;Finatic-Signature&#x60; (new secret) and &#x60;Finatic-Signature-Previous&#x60; (previous secret). 0 replaces the secret at once.
+   * minimum: 0
+   * maximum: 168
+   * @return overlapHours
    */
-  @jakarta.annotation.Nonnull
-  @JsonProperty(value = JSON_PROPERTY_HOSTNAME, required = true)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getHostname() {
-    return hostname;
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_OVERLAP_HOURS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Integer getOverlapHours() {
+    return overlapHours;
   }
 
 
-  @JsonProperty(value = JSON_PROPERTY_HOSTNAME, required = true)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setHostname(@jakarta.annotation.Nonnull String hostname) {
-    this.hostname = hostname;
+  @JsonProperty(value = JSON_PROPERTY_OVERLAP_HOURS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setOverlapHours(@jakarta.annotation.Nullable Integer overlapHours) {
+    this.overlapHours = overlapHours;
   }
 
 
   /**
-   * Return true if this MtIngestHostWrite object is equal to o.
+   * Return true if this FDXWebhookSecretRotate object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -79,20 +81,20 @@ public class MtIngestHostWrite {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    MtIngestHostWrite mtIngestHostWrite = (MtIngestHostWrite) o;
-    return Objects.equals(this.hostname, mtIngestHostWrite.hostname);
+    FDXWebhookSecretRotate fdXWebhookSecretRotate = (FDXWebhookSecretRotate) o;
+    return Objects.equals(this.overlapHours, fdXWebhookSecretRotate.overlapHours);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(hostname);
+    return Objects.hash(overlapHours);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class MtIngestHostWrite {\n");
-    sb.append("    hostname: ").append(toIndentedString(hostname)).append("\n");
+    sb.append("class FDXWebhookSecretRotate {\n");
+    sb.append("    overlapHours: ").append(toIndentedString(overlapHours)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -140,9 +142,9 @@ public class MtIngestHostWrite {
 
     StringJoiner joiner = new StringJoiner("&");
 
-    // add `hostname` to the URL query string
-    if (getHostname() != null) {
-      joiner.add(String.format(java.util.Locale.ROOT, "%shostname%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getHostname()))));
+    // add `overlapHours` to the URL query string
+    if (getOverlapHours() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%soverlapHours%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getOverlapHours()))));
     }
 
     return joiner.toString();

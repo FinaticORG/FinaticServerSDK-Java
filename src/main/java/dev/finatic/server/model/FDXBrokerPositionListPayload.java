@@ -25,11 +25,10 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import dev.finatic.server.model.FDXBrokerPosition;
+import dev.finatic.server.model.PageMeta;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -49,7 +48,7 @@ public class FDXBrokerPositionListPayload {
 
   public static final String JSON_PROPERTY_META = "meta";
   @jakarta.annotation.Nullable
-  private Map<String, Object> meta;
+  private PageMeta meta;
 
   public FDXBrokerPositionListPayload() { 
   }
@@ -86,16 +85,8 @@ public class FDXBrokerPositionListPayload {
   }
 
 
-  public FDXBrokerPositionListPayload meta(@jakarta.annotation.Nullable Map<String, Object> meta) {
+  public FDXBrokerPositionListPayload meta(@jakarta.annotation.Nullable PageMeta meta) {
     this.meta = meta;
-    return this;
-  }
-
-  public FDXBrokerPositionListPayload putMetaItem(String key, Object metaItem) {
-    if (this.meta == null) {
-      this.meta = new HashMap<>();
-    }
-    this.meta.put(key, metaItem);
     return this;
   }
 
@@ -105,15 +96,15 @@ public class FDXBrokerPositionListPayload {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_META, required = false)
-  @JsonInclude(content = JsonInclude.Include.ALWAYS, value = JsonInclude.Include.USE_DEFAULTS)
-  public Map<String, Object> getMeta() {
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public PageMeta getMeta() {
     return meta;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_META, required = false)
-  @JsonInclude(content = JsonInclude.Include.ALWAYS, value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMeta(@jakarta.annotation.Nullable Map<String, Object> meta) {
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setMeta(@jakarta.annotation.Nullable PageMeta meta) {
     this.meta = meta;
   }
 
@@ -204,11 +195,7 @@ public class FDXBrokerPositionListPayload {
 
     // add `meta` to the URL query string
     if (getMeta() != null) {
-      for (String _key : getMeta().keySet()) {
-        joiner.add(String.format(java.util.Locale.ROOT, "%smeta%s%s=%s", prefix, suffix,
-            "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, _key, containerSuffix),
-            getMeta().get(_key), ApiClient.urlEncode(ApiClient.valueToString(getMeta().get(_key)))));
-      }
+      joiner.add(String.format(java.util.Locale.ROOT, "%smeta%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMeta()))));
     }
 
     return joiner.toString();

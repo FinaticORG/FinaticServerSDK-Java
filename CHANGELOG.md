@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fix (webhooks):** `Webhooks.verify` no longer rejects a validly signed delivery whose data shape is unknown. **BREAKING:** the API dropped grouped-sync summaries, so `decodeGroupedSync`, `GROUPED_SYNC_EVENT_RESOURCES` and `WebhookEvent.getSyncSummary()` are removed. Signature verification is unchanged.
+- **Spec:** regenerated from FinaticAPI develop: adds `createConnectLink`, `rotateWebhookSecret`, `resumeWebhookSubscription`, `listWebhookRedeliveries`, `createWebhookRedelivery`, `getWebhookRedelivery`. **BREAKING:** removes `CompanyApi` (mt-ingest-host) and `iterateAccountResource`, both removed from the API. List `meta` is the typed `PageMeta`; `Pagination.Page.of(rows, meta)` builds a page from it.
 - **BREAKING (realtime):** `ResumeGap.earliestSequence` is now `Long` (null when the server holds no events) instead of `long`: source-compatible for readers that box it, but binary-incompatible and a null-check is needed. Mark the next version as breaking.
 
 ## 0.4.1

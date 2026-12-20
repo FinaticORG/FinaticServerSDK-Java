@@ -24,7 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
-import dev.finatic.server.model.MtIngestHostStatusPayload;
+import dev.finatic.server.model.FDXWebhookRedeliveryListPayload;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -35,23 +35,23 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import dev.finatic.server.ApiClient;
 /**
- * MtIngestHostStatusEnvelope
+ * FDXWebhookRedeliveryListEnvelope
  */
 @JsonPropertyOrder({
-  MtIngestHostStatusEnvelope.JSON_PROPERTY_ERROR,
-  MtIngestHostStatusEnvelope.JSON_PROPERTY_SUCCESS,
-  MtIngestHostStatusEnvelope.JSON_PROPERTY_TRACE_ID,
-  MtIngestHostStatusEnvelope.JSON_PROPERTY_WARNING
+  FDXWebhookRedeliveryListEnvelope.JSON_PROPERTY_ERROR,
+  FDXWebhookRedeliveryListEnvelope.JSON_PROPERTY_SUCCESS,
+  FDXWebhookRedeliveryListEnvelope.JSON_PROPERTY_TRACE_ID,
+  FDXWebhookRedeliveryListEnvelope.JSON_PROPERTY_WARNING
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
-public class MtIngestHostStatusEnvelope {
+public class FDXWebhookRedeliveryListEnvelope {
   public static final String JSON_PROPERTY_ERROR = "error";
   @jakarta.annotation.Nullable
   private Map<String, Object> error;
 
   public static final String JSON_PROPERTY_SUCCESS = "success";
   @jakarta.annotation.Nullable
-  private MtIngestHostStatusPayload success;
+  private FDXWebhookRedeliveryListPayload success;
 
   public static final String JSON_PROPERTY_TRACE_ID = "trace_id";
   @jakarta.annotation.Nullable
@@ -61,15 +61,15 @@ public class MtIngestHostStatusEnvelope {
   @jakarta.annotation.Nullable
   private List<Map<String, Object>> warning;
 
-  public MtIngestHostStatusEnvelope() { 
+  public FDXWebhookRedeliveryListEnvelope() { 
   }
 
-  public MtIngestHostStatusEnvelope error(@jakarta.annotation.Nullable Map<String, Object> error) {
+  public FDXWebhookRedeliveryListEnvelope error(@jakarta.annotation.Nullable Map<String, Object> error) {
     this.error = error;
     return this;
   }
 
-  public MtIngestHostStatusEnvelope putErrorItem(String key, Object errorItem) {
+  public FDXWebhookRedeliveryListEnvelope putErrorItem(String key, Object errorItem) {
     if (this.error == null) {
       this.error = new HashMap<>();
     }
@@ -96,7 +96,7 @@ public class MtIngestHostStatusEnvelope {
   }
 
 
-  public MtIngestHostStatusEnvelope success(@jakarta.annotation.Nullable MtIngestHostStatusPayload success) {
+  public FDXWebhookRedeliveryListEnvelope success(@jakarta.annotation.Nullable FDXWebhookRedeliveryListPayload success) {
     this.success = success;
     return this;
   }
@@ -108,19 +108,19 @@ public class MtIngestHostStatusEnvelope {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_SUCCESS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public MtIngestHostStatusPayload getSuccess() {
+  public FDXWebhookRedeliveryListPayload getSuccess() {
     return success;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_SUCCESS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSuccess(@jakarta.annotation.Nullable MtIngestHostStatusPayload success) {
+  public void setSuccess(@jakarta.annotation.Nullable FDXWebhookRedeliveryListPayload success) {
     this.success = success;
   }
 
 
-  public MtIngestHostStatusEnvelope traceId(@jakarta.annotation.Nullable String traceId) {
+  public FDXWebhookRedeliveryListEnvelope traceId(@jakarta.annotation.Nullable String traceId) {
     this.traceId = traceId;
     return this;
   }
@@ -144,12 +144,12 @@ public class MtIngestHostStatusEnvelope {
   }
 
 
-  public MtIngestHostStatusEnvelope warning(@jakarta.annotation.Nullable List<Map<String, Object>> warning) {
+  public FDXWebhookRedeliveryListEnvelope warning(@jakarta.annotation.Nullable List<Map<String, Object>> warning) {
     this.warning = warning;
     return this;
   }
 
-  public MtIngestHostStatusEnvelope addWarningItem(Map<String, Object> warningItem) {
+  public FDXWebhookRedeliveryListEnvelope addWarningItem(Map<String, Object> warningItem) {
     if (this.warning == null) {
       this.warning = new ArrayList<>();
     }
@@ -177,7 +177,7 @@ public class MtIngestHostStatusEnvelope {
 
 
   /**
-   * Return true if this MtIngestHostStatusEnvelope object is equal to o.
+   * Return true if this FDXWebhookRedeliveryListEnvelope object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -187,11 +187,11 @@ public class MtIngestHostStatusEnvelope {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    MtIngestHostStatusEnvelope mtIngestHostStatusEnvelope = (MtIngestHostStatusEnvelope) o;
-    return Objects.equals(this.error, mtIngestHostStatusEnvelope.error) &&
-        Objects.equals(this.success, mtIngestHostStatusEnvelope.success) &&
-        Objects.equals(this.traceId, mtIngestHostStatusEnvelope.traceId) &&
-        Objects.equals(this.warning, mtIngestHostStatusEnvelope.warning);
+    FDXWebhookRedeliveryListEnvelope fdXWebhookRedeliveryListEnvelope = (FDXWebhookRedeliveryListEnvelope) o;
+    return Objects.equals(this.error, fdXWebhookRedeliveryListEnvelope.error) &&
+        Objects.equals(this.success, fdXWebhookRedeliveryListEnvelope.success) &&
+        Objects.equals(this.traceId, fdXWebhookRedeliveryListEnvelope.traceId) &&
+        Objects.equals(this.warning, fdXWebhookRedeliveryListEnvelope.warning);
   }
 
   @Override
@@ -202,7 +202,7 @@ public class MtIngestHostStatusEnvelope {
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class MtIngestHostStatusEnvelope {\n");
+    sb.append("class FDXWebhookRedeliveryListEnvelope {\n");
     sb.append("    error: ").append(toIndentedString(error)).append("\n");
     sb.append("    success: ").append(toIndentedString(success)).append("\n");
     sb.append("    traceId: ").append(toIndentedString(traceId)).append("\n");

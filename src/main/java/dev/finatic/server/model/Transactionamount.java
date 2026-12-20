@@ -113,7 +113,7 @@ public class Transactionamount extends AbstractOpenApiSchema {
          */
         @Override
         public Transactionamount getNullValue(DeserializationContext ctxt) throws JsonMappingException {
-            throw new JsonMappingException(ctxt.getParser(), "Transactionamount cannot be null");
+            return null;
         }
     }
 
@@ -121,7 +121,7 @@ public class Transactionamount extends AbstractOpenApiSchema {
     public static final Map<String, Class<?>> schemas = new HashMap<String, Class<?>>();
 
     public Transactionamount() {
-        super("anyOf", Boolean.FALSE);
+        super("anyOf", Boolean.TRUE);
     }
   /**
    * A container for additional, undeclared properties.
@@ -180,12 +180,12 @@ public class Transactionamount extends AbstractOpenApiSchema {
         return Objects.hash(getActualInstance(), isNullable(), getSchemaType(), additionalProperties);
     }
     public Transactionamount(BigDecimal o) {
-        super("anyOf", Boolean.FALSE);
+        super("anyOf", Boolean.TRUE);
         setActualInstance(o);
     }
 
     public Transactionamount(String o) {
-        super("anyOf", Boolean.FALSE);
+        super("anyOf", Boolean.TRUE);
         setActualInstance(o);
     }
 
@@ -210,6 +210,11 @@ public class Transactionamount extends AbstractOpenApiSchema {
      */
     @Override
     public void setActualInstance(Object instance) {
+        if (instance == null) {
+           super.setActualInstance(instance);
+           return;
+        }
+
         if (JSON.isInstanceOf(BigDecimal.class, instance, new HashSet<Class<?>>())) {
             super.setActualInstance(instance);
             return;

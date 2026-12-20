@@ -146,10 +146,8 @@ try {
   `invalid_signature_format`, `signature_mismatch`, `invalid_payload`,
   `missing_timestamp`, `timestamp_outside_tolerance`.
 - An `eventType` newer than this SDK is accepted (`isKnownEventType()` is
-  then false; `getJson()` keeps every field). Grouped-sync events
-  (`account.orders.updated`, `account.transactions.updated`) carry the decoded
-  `FDXSyncSummaryData` in `getSyncSummary()`; `Webhooks.decodeGroupedSync`
-  decodes an already-parsed body.
+  then false; `getJson()` keeps every field and `getData()` is the body data
+  whatever its shape).
 
 The tests verify deliveries signed by the Finatic webhook sender
 (`tests/fixtures/webhook-signature-fixtures.json`, shared with the Python and
@@ -195,12 +193,12 @@ for (FDXBrokerOrder order : finatic.iterateOrders(accountId, 0)) {
 long fills = finatic.iterateOrderFills(accountId, orderId, 500).stream().count();
 ```
 
-`iterateOrders`, `iteratePositions`, `iterateBalances`, `iterateTransactions`
-and `iterateAccountResource` follow `meta.next_page_token`;
+`iterateOrders`, `iteratePositions`, `iterateBalances` and `iterateTransactions`
+follow `meta.next_page_token`;
 `iterateOrderFills` follows `meta.next_offset`.
 For any other list call, use the generic helper: `Pagination.byPageToken(token -> ...)`
 or `Pagination.byOffset(offset -> ...)` take a closure that fetches one page
-(`new Pagination.Page<>(rows, meta)`) and return a lazy `Iterable` (`.stream()` too). Pages are fetched lazily;
+(`Pagination.Page.of(rows, success.getMeta())`, or `new Pagination.Page<>(rows, metaMap)`) and return a lazy `Iterable` (`.stream()` too). Pages are fetched lazily;
 iteration stops on a repeated token or a non-advancing offset. API errors
 surface as `FinaticApiException` during iteration.
 

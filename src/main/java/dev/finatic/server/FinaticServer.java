@@ -151,7 +151,15 @@ public final class FinaticServer {
    * response still decodes and a comparison such as {@code status == FILLED} cannot misread it.
    */
   public static ObjectMapper createObjectMapper() {
-    return ApiClient.createDefaultObjectMapper();
+    // Decimals never pass through a binary double (COV15-04): untyped numbers with a fraction (webhook data
+    // maps, Object-typed fields, JsonNode trees) read as BigDecimal, and BigDecimal is written as plain digits.
+    ObjectMapper mapper = ApiClient.createDefaultObjectMapper()
+        .enable(com.fasterxml.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+        .enable(com.fasterxml.jackson.core.JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
+    mapper.setNodeFactory(com.fasterxml.jackson.databind.node.JsonNodeFactory.withExactBigDecimals(true));
+    // a native double/float in a request body is written as its shortest round-trip digits (decimal rule, Floats)
+    mapper.registerModule(Decimals.module());
+    return mapper;
   }
 
   /** Starts a builder for the company API key. */

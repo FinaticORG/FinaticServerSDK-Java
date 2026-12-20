@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -341,10 +340,9 @@ public final class RealtimeClient implements AutoCloseable {
         if (gen != generation) {
           return;
         }
-        String url = ticket.url() + (ticket.url().contains("?") ? "&" : "?") + "ticket="
-            + percentEncode(ticket.ticket());
+        // The ticket goes in the first message, never in the URL (proxy and access logs).
         try {
-          socket = sockets.open(url, new SocketListener() {
+          socket = sockets.open(ticket.url(), new SocketListener() {
             @Override
             public void onMessage(String text) {
               synchronized (lock) {
@@ -364,6 +362,7 @@ public final class RealtimeClient implements AutoCloseable {
               }
             }
           });
+          send(Map.of("type", "auth", "ticket", ticket.ticket()));
         } catch (Exception e) {
           fail(new RealtimeError(e.getMessage() == null ? "WebSocket open failed" : e.getMessage(), null, null));
         }
@@ -610,22 +609,6 @@ public final class RealtimeClient implements AutoCloseable {
     }
     outbox.clear();
     sentAt.clear();
-  }
-
-  /** Percent-encodes every byte outside the RFC 3986 unreserved set. */
-  static String percentEncode(String value) {
-    StringBuilder out = new StringBuilder();
-    for (byte b : value.getBytes(StandardCharsets.UTF_8)) {
-      int c = b & 0xFF;
-      if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
-          || c == '-' || c == '.' || c == '_' || c == '~') {
-        out.append((char) c);
-      } else {
-        out.append('%').append(Character.toUpperCase(Character.forDigit(c >> 4, 16)))
-            .append(Character.toUpperCase(Character.forDigit(c & 0xF, 16)));
-      }
-    }
-    return out.toString();
   }
 
   private void startPing(Duration interval) {

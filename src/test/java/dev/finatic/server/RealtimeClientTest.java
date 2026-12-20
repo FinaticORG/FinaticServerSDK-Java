@@ -19,6 +19,7 @@ class RealtimeClientTest {
     final String url;
     final RealtimeClient.SocketListener listener;
     final List<String> sent = new ArrayList<>();
+    final List<String> auth = new ArrayList<>();
     int closedWith = -1;
 
     FakeSocket(String url, RealtimeClient.SocketListener listener) {
@@ -26,7 +27,13 @@ class RealtimeClientTest {
       this.listener = listener;
     }
 
-    public void send(String text) { sent.add(text); }
+    public void send(String text) {
+      if ("auth".equals(parse(text).get("type").asText())) {
+        auth.add(text);
+      } else {
+        sent.add(text);
+      }
+    }
 
     public void close(int code) { closedWith = code; }
 
@@ -114,7 +121,8 @@ class RealtimeClientTest {
   void connectsWithTicketSubscribesAndDelivers() {
     List<RealtimeClient.Message> got = new ArrayList<>();
     client.subscribe(List.of("account.updated"), List.of("a1"), got::add);
-    assertEquals("wss://rt.example/ws?ticket=tk1", socket().url);
+    assertEquals("wss://rt.example/ws", socket().url);
+    assertEquals("tk1", parse(socket().auth.get(0)).get("ticket").asText());
     assertEquals(List.of(RealtimeClient.Status.CONNECTING), statuses);
     socket().frame("{\"type\":\"ready\",\"latestSequence\":7,\"heartbeatSeconds\":10}");
     assertEquals(RealtimeClient.Status.OPEN, client.status());
@@ -154,7 +162,8 @@ class RealtimeClientTest {
     assertEquals(Duration.ofMillis(250), t.delay());
     t.run().run();
     assertEquals(2, sockets.size());
-    assertEquals("wss://rt.example/ws?ticket=tk2", socket().url);
+    assertEquals("wss://rt.example/ws", socket().url);
+    assertEquals("tk2", parse(socket().auth.get(0)).get("ticket").asText());
     socket().frame("{\"type\":\"ready\",\"latestSequence\":9}");
     assertEquals(List.of("subscribe", "resume"), socket().types());
     assertEquals(6, parse(socket().sent.get(1)).get("fromSequence").asInt());
@@ -330,11 +339,6 @@ class RealtimeClientTest {
     client.subscribe(m -> { });
     socket().frame("{\"type\":\"ready\",\"heartbeatSeconds\":0.25}");
     assertEquals(Duration.ofMillis(250), timers.last(true).delay());
-  }
-
-  @Test
-  void ticketIsPercentEncodedExceptUnreserved() {
-    assertEquals("a%20b%2Bc%26d%23e%3Ff%3Dg%2Ah~i-j_k.l%C3%A9", RealtimeClient.percentEncode("a b+c&d#e?f=g*h~i-j_k.lé"));
   }
 
   @Test

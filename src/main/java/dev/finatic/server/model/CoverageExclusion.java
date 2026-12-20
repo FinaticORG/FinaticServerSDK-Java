@@ -65,7 +65,9 @@ public class CoverageExclusion {
     
     ASSET_TYPE_NOT_SUPPORTED(String.valueOf("asset_type_not_supported")),
     
-    SIDE_NOT_BUY_OR_SELL(String.valueOf("side_not_buy_or_sell"));
+    SIDE_NOT_BUY_OR_SELL(String.valueOf("side_not_buy_or_sell")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -90,7 +92,7 @@ public class CoverageExclusion {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

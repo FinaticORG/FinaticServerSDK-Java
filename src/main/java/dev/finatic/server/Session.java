@@ -32,7 +32,7 @@ public final class Session {
   public String getCompanyId() { return companyId; }
   /** Server-authoritative user id; null unless {@link #isAuthenticated()}. */
   public String getUserId() { return userId; }
-  /** Session status; null if the API sent a status newer than this SDK. */
+  /** Session status; UNKNOWN_DEFAULT_OPEN_API if the API sent a status newer than this SDK. */
   public SessionStatus getStatus() { return status; }
   /** True for an active session carrying the user id. Account reads require it. */
   public boolean isAuthenticated() { return authenticated; }

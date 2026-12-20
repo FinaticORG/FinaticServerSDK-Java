@@ -70,7 +70,9 @@ public class UserOffboardingResult {
     
     PARTIAL_FAILURE(String.valueOf("partial_failure")),
     
-    COMPLETED(String.valueOf("completed"));
+    COMPLETED(String.valueOf("completed")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -95,7 +97,7 @@ public class UserOffboardingResult {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

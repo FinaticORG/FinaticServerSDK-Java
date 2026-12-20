@@ -65,7 +65,9 @@ public class FDXWebhookSubscription {
   public enum EnvironmentEnum {
     LIVE(String.valueOf("live")),
     
-    SANDBOX(String.valueOf("sandbox"));
+    SANDBOX(String.valueOf("sandbox")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -90,7 +92,7 @@ public class FDXWebhookSubscription {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -130,7 +132,9 @@ public class FDXWebhookSubscription {
     
     DISABLED(String.valueOf("disabled")),
     
-    REVOKED(String.valueOf("revoked"));
+    REVOKED(String.valueOf("revoked")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -155,7 +159,7 @@ public class FDXWebhookSubscription {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

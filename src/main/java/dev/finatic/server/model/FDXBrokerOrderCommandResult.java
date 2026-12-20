@@ -56,7 +56,9 @@ public class FDXBrokerOrderCommandResult {
     
     MODIFY(String.valueOf("MODIFY")),
     
-    CANCEL(String.valueOf("CANCEL"));
+    CANCEL(String.valueOf("CANCEL")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -81,7 +83,7 @@ public class FDXBrokerOrderCommandResult {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -101,7 +103,9 @@ public class FDXBrokerOrderCommandResult {
     
     CANCEL_REPLACE(String.valueOf("CANCEL_REPLACE")),
     
-    ASYNC_COMMAND(String.valueOf("ASYNC_COMMAND"));
+    ASYNC_COMMAND(String.valueOf("ASYNC_COMMAND")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 

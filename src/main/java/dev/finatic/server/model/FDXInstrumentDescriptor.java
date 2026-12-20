@@ -97,7 +97,9 @@ public class FDXInstrumentDescriptor {
    * Gets or Sets version
    */
   public enum VersionEnum {
-    _1_0(String.valueOf("1.0"));
+    _1_0(String.valueOf("1.0")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -122,7 +124,7 @@ public class FDXInstrumentDescriptor {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

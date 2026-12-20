@@ -74,7 +74,9 @@ public class ConvertedLine {
     
     NO_RATE(String.valueOf("no_rate")),
     
-    NO_AMOUNT(String.valueOf("no_amount"));
+    NO_AMOUNT(String.valueOf("no_amount")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -99,7 +101,7 @@ public class ConvertedLine {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

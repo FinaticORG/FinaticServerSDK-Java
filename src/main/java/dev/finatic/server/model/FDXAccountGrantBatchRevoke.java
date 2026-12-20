@@ -46,7 +46,9 @@ public class FDXAccountGrantBatchRevoke {
    * Gets or Sets confirmation
    */
   public enum ConfirmationEnum {
-    REVOKE_LISTED_GRANTS(String.valueOf("revoke-listed-grants"));
+    REVOKE_LISTED_GRANTS(String.valueOf("revoke-listed-grants")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -71,7 +73,7 @@ public class FDXAccountGrantBatchRevoke {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

@@ -38,7 +38,9 @@ public enum ServiceReason {
   
   BROKER_ERRORS("broker_errors"),
   
-  STREAM_DISCONNECTS("stream_disconnects");
+  STREAM_DISCONNECTS("stream_disconnects"),
+  
+  UNKNOWN_DEFAULT_OPEN_API("unknown_default_open_api");
 
   private String value;
 
@@ -63,7 +65,7 @@ public enum ServiceReason {
         return b;
       }
     }
-    throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    return UNKNOWN_DEFAULT_OPEN_API;
   }
 
   /**

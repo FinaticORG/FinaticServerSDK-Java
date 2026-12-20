@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Fix (realtime):** a close (for example from `unsubscribe`) is sent after the frames queued before it instead of overtaking them, so a `resume` or `subscribe` sent just before closing is no longer lost.
+- **Fix (models):** an enum value newer than this SDK (a new order status, order type or asset type) now reads as the enum's `UNKNOWN_DEFAULT_OPEN_API` constant. Before, `createObjectMapper()` read it as `null`, so `order.getStatus() == ...` silently misclassified it. **BREAKING (source):** every generated enum has the extra constant, so an exhaustive `switch` needs a default arm. The raw string is not kept (COV15-05).
 - **Fix (environment):** a per-call `xFinaticEnvironment` argument (for example `placeOrder(..., "sandbox")`) is no longer overwritten by the client's environment; the client environment is now only the default when the call sets none.
 - **Fix (pagination):** **BREAKING (behavior):** `iterate*` and `Pagination.byPageToken`/`byOffset` throw `FinaticApiException` with code `Pagination.PAGINATION_STALLED` when `has_more` is true but the next token or offset is missing, repeats an earlier page (A-B-A loops included) or does not advance. They used to stop silently, so a truncated listing looked complete.
 - **Fix (errors):** an error envelope inside an HTTP 2xx keeps the envelope's `error.status`, so `getStatusCode()`, `getCategory()` and `isRetryable()` reflect a 429/503 instead of 0/INTERNAL/false.

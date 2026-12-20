@@ -36,7 +36,9 @@ public enum AuthenticationType {
   
   API_KEY("api_key"),
   
-  PUSH_AGENT("push_agent");
+  PUSH_AGENT("push_agent"),
+  
+  UNKNOWN_DEFAULT_OPEN_API("unknown_default_open_api");
 
   private String value;
 
@@ -61,7 +63,7 @@ public enum AuthenticationType {
         return b;
       }
     }
-    throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    return UNKNOWN_DEFAULT_OPEN_API;
   }
 
   /**

@@ -368,4 +368,79 @@ class RealtimeClientTest {
     assertEquals(10, socket().sent.size());
     assertEquals(Duration.ofMillis(1050), timers.last(false).delay());
   }
+
+  @Test
+  void eventDecimalsStayExact() {
+    List<RealtimeClient.Message> got = new ArrayList<>();
+    client.subscribe(got::add);
+    socket().frame("{\"type\":\"ready\"}");
+    socket().frame("{\"type\":\"event\",\"sequence\":1,\"subscriptionId\":\"s1\",\"event\":{\"eventId\":\"e1\","
+        + "\"quantity\":0.1234567890123456789012,\"count\":3}}");
+    assertEquals(1, got.size());
+    assertEquals(new java.math.BigDecimal("0.1234567890123456789012"), got.get(0).event().get("quantity"));
+    assertEquals(3, ((Number) got.get(0).event().get("count")).intValue());
+  }
+
+  @Test
+  void slowHandlerDoesNotHoldTheClientLock() throws Exception {
+    java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newCachedThreadPool();
+    try {
+      FakeTimers t = new FakeTimers();
+      List<FakeSocket> made = new ArrayList<>();
+      RealtimeClient c = new RealtimeClient(() -> new RealtimeClient.Ticket("tk", "wss://rt.example/ws"),
+          (url, l) -> {
+            FakeSocket s = new FakeSocket(url, l);
+            made.add(s);
+            return s;
+          }, t, pool, () -> 0.5, () -> 0L);
+      java.util.concurrent.CountDownLatch inHandler = new java.util.concurrent.CountDownLatch(1);
+      java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+      List<String> order = new java.util.concurrent.CopyOnWriteArrayList<>();
+      c.subscribe(m -> {
+        order.add((String) m.event().get("eventId"));
+        inHandler.countDown();
+        try {
+          release.await();
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+        }
+      });
+      long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+      while (made.isEmpty() && System.nanoTime() < deadline) {
+        Thread.sleep(5);
+      }
+      FakeSocket sock = made.get(0);
+      sock.frame("{\"type\":\"ready\"}");
+      sock.frame(event(1, "s1", "e1"));
+      sock.frame(event(2, "s1", "e2"));
+      assertTrue(inHandler.await(5, java.util.concurrent.TimeUnit.SECONDS));
+      // the handler is parked; the client must still answer and close
+      java.util.concurrent.Future<?> closing = pool.submit(c::close);
+      closing.get(5, java.util.concurrent.TimeUnit.SECONDS);
+      assertEquals(RealtimeClient.Status.CLOSED, c.status());
+      release.countDown();
+      long end = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+      while (order.size() < 2 && System.nanoTime() < end) {
+        Thread.sleep(5);
+      }
+      assertEquals(List.of("e1", "e2"), order, "events are delivered in order, one at a time");
+    } finally {
+      pool.shutdownNow();
+    }
+  }
+
+  @Test
+  void persistentConnectFailuresAreReported() {
+    for (int i = 0; i < RealtimeClient.SURFACE_AFTER_FAILURES; i++) {
+      ticketFailures.add(new FinaticApiException(503, null, "down", null, null, null));
+    }
+    client.subscribe(m -> { });
+    for (int i = 0; i < RealtimeClient.SURFACE_AFTER_FAILURES - 1; i++) {
+      assertTrue(errors.isEmpty(), "quiet before the threshold");
+      timers.fire(false);
+    }
+    assertEquals(1, errors.size());
+    assertEquals("connect_failed", errors.get(0).getCode());
+    assertEquals(RealtimeClient.Status.RECONNECTING, client.status());
+  }
 }

@@ -437,10 +437,8 @@ class ConformanceTest {
     if (expect.has("error_code")) {
       assertNotNull(failure, name);
       assertEquals(expect.get("error_code").asText(), failure.getCode(), name);
-    } else if (failure != null) {
-      // The vector says "stop"; this SDK refuses to end silently on a page it cannot trust (a
-      // truncated listing must not look complete), so it throws PAGINATION_STALLED instead.
-      assertEquals(Pagination.PAGINATION_STALLED, failure.getCode(), name);
+    } else {
+      assertNull(failure, name);
     }
   }
 }

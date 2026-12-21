@@ -254,6 +254,16 @@ can tell which SDK versions are in use. It carries no user data.
 | `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated server spec |
 | `scripts/` | `generate.sh`, `tooling.sh` (shared sdk-tooling: curate, drift, pull, version, changelog) |
 
+## Hand-written vs generated files
+
+| Kind | Files |
+|------|-------|
+| Hand-written (edit these) | `dev/finatic/server/`: `FinaticServer`, `Session`, `PortalOptions`, `Environment`, `Pagination`, `RetryingHttpClient`, `RetryPolicy`, `RealtimeClient`, `Webhooks`, `WebhookEvent`, `WebhookEventTypes`, `WebhookVerificationException`, `FinaticApiException`, `Decimals`, `Version` |
+| Generated from the FinaticAPI OpenAPI contract (do not edit; regenerate with `scripts/generate.sh`) | `dev/finatic/server/{api,model}/**` plus `ApiClient`, `ApiException`, `ApiResponse`, `Configuration`, `JSON`, `Pair`, `RFC3339*`, `ServerConfiguration`, `ServerVariable` |
+| Pinned spec | `spec/` (artifact, provenance, curated server spec) |
+
+`.gitattributes` marks the generated paths `linguist-generated`, so GitHub collapses them in diffs and leaves them out of language statistics. Keep it in step with this table when generated paths change.
+
 ## Common commands
 
 | Task | Command |

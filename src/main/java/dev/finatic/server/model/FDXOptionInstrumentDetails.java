@@ -24,7 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
-import dev.finatic.server.model.Strikeprice;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Arrays;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -58,7 +58,9 @@ public class FDXOptionInstrumentDetails {
   public enum OptionTypeEnum {
     CALL(String.valueOf("call")),
     
-    PUT(String.valueOf("put"));
+    PUT(String.valueOf("put")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -83,7 +85,7 @@ public class FDXOptionInstrumentDetails {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -93,7 +95,7 @@ public class FDXOptionInstrumentDetails {
 
   public static final String JSON_PROPERTY_STRIKE_PRICE = "strikePrice";
   @jakarta.annotation.Nonnull
-  private Strikeprice strikePrice;
+  private BigDecimal strikePrice;
 
   public static final String JSON_PROPERTY_UNDERLYING_FINATIC_INSTRUMENT_ID = "underlyingFinaticInstrumentId";
   @jakarta.annotation.Nonnull
@@ -178,7 +180,7 @@ public class FDXOptionInstrumentDetails {
   }
 
 
-  public FDXOptionInstrumentDetails strikePrice(@jakarta.annotation.Nonnull Strikeprice strikePrice) {
+  public FDXOptionInstrumentDetails strikePrice(@jakarta.annotation.Nonnull BigDecimal strikePrice) {
     this.strikePrice = strikePrice;
     return this;
   }
@@ -190,14 +192,14 @@ public class FDXOptionInstrumentDetails {
   @jakarta.annotation.Nonnull
   @JsonProperty(value = JSON_PROPERTY_STRIKE_PRICE, required = true)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public Strikeprice getStrikePrice() {
+  public BigDecimal getStrikePrice() {
     return strikePrice;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_STRIKE_PRICE, required = true)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setStrikePrice(@jakarta.annotation.Nonnull Strikeprice strikePrice) {
+  public void setStrikePrice(@jakarta.annotation.Nonnull BigDecimal strikePrice) {
     this.strikePrice = strikePrice;
   }
 
@@ -349,7 +351,7 @@ public class FDXOptionInstrumentDetails {
 
     // add `strikePrice` to the URL query string
     if (getStrikePrice() != null) {
-      joiner.add(getStrikePrice().toUrlQueryString(prefix + "strikePrice" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%sstrikePrice%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getStrikePrice()))));
     }
 
     // add `underlyingFinaticInstrumentId` to the URL query string

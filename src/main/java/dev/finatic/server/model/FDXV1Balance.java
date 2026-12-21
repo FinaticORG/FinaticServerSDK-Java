@@ -28,18 +28,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
-import dev.finatic.server.model.Availablebalance;
-import dev.finatic.server.model.Availabletowithdraw;
-import dev.finatic.server.model.Buyingpower;
-import dev.finatic.server.model.Cashbalance;
-import dev.finatic.server.model.Currentbalance;
-import dev.finatic.server.model.Initialmargin;
-import dev.finatic.server.model.Maintenancemargin;
-import dev.finatic.server.model.Netliquidationvalue;
-import dev.finatic.server.model.Pendingbalance;
-import dev.finatic.server.model.Totalcashvalue;
-import dev.finatic.server.model.Totalrealizedpnl;
-import dev.finatic.server.model.Unrealizedprofitloss1;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -78,11 +67,11 @@ public class FDXV1Balance {
 
   public static final String JSON_PROPERTY_AVAILABLE_BALANCE = "availableBalance";
   @jakarta.annotation.Nullable
-  private Availablebalance availableBalance;
+  private BigDecimal availableBalance;
 
   public static final String JSON_PROPERTY_AVAILABLE_TO_WITHDRAW = "availableToWithdraw";
   @jakarta.annotation.Nullable
-  private Availabletowithdraw availableToWithdraw;
+  private BigDecimal availableToWithdraw;
 
   public static final String JSON_PROPERTY_BALANCE_DATE = "balanceDate";
   @jakarta.annotation.Nullable
@@ -102,11 +91,11 @@ public class FDXV1Balance {
 
   public static final String JSON_PROPERTY_BUYING_POWER = "buyingPower";
   @jakarta.annotation.Nullable
-  private Buyingpower buyingPower;
+  private BigDecimal buyingPower;
 
   public static final String JSON_PROPERTY_CASH_BALANCE = "cashBalance";
   @jakarta.annotation.Nullable
-  private Cashbalance cashBalance;
+  private BigDecimal cashBalance;
 
   public static final String JSON_PROPERTY_CURRENCY_CODE = "currencyCode";
   @jakarta.annotation.Nullable
@@ -114,11 +103,11 @@ public class FDXV1Balance {
 
   public static final String JSON_PROPERTY_CURRENT_BALANCE = "currentBalance";
   @jakarta.annotation.Nullable
-  private Currentbalance currentBalance;
+  private BigDecimal currentBalance;
 
   public static final String JSON_PROPERTY_INITIAL_MARGIN = "initialMargin";
   @jakarta.annotation.Nullable
-  private Initialmargin initialMargin;
+  private BigDecimal initialMargin;
 
   public static final String JSON_PROPERTY_LAST_UPDATED = "lastUpdated";
   @jakarta.annotation.Nullable
@@ -126,27 +115,27 @@ public class FDXV1Balance {
 
   public static final String JSON_PROPERTY_MAINTENANCE_MARGIN = "maintenanceMargin";
   @jakarta.annotation.Nullable
-  private Maintenancemargin maintenanceMargin;
+  private BigDecimal maintenanceMargin;
 
   public static final String JSON_PROPERTY_NET_LIQUIDATION_VALUE = "netLiquidationValue";
   @jakarta.annotation.Nullable
-  private Netliquidationvalue netLiquidationValue;
+  private BigDecimal netLiquidationValue;
 
   public static final String JSON_PROPERTY_PENDING_BALANCE = "pendingBalance";
   @jakarta.annotation.Nullable
-  private Pendingbalance pendingBalance;
+  private BigDecimal pendingBalance;
 
   public static final String JSON_PROPERTY_TOTAL_CASH_VALUE = "totalCashValue";
   @jakarta.annotation.Nullable
-  private Totalcashvalue totalCashValue;
+  private BigDecimal totalCashValue;
 
   public static final String JSON_PROPERTY_TOTAL_REALIZED_PNL = "totalRealizedPnl";
   @jakarta.annotation.Nullable
-  private Totalrealizedpnl totalRealizedPnl;
+  private BigDecimal totalRealizedPnl;
 
   public static final String JSON_PROPERTY_UNREALIZED_PROFIT_LOSS = "unrealizedProfitLoss";
   @jakarta.annotation.Nullable
-  private Unrealizedprofitloss1 unrealizedProfitLoss;
+  private BigDecimal unrealizedProfitLoss;
 
   public FDXV1Balance() { 
   }
@@ -175,7 +164,7 @@ public class FDXV1Balance {
   }
 
 
-  public FDXV1Balance availableBalance(@jakarta.annotation.Nullable Availablebalance availableBalance) {
+  public FDXV1Balance availableBalance(@jakarta.annotation.Nullable BigDecimal availableBalance) {
     this.availableBalance = availableBalance;
     return this;
   }
@@ -187,19 +176,19 @@ public class FDXV1Balance {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_AVAILABLE_BALANCE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Availablebalance getAvailableBalance() {
+  public BigDecimal getAvailableBalance() {
     return availableBalance;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_AVAILABLE_BALANCE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAvailableBalance(@jakarta.annotation.Nullable Availablebalance availableBalance) {
+  public void setAvailableBalance(@jakarta.annotation.Nullable BigDecimal availableBalance) {
     this.availableBalance = availableBalance;
   }
 
 
-  public FDXV1Balance availableToWithdraw(@jakarta.annotation.Nullable Availabletowithdraw availableToWithdraw) {
+  public FDXV1Balance availableToWithdraw(@jakarta.annotation.Nullable BigDecimal availableToWithdraw) {
     this.availableToWithdraw = availableToWithdraw;
     return this;
   }
@@ -211,14 +200,14 @@ public class FDXV1Balance {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_AVAILABLE_TO_WITHDRAW, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Availabletowithdraw getAvailableToWithdraw() {
+  public BigDecimal getAvailableToWithdraw() {
     return availableToWithdraw;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_AVAILABLE_TO_WITHDRAW, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAvailableToWithdraw(@jakarta.annotation.Nullable Availabletowithdraw availableToWithdraw) {
+  public void setAvailableToWithdraw(@jakarta.annotation.Nullable BigDecimal availableToWithdraw) {
     this.availableToWithdraw = availableToWithdraw;
   }
 
@@ -319,7 +308,7 @@ public class FDXV1Balance {
   }
 
 
-  public FDXV1Balance buyingPower(@jakarta.annotation.Nullable Buyingpower buyingPower) {
+  public FDXV1Balance buyingPower(@jakarta.annotation.Nullable BigDecimal buyingPower) {
     this.buyingPower = buyingPower;
     return this;
   }
@@ -331,19 +320,19 @@ public class FDXV1Balance {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_BUYING_POWER, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Buyingpower getBuyingPower() {
+  public BigDecimal getBuyingPower() {
     return buyingPower;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_BUYING_POWER, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setBuyingPower(@jakarta.annotation.Nullable Buyingpower buyingPower) {
+  public void setBuyingPower(@jakarta.annotation.Nullable BigDecimal buyingPower) {
     this.buyingPower = buyingPower;
   }
 
 
-  public FDXV1Balance cashBalance(@jakarta.annotation.Nullable Cashbalance cashBalance) {
+  public FDXV1Balance cashBalance(@jakarta.annotation.Nullable BigDecimal cashBalance) {
     this.cashBalance = cashBalance;
     return this;
   }
@@ -355,14 +344,14 @@ public class FDXV1Balance {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_CASH_BALANCE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Cashbalance getCashBalance() {
+  public BigDecimal getCashBalance() {
     return cashBalance;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_CASH_BALANCE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCashBalance(@jakarta.annotation.Nullable Cashbalance cashBalance) {
+  public void setCashBalance(@jakarta.annotation.Nullable BigDecimal cashBalance) {
     this.cashBalance = cashBalance;
   }
 
@@ -391,7 +380,7 @@ public class FDXV1Balance {
   }
 
 
-  public FDXV1Balance currentBalance(@jakarta.annotation.Nullable Currentbalance currentBalance) {
+  public FDXV1Balance currentBalance(@jakarta.annotation.Nullable BigDecimal currentBalance) {
     this.currentBalance = currentBalance;
     return this;
   }
@@ -403,19 +392,19 @@ public class FDXV1Balance {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_CURRENT_BALANCE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Currentbalance getCurrentBalance() {
+  public BigDecimal getCurrentBalance() {
     return currentBalance;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_CURRENT_BALANCE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCurrentBalance(@jakarta.annotation.Nullable Currentbalance currentBalance) {
+  public void setCurrentBalance(@jakarta.annotation.Nullable BigDecimal currentBalance) {
     this.currentBalance = currentBalance;
   }
 
 
-  public FDXV1Balance initialMargin(@jakarta.annotation.Nullable Initialmargin initialMargin) {
+  public FDXV1Balance initialMargin(@jakarta.annotation.Nullable BigDecimal initialMargin) {
     this.initialMargin = initialMargin;
     return this;
   }
@@ -427,14 +416,14 @@ public class FDXV1Balance {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_INITIAL_MARGIN, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Initialmargin getInitialMargin() {
+  public BigDecimal getInitialMargin() {
     return initialMargin;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_INITIAL_MARGIN, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setInitialMargin(@jakarta.annotation.Nullable Initialmargin initialMargin) {
+  public void setInitialMargin(@jakarta.annotation.Nullable BigDecimal initialMargin) {
     this.initialMargin = initialMargin;
   }
 
@@ -463,7 +452,7 @@ public class FDXV1Balance {
   }
 
 
-  public FDXV1Balance maintenanceMargin(@jakarta.annotation.Nullable Maintenancemargin maintenanceMargin) {
+  public FDXV1Balance maintenanceMargin(@jakarta.annotation.Nullable BigDecimal maintenanceMargin) {
     this.maintenanceMargin = maintenanceMargin;
     return this;
   }
@@ -475,19 +464,19 @@ public class FDXV1Balance {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_MAINTENANCE_MARGIN, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Maintenancemargin getMaintenanceMargin() {
+  public BigDecimal getMaintenanceMargin() {
     return maintenanceMargin;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_MAINTENANCE_MARGIN, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMaintenanceMargin(@jakarta.annotation.Nullable Maintenancemargin maintenanceMargin) {
+  public void setMaintenanceMargin(@jakarta.annotation.Nullable BigDecimal maintenanceMargin) {
     this.maintenanceMargin = maintenanceMargin;
   }
 
 
-  public FDXV1Balance netLiquidationValue(@jakarta.annotation.Nullable Netliquidationvalue netLiquidationValue) {
+  public FDXV1Balance netLiquidationValue(@jakarta.annotation.Nullable BigDecimal netLiquidationValue) {
     this.netLiquidationValue = netLiquidationValue;
     return this;
   }
@@ -499,19 +488,19 @@ public class FDXV1Balance {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_NET_LIQUIDATION_VALUE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Netliquidationvalue getNetLiquidationValue() {
+  public BigDecimal getNetLiquidationValue() {
     return netLiquidationValue;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_NET_LIQUIDATION_VALUE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setNetLiquidationValue(@jakarta.annotation.Nullable Netliquidationvalue netLiquidationValue) {
+  public void setNetLiquidationValue(@jakarta.annotation.Nullable BigDecimal netLiquidationValue) {
     this.netLiquidationValue = netLiquidationValue;
   }
 
 
-  public FDXV1Balance pendingBalance(@jakarta.annotation.Nullable Pendingbalance pendingBalance) {
+  public FDXV1Balance pendingBalance(@jakarta.annotation.Nullable BigDecimal pendingBalance) {
     this.pendingBalance = pendingBalance;
     return this;
   }
@@ -523,19 +512,19 @@ public class FDXV1Balance {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_PENDING_BALANCE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Pendingbalance getPendingBalance() {
+  public BigDecimal getPendingBalance() {
     return pendingBalance;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_PENDING_BALANCE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setPendingBalance(@jakarta.annotation.Nullable Pendingbalance pendingBalance) {
+  public void setPendingBalance(@jakarta.annotation.Nullable BigDecimal pendingBalance) {
     this.pendingBalance = pendingBalance;
   }
 
 
-  public FDXV1Balance totalCashValue(@jakarta.annotation.Nullable Totalcashvalue totalCashValue) {
+  public FDXV1Balance totalCashValue(@jakarta.annotation.Nullable BigDecimal totalCashValue) {
     this.totalCashValue = totalCashValue;
     return this;
   }
@@ -547,19 +536,19 @@ public class FDXV1Balance {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_TOTAL_CASH_VALUE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Totalcashvalue getTotalCashValue() {
+  public BigDecimal getTotalCashValue() {
     return totalCashValue;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_TOTAL_CASH_VALUE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTotalCashValue(@jakarta.annotation.Nullable Totalcashvalue totalCashValue) {
+  public void setTotalCashValue(@jakarta.annotation.Nullable BigDecimal totalCashValue) {
     this.totalCashValue = totalCashValue;
   }
 
 
-  public FDXV1Balance totalRealizedPnl(@jakarta.annotation.Nullable Totalrealizedpnl totalRealizedPnl) {
+  public FDXV1Balance totalRealizedPnl(@jakarta.annotation.Nullable BigDecimal totalRealizedPnl) {
     this.totalRealizedPnl = totalRealizedPnl;
     return this;
   }
@@ -571,19 +560,19 @@ public class FDXV1Balance {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_TOTAL_REALIZED_PNL, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Totalrealizedpnl getTotalRealizedPnl() {
+  public BigDecimal getTotalRealizedPnl() {
     return totalRealizedPnl;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_TOTAL_REALIZED_PNL, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTotalRealizedPnl(@jakarta.annotation.Nullable Totalrealizedpnl totalRealizedPnl) {
+  public void setTotalRealizedPnl(@jakarta.annotation.Nullable BigDecimal totalRealizedPnl) {
     this.totalRealizedPnl = totalRealizedPnl;
   }
 
 
-  public FDXV1Balance unrealizedProfitLoss(@jakarta.annotation.Nullable Unrealizedprofitloss1 unrealizedProfitLoss) {
+  public FDXV1Balance unrealizedProfitLoss(@jakarta.annotation.Nullable BigDecimal unrealizedProfitLoss) {
     this.unrealizedProfitLoss = unrealizedProfitLoss;
     return this;
   }
@@ -595,14 +584,14 @@ public class FDXV1Balance {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_UNREALIZED_PROFIT_LOSS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Unrealizedprofitloss1 getUnrealizedProfitLoss() {
+  public BigDecimal getUnrealizedProfitLoss() {
     return unrealizedProfitLoss;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_UNREALIZED_PROFIT_LOSS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setUnrealizedProfitLoss(@jakarta.annotation.Nullable Unrealizedprofitloss1 unrealizedProfitLoss) {
+  public void setUnrealizedProfitLoss(@jakarta.annotation.Nullable BigDecimal unrealizedProfitLoss) {
     this.unrealizedProfitLoss = unrealizedProfitLoss;
   }
 
@@ -767,12 +756,12 @@ public class FDXV1Balance {
 
     // add `availableBalance` to the URL query string
     if (getAvailableBalance() != null) {
-      joiner.add(getAvailableBalance().toUrlQueryString(prefix + "availableBalance" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%savailableBalance%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAvailableBalance()))));
     }
 
     // add `availableToWithdraw` to the URL query string
     if (getAvailableToWithdraw() != null) {
-      joiner.add(getAvailableToWithdraw().toUrlQueryString(prefix + "availableToWithdraw" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%savailableToWithdraw%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAvailableToWithdraw()))));
     }
 
     // add `balanceDate` to the URL query string
@@ -797,12 +786,12 @@ public class FDXV1Balance {
 
     // add `buyingPower` to the URL query string
     if (getBuyingPower() != null) {
-      joiner.add(getBuyingPower().toUrlQueryString(prefix + "buyingPower" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%sbuyingPower%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getBuyingPower()))));
     }
 
     // add `cashBalance` to the URL query string
     if (getCashBalance() != null) {
-      joiner.add(getCashBalance().toUrlQueryString(prefix + "cashBalance" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%scashBalance%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCashBalance()))));
     }
 
     // add `currencyCode` to the URL query string
@@ -812,12 +801,12 @@ public class FDXV1Balance {
 
     // add `currentBalance` to the URL query string
     if (getCurrentBalance() != null) {
-      joiner.add(getCurrentBalance().toUrlQueryString(prefix + "currentBalance" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%scurrentBalance%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCurrentBalance()))));
     }
 
     // add `initialMargin` to the URL query string
     if (getInitialMargin() != null) {
-      joiner.add(getInitialMargin().toUrlQueryString(prefix + "initialMargin" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%sinitialMargin%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getInitialMargin()))));
     }
 
     // add `lastUpdated` to the URL query string
@@ -827,32 +816,32 @@ public class FDXV1Balance {
 
     // add `maintenanceMargin` to the URL query string
     if (getMaintenanceMargin() != null) {
-      joiner.add(getMaintenanceMargin().toUrlQueryString(prefix + "maintenanceMargin" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%smaintenanceMargin%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMaintenanceMargin()))));
     }
 
     // add `netLiquidationValue` to the URL query string
     if (getNetLiquidationValue() != null) {
-      joiner.add(getNetLiquidationValue().toUrlQueryString(prefix + "netLiquidationValue" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%snetLiquidationValue%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getNetLiquidationValue()))));
     }
 
     // add `pendingBalance` to the URL query string
     if (getPendingBalance() != null) {
-      joiner.add(getPendingBalance().toUrlQueryString(prefix + "pendingBalance" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%spendingBalance%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPendingBalance()))));
     }
 
     // add `totalCashValue` to the URL query string
     if (getTotalCashValue() != null) {
-      joiner.add(getTotalCashValue().toUrlQueryString(prefix + "totalCashValue" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%stotalCashValue%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTotalCashValue()))));
     }
 
     // add `totalRealizedPnl` to the URL query string
     if (getTotalRealizedPnl() != null) {
-      joiner.add(getTotalRealizedPnl().toUrlQueryString(prefix + "totalRealizedPnl" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%stotalRealizedPnl%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTotalRealizedPnl()))));
     }
 
     // add `unrealizedProfitLoss` to the URL query string
     if (getUnrealizedProfitLoss() != null) {
-      joiner.add(getUnrealizedProfitLoss().toUrlQueryString(prefix + "unrealizedProfitLoss" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%sunrealizedProfitLoss%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUnrealizedProfitLoss()))));
     }
 
     return joiner.toString();

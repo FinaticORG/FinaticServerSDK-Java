@@ -129,6 +129,27 @@ class FinaticServerTest {
   }
 
   @Test
+  void perCallEnvironmentOverridesTheClientDefault() throws Exception {
+    routes.put("DELETE /api/v1/accounts/" + ACCT + "/orders/o1", r -> new Resp(200, envelope(Map.of(), null)));
+    FinaticServer c = builder("fntc_live_abc").build();
+    try {
+      c.accounts().cancelOrder(java.util.UUID.fromString(ACCT), "o1", "idem-1", null, "sandbox");
+    } catch (Exception ignored) {
+      // the response shape is not under test; only the request header is
+    }
+    Req r = seen.stream().filter(x -> x.method().equals("DELETE")).findFirst().orElseThrow();
+    assertEquals(List.of("sandbox"), r.headers().get("X-Finatic-Environment"));
+    seen.clear();
+    try {
+      c.accounts().cancelOrder(java.util.UUID.fromString(ACCT), "o1", "idem-2", null, null);
+    } catch (Exception ignored) {
+      // as above
+    }
+    r = seen.stream().filter(x -> x.method().equals("DELETE")).findFirst().orElseThrow();
+    assertEquals(List.of("live"), r.headers().get("X-Finatic-Environment"));
+  }
+
+  @Test
   void resolveEnvironmentPrefersExplicitThenPrefix() {
     assertEquals(Environment.LIVE, Environment.resolve("fntc_sandbox_x", Environment.LIVE));
     assertEquals(Environment.SANDBOX, Environment.resolve("key", Environment.SANDBOX));
@@ -203,9 +224,10 @@ class FinaticServerTest {
     dev.finatic.server.model.AccountOrderPayload order = new dev.finatic.server.model.AccountOrderPayload()
         .putAdditionalProperty("symbol", "AAPL")
         .putAdditionalProperty("orderType", "limit")
-        .putAdditionalProperty("type", "LIMIT")
-        .putAdditionalProperty("quantity", 2)
-        .putAdditionalProperty("side", "buy")
+        .putAdditionalProperty("action", "buy")
+        .putAdditionalProperty("orderQty", 2)
+        .putAdditionalProperty("price", "187.50")
+        .putAdditionalProperty("stopPrice", "180")
         .putAdditionalProperty("providerOnlyField", "x1");
     c.accounts().placeOrder(java.util.UUID.fromString(ACCT), "idem-1",
         new dev.finatic.server.model.AccountOrderCommandRequest().order(order), null);
@@ -218,9 +240,12 @@ class FinaticServerTest {
       assertNotNull(sent, r.body());
       assertEquals("AAPL", sent.get("symbol").asText());
       assertEquals("limit", sent.get("orderType").asText());
-      assertEquals("LIMIT", sent.get("type").asText());
-      assertEquals(2, sent.get("quantity").asInt());
-      assertEquals("buy", sent.get("side").asText());
+      assertEquals("buy", sent.get("action").asText());
+      assertEquals(2, sent.get("orderQty").asInt());
+      assertEquals("187.50", sent.get("price").asText());
+      assertEquals("180", sent.get("stopPrice").asText());
+      assertNull(sent.get("quantity"));
+      assertNull(sent.get("limitPrice"));
       assertEquals("x1", sent.get("providerOnlyField").asText());
       assertNull(r.headers().getFirst("x-api-key"));
       assertEquals("sess_1", r.headers().getFirst("x-session-id"));
@@ -237,7 +262,8 @@ class FinaticServerTest {
     assertNull(s.getUserId());
     assertFalse(s.isProvidedUserIdRejected());
     assertNotNull(s.getRaw());
-    assertTrue(s.toString().contains("sess_1"));
+    assertFalse(s.toString().contains("sess_1"), "the session id is a credential");
+    assertTrue(s.toString().contains("[redacted]"));
   }
 
   @Test
@@ -318,10 +344,14 @@ class FinaticServerTest {
   }
 
   @Test
-  void stopsOnRepeatedToken() throws Exception {
+  void repeatedTokenThrowsInsteadOfLooping() throws Exception {
     routes.put("GET /api/v1/accounts/" + ACCT + "/transactions", r ->
         new Resp(200, envelope(List.of(Map.of("id", "t")), Map.of("has_more", true, "next_page_token", "same"))));
-    assertEquals(2, start("k").iterateTransactions(ACCT, 0).stream().count());
+    java.util.Iterator<?> it = start("k").iterateTransactions(ACCT, 0).iterator();
+    it.next();
+    it.next();
+    FinaticApiException e = assertThrows(FinaticApiException.class, it::hasNext);
+    assertEquals(Pagination.PAGINATION_STALLED, e.getCode());
     assertEquals(2, seen.size());
   }
 
@@ -345,12 +375,10 @@ class FinaticServerTest {
     routes.put("GET /api/v1/accounts/" + ACCT + "/positions", r -> new Resp(403, error("forbidden", "no grant")));
     routes.put("GET /api/v1/accounts/" + ACCT + "/balances", r ->
         new Resp(200, envelope(List.of(Map.of("balanceId", "1"), Map.of("balanceId", "2")), Map.of("has_more", true, "next_page_token", "n"))));
-    routes.put("GET /api/v1/accounts/" + ACCT + "/lots", r -> new Resp(200, envelope(List.of(Map.of("lot", "1")), null)));
     FinaticServer c = start("k");
     FinaticApiException e = assertThrows(FinaticApiException.class, () -> c.iteratePositions(ACCT, 0).iterator().hasNext());
     assertEquals("forbidden", e.getCode());
     assertEquals("1", c.iterateBalances(ACCT, 0).iterator().next().getBalanceId());
-    assertEquals(1, c.iterateAccountResource(ACCT, "lots", 10).stream().count());
   }
 
   @Test

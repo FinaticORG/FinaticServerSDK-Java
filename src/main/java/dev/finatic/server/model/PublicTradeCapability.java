@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
+import dev.finatic.server.model.PublicOrderFeatures;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -36,6 +37,7 @@ import dev.finatic.server.ApiClient;
  */
 @JsonPropertyOrder({
   PublicTradeCapability.JSON_PROPERTY_CAVEATS,
+  PublicTradeCapability.JSON_PROPERTY_ORDER_FEATURES,
   PublicTradeCapability.JSON_PROPERTY_ORDER_TYPES,
   PublicTradeCapability.JSON_PROPERTY_SUPPORTS_TRADING
 })
@@ -44,6 +46,10 @@ public class PublicTradeCapability {
   public static final String JSON_PROPERTY_CAVEATS = "caveats";
   @jakarta.annotation.Nonnull
   private List<String> caveats = new ArrayList<>();
+
+  public static final String JSON_PROPERTY_ORDER_FEATURES = "orderFeatures";
+  @jakarta.annotation.Nullable
+  private PublicOrderFeatures orderFeatures;
 
   public static final String JSON_PROPERTY_ORDER_TYPES = "orderTypes";
   @jakarta.annotation.Nonnull
@@ -85,6 +91,30 @@ public class PublicTradeCapability {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setCaveats(@jakarta.annotation.Nonnull List<String> caveats) {
     this.caveats = caveats;
+  }
+
+
+  public PublicTradeCapability orderFeatures(@jakarta.annotation.Nullable PublicOrderFeatures orderFeatures) {
+    this.orderFeatures = orderFeatures;
+    return this;
+  }
+
+  /**
+   * Get orderFeatures
+   * @return orderFeatures
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_ORDER_FEATURES, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public PublicOrderFeatures getOrderFeatures() {
+    return orderFeatures;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_ORDER_FEATURES, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setOrderFeatures(@jakarta.annotation.Nullable PublicOrderFeatures orderFeatures) {
+    this.orderFeatures = orderFeatures;
   }
 
 
@@ -157,13 +187,14 @@ public class PublicTradeCapability {
     }
     PublicTradeCapability publicTradeCapability = (PublicTradeCapability) o;
     return Objects.equals(this.caveats, publicTradeCapability.caveats) &&
+        Objects.equals(this.orderFeatures, publicTradeCapability.orderFeatures) &&
         Objects.equals(this.orderTypes, publicTradeCapability.orderTypes) &&
         Objects.equals(this.supportsTrading, publicTradeCapability.supportsTrading);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(caveats, orderTypes, supportsTrading);
+    return Objects.hash(caveats, orderFeatures, orderTypes, supportsTrading);
   }
 
   @Override
@@ -171,6 +202,7 @@ public class PublicTradeCapability {
     StringBuilder sb = new StringBuilder();
     sb.append("class PublicTradeCapability {\n");
     sb.append("    caveats: ").append(toIndentedString(caveats)).append("\n");
+    sb.append("    orderFeatures: ").append(toIndentedString(orderFeatures)).append("\n");
     sb.append("    orderTypes: ").append(toIndentedString(orderTypes)).append("\n");
     sb.append("    supportsTrading: ").append(toIndentedString(supportsTrading)).append("\n");
     sb.append("}");
@@ -227,6 +259,11 @@ public class PublicTradeCapability {
             "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix),
             ApiClient.urlEncode(ApiClient.valueToString(getCaveats().get(i)))));
       }
+    }
+
+    // add `orderFeatures` to the URL query string
+    if (getOrderFeatures() != null) {
+      joiner.add(getOrderFeatures().toUrlQueryString(prefix + "orderFeatures" + suffix));
     }
 
     // add `orderTypes` to the URL query string

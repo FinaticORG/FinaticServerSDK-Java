@@ -28,7 +28,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
-import dev.finatic.server.model.Transactionamount;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -83,8 +83,8 @@ public class FDXV1Transaction {
   private String status;
 
   public static final String JSON_PROPERTY_TRANSACTION_AMOUNT = "transactionAmount";
-  @jakarta.annotation.Nonnull
-  private Transactionamount transactionAmount;
+  @jakarta.annotation.Nullable
+  private BigDecimal transactionAmount;
 
   public static final String JSON_PROPERTY_TRANSACTION_DATE = "transactionDate";
   @jakarta.annotation.Nonnull
@@ -273,7 +273,7 @@ public class FDXV1Transaction {
   }
 
 
-  public FDXV1Transaction transactionAmount(@jakarta.annotation.Nonnull Transactionamount transactionAmount) {
+  public FDXV1Transaction transactionAmount(@jakarta.annotation.Nullable BigDecimal transactionAmount) {
     this.transactionAmount = transactionAmount;
     return this;
   }
@@ -282,17 +282,17 @@ public class FDXV1Transaction {
    * Get transactionAmount
    * @return transactionAmount
    */
-  @jakarta.annotation.Nonnull
-  @JsonProperty(value = JSON_PROPERTY_TRANSACTION_AMOUNT, required = true)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public Transactionamount getTransactionAmount() {
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_TRANSACTION_AMOUNT, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public BigDecimal getTransactionAmount() {
     return transactionAmount;
   }
 
 
-  @JsonProperty(value = JSON_PROPERTY_TRANSACTION_AMOUNT, required = true)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setTransactionAmount(@jakarta.annotation.Nonnull Transactionamount transactionAmount) {
+  @JsonProperty(value = JSON_PROPERTY_TRANSACTION_AMOUNT, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTransactionAmount(@jakarta.annotation.Nullable BigDecimal transactionAmount) {
     this.transactionAmount = transactionAmount;
   }
 
@@ -569,7 +569,7 @@ public class FDXV1Transaction {
 
     // add `transactionAmount` to the URL query string
     if (getTransactionAmount() != null) {
-      joiner.add(getTransactionAmount().toUrlQueryString(prefix + "transactionAmount" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%stransactionAmount%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTransactionAmount()))));
     }
 
     // add `transactionDate` to the URL query string

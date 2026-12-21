@@ -19,6 +19,7 @@ class RealtimeClientTest {
     final String url;
     final RealtimeClient.SocketListener listener;
     final List<String> sent = new ArrayList<>();
+    final List<String> auth = new ArrayList<>();
     int closedWith = -1;
 
     FakeSocket(String url, RealtimeClient.SocketListener listener) {
@@ -26,7 +27,13 @@ class RealtimeClientTest {
       this.listener = listener;
     }
 
-    public void send(String text) { sent.add(text); }
+    public void send(String text) {
+      if ("auth".equals(parse(text).get("type").asText())) {
+        auth.add(text);
+      } else {
+        sent.add(text);
+      }
+    }
 
     public void close(int code) { closedWith = code; }
 
@@ -85,6 +92,7 @@ class RealtimeClientTest {
   final List<RealtimeClient.Status> statuses = new ArrayList<>();
   final List<RealtimeClient.RealtimeError> errors = new ArrayList<>();
   RealtimeClient client;
+  long nowNanos;
 
   @BeforeEach
   void setUp() {
@@ -98,7 +106,7 @@ class RealtimeClientTest {
       FakeSocket s = new FakeSocket(url, l);
       sockets.add(s);
       return s;
-    }, timers, Runnable::run, () -> 0.5);
+    }, timers, Runnable::run, () -> 0.5, () -> nowNanos);
     client.onStatusChange((s, e) -> statuses.add(s));
     client.onError(errors::add);
   }
@@ -113,7 +121,8 @@ class RealtimeClientTest {
   void connectsWithTicketSubscribesAndDelivers() {
     List<RealtimeClient.Message> got = new ArrayList<>();
     client.subscribe(List.of("account.updated"), List.of("a1"), got::add);
-    assertEquals("wss://rt.example/ws?ticket=tk1", socket().url);
+    assertEquals("wss://rt.example/ws", socket().url);
+    assertEquals("tk1", parse(socket().auth.get(0)).get("ticket").asText());
     assertEquals(List.of(RealtimeClient.Status.CONNECTING), statuses);
     socket().frame("{\"type\":\"ready\",\"latestSequence\":7,\"heartbeatSeconds\":10}");
     assertEquals(RealtimeClient.Status.OPEN, client.status());
@@ -153,7 +162,8 @@ class RealtimeClientTest {
     assertEquals(Duration.ofMillis(250), t.delay());
     t.run().run();
     assertEquals(2, sockets.size());
-    assertEquals("wss://rt.example/ws?ticket=tk2", socket().url);
+    assertEquals("wss://rt.example/ws", socket().url);
+    assertEquals("tk2", parse(socket().auth.get(0)).get("ticket").asText());
     socket().frame("{\"type\":\"ready\",\"latestSequence\":9}");
     assertEquals(List.of("subscribe", "resume"), socket().types());
     assertEquals(6, parse(socket().sent.get(1)).get("fromSequence").asInt());
@@ -276,5 +286,165 @@ class RealtimeClientTest {
     }
     socket().frame(event(2000, "s1", "e0"));
     assertEquals(1002, got.size());
+  }
+
+  @Test
+  void eventsWithoutAnEventIdAreNotDeduplicated() {
+    List<RealtimeClient.Message> got = new ArrayList<>();
+    client.subscribe(got::add);
+    socket().frame("{\"type\":\"ready\"}");
+    socket().frame(event(1, "s1", ""));
+    socket().frame(event(2, "s1", ""));
+    socket().frame("{\"type\":\"event\",\"sequence\":3,\"subscriptionId\":\"s1\",\"event\":{\"eventType\":\"account.updated\"}}");
+    assertEquals(3, got.size());
+  }
+
+  @Test
+  void resumeGapWithNothingBufferedHasNullEarliest() {
+    List<RealtimeClient.ResumeGap> gaps = new ArrayList<>();
+    client.onResumeGap(gaps::add);
+    client.subscribe(m -> { });
+    socket().frame("{\"type\":\"ready\"}");
+    socket().frame("{\"type\":\"resume_gap\",\"fromSequence\":3,\"earliestSequence\":null,\"latestSequence\":20}");
+    assertEquals(1, gaps.size());
+    assertNull(gaps.get(0).earliestSequence());
+    assertEquals(20, gaps.get(0).latestSequence());
+  }
+
+  @Test
+  void malformedFramesAreIgnoredWhole() {
+    List<RealtimeClient.Message> got = new ArrayList<>();
+    List<RealtimeClient.ResumeGap> gaps = new ArrayList<>();
+    client.onResumeGap(gaps::add);
+    client.subscribe(got::add);
+    socket().frame("{\"type\":\"ready\",\"latestSequence\":5}");
+    socket().frame("not json");
+    socket().frame("{\"type\":\"mystery\"}");
+    socket().frame("{\"type\":\"event\",\"sequence\":-1,\"subscriptionId\":\"s1\",\"event\":{\"eventId\":\"a\"}}");
+    socket().frame("{\"type\":\"event\",\"sequence\":true,\"subscriptionId\":\"s1\",\"event\":{\"eventId\":\"b\"}}");
+    socket().frame("{\"type\":\"event\",\"sequence\":99,\"subscriptionId\":7,\"event\":{\"eventId\":\"c\"}}");
+    socket().frame("{\"type\":\"event\",\"sequence\":99,\"subscriptionId\":\"s1\",\"event\":\"x\"}");
+    socket().frame("{\"type\":\"resume_gap\",\"fromSequence\":1,\"earliestSequence\":\"2\",\"latestSequence\":50}");
+    assertTrue(got.isEmpty());
+    assertTrue(gaps.isEmpty());
+    socket().listener.onClose(1006);
+    timers.fire(false);
+    socket().frame("{\"type\":\"ready\"}");
+    // the position was never moved by a malformed frame
+    assertEquals(5, parse(socket().sent.get(1)).get("fromSequence").asInt());
+  }
+
+  @Test
+  void fractionalHeartbeatSeconds() {
+    client.subscribe(m -> { });
+    socket().frame("{\"type\":\"ready\",\"heartbeatSeconds\":0.25}");
+    assertEquals(Duration.ofMillis(250), timers.last(true).delay());
+  }
+
+  @Test
+  void burstIsPacedToTheReadyLimit() {
+    for (int i = 0; i < 12; i++) {
+      client.subscribe(m -> { });
+    }
+    socket().frame("{\"type\":\"ready\",\"latestSequence\":1,\"limits\":{\"maxMessagesPerSecond\":10}}");
+    assertEquals(10, socket().sent.size());
+    FakeTimers.Task wait = timers.last(false);
+    assertEquals(Duration.ofMillis(1050), wait.delay());
+    nowNanos += 1_050_000_000L;
+    wait.run().run();
+    // the rest goes out in order once the window moved
+    assertEquals(12, socket().sent.size());
+    assertEquals("s11", parse(socket().sent.get(10)).get("subscriptionId").asText());
+    assertEquals("s12", parse(socket().sent.get(11)).get("subscriptionId").asText());
+  }
+
+  @Test
+  void pacingHistoryIsPerSocket() {
+    for (int i = 0; i < 10; i++) {
+      client.subscribe(m -> { });
+    }
+    socket().frame("{\"type\":\"ready\"}");
+    assertEquals(10, socket().sent.size());
+    socket().listener.onClose(1006);
+    timers.fire(false);
+    socket().frame("{\"type\":\"ready\"}");
+    // the new socket starts with an empty window: 10 subscribes at once, resume waits
+    assertEquals(10, socket().sent.size());
+    assertEquals(Duration.ofMillis(1050), timers.last(false).delay());
+  }
+
+  @Test
+  void eventDecimalsStayExact() {
+    List<RealtimeClient.Message> got = new ArrayList<>();
+    client.subscribe(got::add);
+    socket().frame("{\"type\":\"ready\"}");
+    socket().frame("{\"type\":\"event\",\"sequence\":1,\"subscriptionId\":\"s1\",\"event\":{\"eventId\":\"e1\","
+        + "\"quantity\":0.1234567890123456789012,\"count\":3}}");
+    assertEquals(1, got.size());
+    assertEquals(new java.math.BigDecimal("0.1234567890123456789012"), got.get(0).event().get("quantity"));
+    assertEquals(3, ((Number) got.get(0).event().get("count")).intValue());
+  }
+
+  @Test
+  void slowHandlerDoesNotHoldTheClientLock() throws Exception {
+    java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newCachedThreadPool();
+    try {
+      FakeTimers t = new FakeTimers();
+      List<FakeSocket> made = new ArrayList<>();
+      RealtimeClient c = new RealtimeClient(() -> new RealtimeClient.Ticket("tk", "wss://rt.example/ws"),
+          (url, l) -> {
+            FakeSocket s = new FakeSocket(url, l);
+            made.add(s);
+            return s;
+          }, t, pool, () -> 0.5, () -> 0L);
+      java.util.concurrent.CountDownLatch inHandler = new java.util.concurrent.CountDownLatch(1);
+      java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+      List<String> order = new java.util.concurrent.CopyOnWriteArrayList<>();
+      c.subscribe(m -> {
+        order.add((String) m.event().get("eventId"));
+        inHandler.countDown();
+        try {
+          release.await();
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+        }
+      });
+      long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+      while (made.isEmpty() && System.nanoTime() < deadline) {
+        Thread.sleep(5);
+      }
+      FakeSocket sock = made.get(0);
+      sock.frame("{\"type\":\"ready\"}");
+      sock.frame(event(1, "s1", "e1"));
+      sock.frame(event(2, "s1", "e2"));
+      assertTrue(inHandler.await(5, java.util.concurrent.TimeUnit.SECONDS));
+      // the handler is parked; the client must still answer and close
+      java.util.concurrent.Future<?> closing = pool.submit(c::close);
+      closing.get(5, java.util.concurrent.TimeUnit.SECONDS);
+      assertEquals(RealtimeClient.Status.CLOSED, c.status());
+      release.countDown();
+      long end = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+      while (order.size() < 2 && System.nanoTime() < end) {
+        Thread.sleep(5);
+      }
+      assertEquals(List.of("e1", "e2"), order, "events are delivered in order, one at a time");
+    } finally {
+      pool.shutdownNow();
+    }
+  }
+
+  @Test
+  void persistentConnectFailuresAreReported() {
+    for (int i = 0; i < RealtimeClient.SURFACE_AFTER_FAILURES; i++) {
+      ticketFailures.add(new FinaticApiException(503, null, "down", null, null, null));
+    }
+    client.subscribe(m -> { });
+    for (int i = 0; i < RealtimeClient.SURFACE_AFTER_FAILURES - 1; i++) {
+      assertTrue(errors.isEmpty(), "quiet before the threshold");
+      timers.fire(false);
+    }
+    assertEquals(1, errors.size());
+    assertEquals("connect_failed", errors.get(0).getCode());
+    assertEquals(RealtimeClient.Status.RECONNECTING, client.status());
   }
 }

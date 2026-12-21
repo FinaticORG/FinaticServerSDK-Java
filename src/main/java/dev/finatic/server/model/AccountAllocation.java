@@ -24,7 +24,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
+import dev.finatic.server.model.ConvertedTotal;
 import dev.finatic.server.model.CurrencyAllocation;
+import dev.finatic.server.model.OutOfDateAccount;
 import dev.finatic.server.model.TotalvaluebycurrencyValue;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -42,8 +44,10 @@ import dev.finatic.server.ApiClient;
  */
 @JsonPropertyOrder({
   AccountAllocation.JSON_PROPERTY_AS_OF_DATE,
+  AccountAllocation.JSON_PROPERTY_CONVERTED,
   AccountAllocation.JSON_PROPERTY_CURRENCIES,
   AccountAllocation.JSON_PROPERTY_OLDEST_SNAPSHOT_DATE,
+  AccountAllocation.JSON_PROPERTY_OUT_OF_DATE_ACCOUNTS,
   AccountAllocation.JSON_PROPERTY_SCOPE,
   AccountAllocation.JSON_PROPERTY_TOTAL_CURRENCY,
   AccountAllocation.JSON_PROPERTY_TOTAL_VALUE,
@@ -55,6 +59,10 @@ public class AccountAllocation {
   @jakarta.annotation.Nonnull
   private LocalDate asOfDate;
 
+  public static final String JSON_PROPERTY_CONVERTED = "converted";
+  @jakarta.annotation.Nullable
+  private ConvertedTotal converted;
+
   public static final String JSON_PROPERTY_CURRENCIES = "currencies";
   @jakarta.annotation.Nonnull
   private List<CurrencyAllocation> currencies = new ArrayList<>();
@@ -62,6 +70,10 @@ public class AccountAllocation {
   public static final String JSON_PROPERTY_OLDEST_SNAPSHOT_DATE = "oldestSnapshotDate";
   @jakarta.annotation.Nullable
   private LocalDate oldestSnapshotDate;
+
+  public static final String JSON_PROPERTY_OUT_OF_DATE_ACCOUNTS = "outOfDateAccounts";
+  @jakarta.annotation.Nullable
+  private List<OutOfDateAccount> outOfDateAccounts = new ArrayList<>();
 
   /**
    * Gets or Sets scope
@@ -73,7 +85,9 @@ public class AccountAllocation {
     
     USER(String.valueOf("user")),
     
-    COMPANY(String.valueOf("company"));
+    COMPANY(String.valueOf("company")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -98,7 +112,7 @@ public class AccountAllocation {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -142,6 +156,30 @@ public class AccountAllocation {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setAsOfDate(@jakarta.annotation.Nonnull LocalDate asOfDate) {
     this.asOfDate = asOfDate;
+  }
+
+
+  public AccountAllocation converted(@jakarta.annotation.Nullable ConvertedTotal converted) {
+    this.converted = converted;
+    return this;
+  }
+
+  /**
+   * Get converted
+   * @return converted
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_CONVERTED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public ConvertedTotal getConverted() {
+    return converted;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_CONVERTED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setConverted(@jakarta.annotation.Nullable ConvertedTotal converted) {
+    this.converted = converted;
   }
 
 
@@ -198,6 +236,38 @@ public class AccountAllocation {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setOldestSnapshotDate(@jakarta.annotation.Nullable LocalDate oldestSnapshotDate) {
     this.oldestSnapshotDate = oldestSnapshotDate;
+  }
+
+
+  public AccountAllocation outOfDateAccounts(@jakarta.annotation.Nullable List<OutOfDateAccount> outOfDateAccounts) {
+    this.outOfDateAccounts = outOfDateAccounts;
+    return this;
+  }
+
+  public AccountAllocation addOutOfDateAccountsItem(OutOfDateAccount outOfDateAccountsItem) {
+    if (this.outOfDateAccounts == null) {
+      this.outOfDateAccounts = new ArrayList<>();
+    }
+    this.outOfDateAccounts.add(outOfDateAccountsItem);
+    return this;
+  }
+
+  /**
+   * Accounts of connections that need a reconnect. They are not in any total, share or account count; their currency is partial.
+   * @return outOfDateAccounts
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_OUT_OF_DATE_ACCOUNTS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<OutOfDateAccount> getOutOfDateAccounts() {
+    return outOfDateAccounts;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_OUT_OF_DATE_ACCOUNTS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setOutOfDateAccounts(@jakarta.annotation.Nullable List<OutOfDateAccount> outOfDateAccounts) {
+    this.outOfDateAccounts = outOfDateAccounts;
   }
 
 
@@ -318,8 +388,10 @@ public class AccountAllocation {
     }
     AccountAllocation accountAllocation = (AccountAllocation) o;
     return Objects.equals(this.asOfDate, accountAllocation.asOfDate) &&
+        Objects.equals(this.converted, accountAllocation.converted) &&
         Objects.equals(this.currencies, accountAllocation.currencies) &&
         Objects.equals(this.oldestSnapshotDate, accountAllocation.oldestSnapshotDate) &&
+        Objects.equals(this.outOfDateAccounts, accountAllocation.outOfDateAccounts) &&
         Objects.equals(this.scope, accountAllocation.scope) &&
         Objects.equals(this.totalCurrency, accountAllocation.totalCurrency) &&
         Objects.equals(this.totalValue, accountAllocation.totalValue) &&
@@ -328,7 +400,7 @@ public class AccountAllocation {
 
   @Override
   public int hashCode() {
-    return Objects.hash(asOfDate, currencies, oldestSnapshotDate, scope, totalCurrency, totalValue, totalValueByCurrency);
+    return Objects.hash(asOfDate, converted, currencies, oldestSnapshotDate, outOfDateAccounts, scope, totalCurrency, totalValue, totalValueByCurrency);
   }
 
   @Override
@@ -336,8 +408,10 @@ public class AccountAllocation {
     StringBuilder sb = new StringBuilder();
     sb.append("class AccountAllocation {\n");
     sb.append("    asOfDate: ").append(toIndentedString(asOfDate)).append("\n");
+    sb.append("    converted: ").append(toIndentedString(converted)).append("\n");
     sb.append("    currencies: ").append(toIndentedString(currencies)).append("\n");
     sb.append("    oldestSnapshotDate: ").append(toIndentedString(oldestSnapshotDate)).append("\n");
+    sb.append("    outOfDateAccounts: ").append(toIndentedString(outOfDateAccounts)).append("\n");
     sb.append("    scope: ").append(toIndentedString(scope)).append("\n");
     sb.append("    totalCurrency: ").append(toIndentedString(totalCurrency)).append("\n");
     sb.append("    totalValue: ").append(toIndentedString(totalValue)).append("\n");
@@ -394,6 +468,11 @@ public class AccountAllocation {
       joiner.add(String.format(java.util.Locale.ROOT, "%sasOfDate%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAsOfDate()))));
     }
 
+    // add `converted` to the URL query string
+    if (getConverted() != null) {
+      joiner.add(getConverted().toUrlQueryString(prefix + "converted" + suffix));
+    }
+
     // add `currencies` to the URL query string
     if (getCurrencies() != null) {
       for (int i = 0; i < getCurrencies().size(); i++) {
@@ -407,6 +486,16 @@ public class AccountAllocation {
     // add `oldestSnapshotDate` to the URL query string
     if (getOldestSnapshotDate() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%soldestSnapshotDate%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getOldestSnapshotDate()))));
+    }
+
+    // add `outOfDateAccounts` to the URL query string
+    if (getOutOfDateAccounts() != null) {
+      for (int i = 0; i < getOutOfDateAccounts().size(); i++) {
+        if (getOutOfDateAccounts().get(i) != null) {
+          joiner.add(getOutOfDateAccounts().get(i).toUrlQueryString(String.format(java.util.Locale.ROOT, "%soutOfDateAccounts%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
     }
 
     // add `scope` to the URL query string

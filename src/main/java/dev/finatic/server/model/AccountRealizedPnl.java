@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
+import dev.finatic.server.model.ConvertedTotal;
 import dev.finatic.server.model.CurrencyRealizedPnl;
 import dev.finatic.server.model.NotComputed;
 import dev.finatic.server.model.RealizedPnlCoverage;
@@ -46,6 +47,7 @@ import dev.finatic.server.ApiClient;
   AccountRealizedPnl.JSON_PROPERTY_BASIS,
   AccountRealizedPnl.JSON_PROPERTY_BASIS_NOTICE,
   AccountRealizedPnl.JSON_PROPERTY_COMPLETE,
+  AccountRealizedPnl.JSON_PROPERTY_CONVERTED,
   AccountRealizedPnl.JSON_PROPERTY_COVERAGE,
   AccountRealizedPnl.JSON_PROPERTY_CURRENCIES,
   AccountRealizedPnl.JSON_PROPERTY_END_DATE,
@@ -66,7 +68,9 @@ public class AccountRealizedPnl {
    * Realized P&amp;L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.
    */
   public enum BasisEnum {
-    ESTIMATED_FROM_FILLS(String.valueOf("estimated_from_fills"));
+    ESTIMATED_FROM_FILLS(String.valueOf("estimated_from_fills")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -91,7 +95,7 @@ public class AccountRealizedPnl {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -106,6 +110,10 @@ public class AccountRealizedPnl {
   public static final String JSON_PROPERTY_COMPLETE = "complete";
   @jakarta.annotation.Nonnull
   private Boolean complete;
+
+  public static final String JSON_PROPERTY_CONVERTED = "converted";
+  @jakarta.annotation.Nullable
+  private ConvertedTotal converted;
 
   public static final String JSON_PROPERTY_COVERAGE = "coverage";
   @jakarta.annotation.Nullable
@@ -127,7 +135,9 @@ public class AccountRealizedPnl {
    * Gets or Sets method
    */
   public enum MethodEnum {
-    FIFO(String.valueOf("fifo"));
+    FIFO(String.valueOf("fifo")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -152,7 +162,7 @@ public class AccountRealizedPnl {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -186,7 +196,9 @@ public class AccountRealizedPnl {
     
     USER(String.valueOf("user")),
     
-    COMPANY(String.valueOf("company"));
+    COMPANY(String.valueOf("company")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -211,7 +223,7 @@ public class AccountRealizedPnl {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -303,6 +315,30 @@ public class AccountRealizedPnl {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setComplete(@jakarta.annotation.Nonnull Boolean complete) {
     this.complete = complete;
+  }
+
+
+  public AccountRealizedPnl converted(@jakarta.annotation.Nullable ConvertedTotal converted) {
+    this.converted = converted;
+    return this;
+  }
+
+  /**
+   * Get converted
+   * @return converted
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_CONVERTED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public ConvertedTotal getConverted() {
+    return converted;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_CONVERTED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setConverted(@jakarta.annotation.Nullable ConvertedTotal converted) {
+    this.converted = converted;
   }
 
 
@@ -657,6 +693,7 @@ public class AccountRealizedPnl {
     return Objects.equals(this.basis, accountRealizedPnl.basis) &&
         Objects.equals(this.basisNotice, accountRealizedPnl.basisNotice) &&
         Objects.equals(this.complete, accountRealizedPnl.complete) &&
+        Objects.equals(this.converted, accountRealizedPnl.converted) &&
         Objects.equals(this.coverage, accountRealizedPnl.coverage) &&
         Objects.equals(this.currencies, accountRealizedPnl.currencies) &&
         Objects.equals(this.endDate, accountRealizedPnl.endDate) &&
@@ -674,7 +711,7 @@ public class AccountRealizedPnl {
 
   @Override
   public int hashCode() {
-    return Objects.hash(basis, basisNotice, complete, coverage, currencies, endDate, fillsCoverageStart, method, notComputed, realizedPnl, realizedPnlByCurrency, reconciledInstruments, scope, startDate, totalCurrency, unreconciledInstruments);
+    return Objects.hash(basis, basisNotice, complete, converted, coverage, currencies, endDate, fillsCoverageStart, method, notComputed, realizedPnl, realizedPnlByCurrency, reconciledInstruments, scope, startDate, totalCurrency, unreconciledInstruments);
   }
 
   @Override
@@ -684,6 +721,7 @@ public class AccountRealizedPnl {
     sb.append("    basis: ").append(toIndentedString(basis)).append("\n");
     sb.append("    basisNotice: ").append(toIndentedString(basisNotice)).append("\n");
     sb.append("    complete: ").append(toIndentedString(complete)).append("\n");
+    sb.append("    converted: ").append(toIndentedString(converted)).append("\n");
     sb.append("    coverage: ").append(toIndentedString(coverage)).append("\n");
     sb.append("    currencies: ").append(toIndentedString(currencies)).append("\n");
     sb.append("    endDate: ").append(toIndentedString(endDate)).append("\n");
@@ -757,6 +795,11 @@ public class AccountRealizedPnl {
     // add `complete` to the URL query string
     if (getComplete() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%scomplete%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getComplete()))));
+    }
+
+    // add `converted` to the URL query string
+    if (getConverted() != null) {
+      joiner.add(getConverted().toUrlQueryString(prefix + "converted" + suffix));
     }
 
     // add `coverage` to the URL query string

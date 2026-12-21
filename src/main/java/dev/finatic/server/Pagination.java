@@ -9,6 +9,8 @@ import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import dev.finatic.server.model.PageMeta;
+
 /** Lazy pagination over list endpoints. Errors surface as {@link FinaticApiException} from iteration. */
 public final class Pagination {
   private Pagination() {}
@@ -18,6 +20,27 @@ public final class Pagination {
     public Page {
       rows = rows == null ? List.of() : rows;
       meta = meta == null ? Map.of() : meta;
+    }
+
+    /** A page from a generated list response whose {@code success.meta} is the typed {@link PageMeta}. */
+    public static <T> Page<T> of(List<T> rows, PageMeta meta) {
+      Map<String, Object> map = new java.util.LinkedHashMap<>();
+      if (meta != null) {
+        putIfSet(map, "has_more", meta.getHasMore());
+        putIfSet(map, "limit", meta.getLimit());
+        putIfSet(map, "next_page_token", meta.getNextPageToken());
+        putIfSet(map, "next_offset", meta.getNextOffset());
+        putIfSet(map, "offset", meta.getOffset());
+        putIfSet(map, "cursor", meta.getCursor());
+        putIfSet(map, "sync_batch_id", meta.getSyncBatchId());
+      }
+      return new Page<>(rows, map);
+    }
+
+    private static void putIfSet(Map<String, Object> map, String key, Object value) {
+      if (value != null) {
+        map.put(key, value);
+      }
     }
   }
 
@@ -41,13 +64,23 @@ public final class Pagination {
     }
   }
 
+  /** Error code when {@code has_more} is true but there is no usable cursor to continue with. */
+  public static final String PAGINATION_STALLED = "PAGINATION_STALLED";
+
+  private static FinaticApiException stalled(String why) {
+    return new FinaticApiException(0, PAGINATION_STALLED,
+        "listing incomplete: has_more is true but " + why, null, null, null);
+  }
+
   /**
-   * Follows {@code meta.next_page_token} while {@code meta.has_more} is true. A repeated token
-   * stops (it would loop forever).
+   * Follows {@code meta.next_page_token} while {@code meta.has_more} is true. A missing, empty or
+   * already-seen token throws {@link FinaticApiException} with code {@link #PAGINATION_STALLED}
+   * instead of ending early, so a truncated listing never looks complete.
    */
   public static <T> Paged<T> byPageToken(TokenFetcher<T> fetcher) {
     return () -> new PageIterator<T>() {
       private String token;
+      private final java.util.Set<String> seen = new java.util.HashSet<>();
 
       @Override
       Page<T> first() {
@@ -56,10 +89,15 @@ public final class Pagination {
 
       @Override
       Page<T> next(Page<T> page) {
-        Object next = page.meta().get("next_page_token");
-        if (!Boolean.TRUE.equals(page.meta().get("has_more")) || !(next instanceof String)
-            || ((String) next).isEmpty() || next.equals(token)) {
+        if (!Boolean.TRUE.equals(page.meta().get("has_more"))) {
           return null;
+        }
+        Object next = page.meta().get("next_page_token");
+        if (!(next instanceof String) || ((String) next).isEmpty()) {
+          throw stalled("next_page_token is missing");
+        }
+        if (!seen.add((String) next)) {
+          throw stalled("next_page_token repeats an earlier page");
         }
         token = (String) next;
         return fetcher.fetch(token);
@@ -67,7 +105,10 @@ public final class Pagination {
     };
   }
 
-  /** Follows {@code meta.next_offset} while {@code meta.has_more} is true; a non-advancing offset stops. */
+  /**
+   * Follows {@code meta.next_offset} while {@code meta.has_more} is true. A missing or
+   * non-advancing offset throws {@link FinaticApiException} with code {@link #PAGINATION_STALLED}.
+   */
   public static <T> Paged<T> byOffset(OffsetFetcher<T> fetcher) {
     return () -> new PageIterator<T>() {
       private int offset;
@@ -79,10 +120,15 @@ public final class Pagination {
 
       @Override
       Page<T> next(Page<T> page) {
-        Object next = page.meta().get("next_offset");
-        if (!Boolean.TRUE.equals(page.meta().get("has_more")) || !(next instanceof Number)
-            || ((Number) next).intValue() <= offset) {
+        if (!Boolean.TRUE.equals(page.meta().get("has_more"))) {
           return null;
+        }
+        Object next = page.meta().get("next_offset");
+        if (!(next instanceof Number)) {
+          throw stalled("next_offset is missing");
+        }
+        if (((Number) next).intValue() <= offset) {
+          throw stalled("next_offset does not advance");
         }
         offset = ((Number) next).intValue();
         return fetcher.fetch(offset);

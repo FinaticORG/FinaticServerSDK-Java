@@ -65,13 +65,11 @@ public class FDXWebhookSubscriptionUpdate {
     
     ACCOUNT_BALANCE_UPDATED(String.valueOf("account.balance.updated")),
     
+    ACCOUNT_RISK_UPDATED(String.valueOf("account.risk.updated")),
+    
     ACCOUNT_POSITION_UPDATED(String.valueOf("account.position.updated")),
     
     ACCOUNT_TRANSACTION_CREATED(String.valueOf("account.transaction.created")),
-    
-    ACCOUNT_ORDERS_UPDATED(String.valueOf("account.orders.updated")),
-    
-    ACCOUNT_TRANSACTIONS_UPDATED(String.valueOf("account.transactions.updated")),
     
     ORDER_CREATED(String.valueOf("order.created")),
     
@@ -87,7 +85,9 @@ public class FDXWebhookSubscriptionUpdate {
     
     CONNECTION_REAUTH_REQUIRED(String.valueOf("connection.reauth.required")),
     
-    USER_MERGED(String.valueOf("user.merged"));
+    USER_MERGED(String.valueOf("user.merged")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -112,7 +112,7 @@ public class FDXWebhookSubscriptionUpdate {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -128,7 +128,9 @@ public class FDXWebhookSubscriptionUpdate {
     
     DISABLED(String.valueOf("disabled")),
     
-    REVOKED(String.valueOf("revoked"));
+    REVOKED(String.valueOf("revoked")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 

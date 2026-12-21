@@ -72,7 +72,9 @@ public class FDXWebhookPayload {
   public enum EnvironmentEnum {
     LIVE(String.valueOf("live")),
     
-    SANDBOX(String.valueOf("sandbox"));
+    SANDBOX(String.valueOf("sandbox")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -97,7 +99,7 @@ public class FDXWebhookPayload {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -127,13 +129,11 @@ public class FDXWebhookPayload {
     
     ACCOUNT_BALANCE_UPDATED(String.valueOf("account.balance.updated")),
     
+    ACCOUNT_RISK_UPDATED(String.valueOf("account.risk.updated")),
+    
     ACCOUNT_POSITION_UPDATED(String.valueOf("account.position.updated")),
     
     ACCOUNT_TRANSACTION_CREATED(String.valueOf("account.transaction.created")),
-    
-    ACCOUNT_ORDERS_UPDATED(String.valueOf("account.orders.updated")),
-    
-    ACCOUNT_TRANSACTIONS_UPDATED(String.valueOf("account.transactions.updated")),
     
     ORDER_CREATED(String.valueOf("order.created")),
     
@@ -149,7 +149,9 @@ public class FDXWebhookPayload {
     
     CONNECTION_REAUTH_REQUIRED(String.valueOf("connection.reauth.required")),
     
-    USER_MERGED(String.valueOf("user.merged"));
+    USER_MERGED(String.valueOf("user.merged")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -174,7 +176,7 @@ public class FDXWebhookPayload {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -194,7 +196,9 @@ public class FDXWebhookPayload {
    * Gets or Sets schemaVersion
    */
   public enum SchemaVersionEnum {
-    V1(String.valueOf("v1"));
+    V1(String.valueOf("v1")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -219,7 +223,7 @@ public class FDXWebhookPayload {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

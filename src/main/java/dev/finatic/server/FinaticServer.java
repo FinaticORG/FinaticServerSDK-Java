@@ -1,7 +1,6 @@
 // Hand-written (not generated).
 package dev.finatic.server;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.finatic.server.api.AccountGrantsApi;
 import dev.finatic.server.api.AccountsApi;
@@ -20,7 +19,6 @@ import dev.finatic.server.model.FDXV1Balance;
 import dev.finatic.server.model.FDXV1BalanceListEnvelope;
 import dev.finatic.server.model.FDXV1Transaction;
 import dev.finatic.server.model.FDXV1TransactionListEnvelope;
-import dev.finatic.server.model.ObjectListEnvelope;
 import dev.finatic.server.model.PortalUrlResponseEnvelope;
 import dev.finatic.server.model.SessionResponseData;
 import dev.finatic.server.model.SessionResponseDataEnvelope;
@@ -72,7 +70,7 @@ public final class FinaticServer {
     this.environment = Environment.resolve(this.apiKey, b.environment);
     int retries = b.maxRetries != null ? b.maxRetries : envRetries();
     HttpClient base = b.httpClient != null ? b.httpClient : HttpClient.newHttpClient();
-    this.httpClient = new RetryingHttpClient(base, retries).requestFilter(this::withApiKey);
+    this.httpClient = new RetryingHttpClient(base, retries).requestFilter(this::withClientHeaders);
     this.mapper = createObjectMapper();
     String baseUrl = b.baseUrl.endsWith("/") ? b.baseUrl.substring(0, b.baseUrl.length() - 1) : b.baseUrl;
     RetryingHttpClient client = this.httpClient;
@@ -88,9 +86,6 @@ public final class FinaticServer {
       String sid = sessionId;
       if (sid != null) {
         builder.setHeader("x-session-id", sid);
-      }
-      if (environment != null) {
-        builder.setHeader("X-Finatic-Environment", environment.value());
       }
     });
     if (b.timeout != null) {
@@ -118,13 +113,24 @@ public final class FinaticServer {
     return rest.equals("session/init") || rest.equals("sessions") || rest.startsWith("sessions/");
   }
 
-  private java.net.http.HttpRequest withApiKey(java.net.http.HttpRequest request) {
-    if (!isApiKeyRoute(request.uri().getPath())) {
+  /**
+   * Adds the client-wide headers the generated request builders cannot see. The environment is a
+   * default only: a per-call {@code xFinaticEnvironment} argument (already on the request) wins.
+   */
+  private java.net.http.HttpRequest withClientHeaders(java.net.http.HttpRequest request) {
+    boolean addKey = isApiKeyRoute(request.uri().getPath());
+    boolean addEnv = environment != null && request.headers().firstValue("X-Finatic-Environment").isEmpty();
+    if (!addKey && !addEnv) {
       return request;
     }
-    return java.net.http.HttpRequest.newBuilder(request, (name, value) -> true)
-        .setHeader("x-api-key", apiKey)
-        .build();
+    java.net.http.HttpRequest.Builder b = java.net.http.HttpRequest.newBuilder(request, (name, value) -> true);
+    if (addKey) {
+      b.setHeader("x-api-key", apiKey);
+    }
+    if (addEnv) {
+      b.setHeader("X-Finatic-Environment", environment.value());
+    }
+    return b.build();
   }
 
   private static int envRetries() {
@@ -140,12 +146,20 @@ public final class FinaticServer {
   }
 
   /**
-   * The generated models' mapper, plus unknown enum values read as null so a value newer than this
-   * SDK does not fail the whole response.
+   * The generated models' mapper. An enum value newer than this SDK reads as the enum's
+   * {@code UNKNOWN_DEFAULT_OPEN_API} constant (never null, never an exception), so the rest of the
+   * response still decodes and a comparison such as {@code status == FILLED} cannot misread it.
    */
   public static ObjectMapper createObjectMapper() {
-    return ApiClient.createDefaultObjectMapper()
-        .enable(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL);
+    // Decimals never pass through a binary double (COV15-04): untyped numbers with a fraction (webhook data
+    // maps, Object-typed fields, JsonNode trees) read as BigDecimal, and BigDecimal is written as plain digits.
+    ObjectMapper mapper = ApiClient.createDefaultObjectMapper()
+        .enable(com.fasterxml.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+        .enable(com.fasterxml.jackson.core.JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
+    mapper.setNodeFactory(com.fasterxml.jackson.databind.node.JsonNodeFactory.withExactBigDecimals(true));
+    // a native double/float in a request body is written as its shortest round-trip digits (decimal rule, Floats)
+    mapper.registerModule(Decimals.module());
+    return mapper;
   }
 
   /** Starts a builder for the company API key. */
@@ -348,7 +362,7 @@ public final class FinaticServer {
       FDXBrokerOrderListEnvelope r = call(() -> accounts.listOrders(id, limitOf(limit), null, null, null, token, null, null));
       checkEnvelope(r.getError(), r.getTraceId());
       return r.getSuccess() == null ? new Pagination.Page<>(null, null)
-          : new Pagination.Page<>(r.getSuccess().getData(), r.getSuccess().getMeta());
+          : Pagination.Page.of(r.getSuccess().getData(), r.getSuccess().getMeta());
     });
   }
 
@@ -359,7 +373,7 @@ public final class FinaticServer {
       FDXBrokerPositionListEnvelope r = call(() -> accounts.listPositions(id, limitOf(limit), null, token, null));
       checkEnvelope(r.getError(), r.getTraceId());
       return r.getSuccess() == null ? new Pagination.Page<>(null, null)
-          : new Pagination.Page<>(r.getSuccess().getData(), r.getSuccess().getMeta());
+          : Pagination.Page.of(r.getSuccess().getData(), r.getSuccess().getMeta());
     });
   }
 
@@ -370,7 +384,7 @@ public final class FinaticServer {
       FDXV1BalanceListEnvelope r = call(() -> accounts.listBalances(id, limitOf(limit), null, token, null));
       checkEnvelope(r.getError(), r.getTraceId());
       return r.getSuccess() == null ? new Pagination.Page<>(null, null)
-          : new Pagination.Page<>(r.getSuccess().getData(), r.getSuccess().getMeta());
+          : Pagination.Page.of(r.getSuccess().getData(), r.getSuccess().getMeta());
     });
   }
 
@@ -381,14 +395,8 @@ public final class FinaticServer {
       FDXV1TransactionListEnvelope r = call(() -> accounts.listTransactions(id, limitOf(limit), null, null, null, token, null));
       checkEnvelope(r.getError(), r.getTraceId());
       return r.getSuccess() == null ? new Pagination.Page<>(null, null)
-          : new Pagination.Page<>(r.getSuccess().getData(), r.getSuccess().getMeta());
+          : Pagination.Page.of(r.getSuccess().getData(), r.getSuccess().getMeta());
     });
-  }
-
-  /** Every row of an account resource ({@code GET /api/v1/accounts/{accountId}/{resource}}). */
-  public Pagination.Paged<Map<String, Object>> iterateAccountResource(String accountId, String resource, int limit) {
-    UUID id = UUID.fromString(accountId);
-    return Pagination.byPageToken(token -> objectPage(call(() -> accounts.getAccountResource(id, resource, limitOf(limit), null, token, null))));
   }
 
   /** Every fill of an order (offset pagination, {@code limit <= 1000}). */
@@ -398,13 +406,7 @@ public final class FinaticServer {
       FDXBrokerOrderFillListEnvelope r = call(() -> accounts.listOrderFills(id, orderId, limitOf(limit), offset > 0 ? offset : null, null));
       checkEnvelope(r.getError(), r.getTraceId());
       return r.getSuccess() == null ? new Pagination.Page<>(null, null)
-          : new Pagination.Page<>(r.getSuccess().getData(), r.getSuccess().getMeta());
+          : Pagination.Page.of(r.getSuccess().getData(), r.getSuccess().getMeta());
     });
-  }
-
-  private static Pagination.Page<Map<String, Object>> objectPage(ObjectListEnvelope r) {
-    checkEnvelope(r.getError(), r.getTraceId());
-    return r.getSuccess() == null ? new Pagination.Page<>(null, null)
-        : new Pagination.Page<>(r.getSuccess().getData(), r.getSuccess().getMeta());
   }
 }

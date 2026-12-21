@@ -85,7 +85,7 @@ public class RealtimeTicketResponse {
   }
 
   /**
-   * Signed one-time ticket. Valid for 30 seconds and for one connection. Pass it as the &#x60;ticket&#x60; query parameter of &#x60;url&#x60;.
+   * Signed one-time ticket. Valid for 30 seconds and for one connection. Send it as an &#x60;Authorization: Bearer &lt;ticket&gt;&#x60; header when opening &#x60;url&#x60;, or, where headers cannot be set (browsers), as the first message &#x60;{\&quot;type\&quot;: \&quot;auth\&quot;, \&quot;ticket\&quot;: \&quot;&lt;ticket&gt;\&quot;}&#x60;. The &#x60;?ticket&#x3D;&#x60; query parameter still works for one more release and is logged as deprecated.
    * @return ticket
    */
   @jakarta.annotation.Nonnull
@@ -109,7 +109,7 @@ public class RealtimeTicketResponse {
   }
 
   /**
-   * WebSocket URL to open with &#x60;?ticket&#x3D;&lt;ticket&gt;&#x60;.
+   * WebSocket URL to open. Do not put the ticket in the URL.
    * @return url
    */
   @jakarta.annotation.Nonnull

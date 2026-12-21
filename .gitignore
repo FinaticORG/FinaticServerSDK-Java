@@ -3,3 +3,6 @@ target/
 *.class
 .idea/
 *.iml
+
+# sdk-tooling checkout (scripts/tooling.sh)
+.sdk-tooling/

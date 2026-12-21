@@ -44,6 +44,7 @@ import dev.finatic.server.ApiClient;
   PublicIntegrationCapabilities.JSON_PROPERTY_MODIFY_ORDER,
   PublicIntegrationCapabilities.JSON_PROPERTY_ORDER_EXECUTION,
   PublicIntegrationCapabilities.JSON_PROPERTY_PLACE_ORDER,
+  PublicIntegrationCapabilities.JSON_PROPERTY_POSITION_ACTIONS,
   PublicIntegrationCapabilities.JSON_PROPERTY_RESOURCES,
   PublicIntegrationCapabilities.JSON_PROPERTY_STREAMING,
   PublicIntegrationCapabilities.JSON_PROPERTY_TRADING
@@ -69,6 +70,10 @@ public class PublicIntegrationCapabilities {
   public static final String JSON_PROPERTY_PLACE_ORDER = "placeOrder";
   @jakarta.annotation.Nonnull
   private PublicFeatureCapability placeOrder;
+
+  public static final String JSON_PROPERTY_POSITION_ACTIONS = "positionActions";
+  @jakarta.annotation.Nonnull
+  private PublicFeatureCapability positionActions;
 
   public static final String JSON_PROPERTY_RESOURCES = "resources";
   @jakarta.annotation.Nonnull
@@ -205,6 +210,30 @@ public class PublicIntegrationCapabilities {
   }
 
 
+  public PublicIntegrationCapabilities positionActions(@jakarta.annotation.Nonnull PublicFeatureCapability positionActions) {
+    this.positionActions = positionActions;
+    return this;
+  }
+
+  /**
+   * Whether position actions (exercise, do not exercise an option position) can be sent; these are not orders.
+   * @return positionActions
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(value = JSON_PROPERTY_POSITION_ACTIONS, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public PublicFeatureCapability getPositionActions() {
+    return positionActions;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_POSITION_ACTIONS, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setPositionActions(@jakarta.annotation.Nonnull PublicFeatureCapability positionActions) {
+    this.positionActions = positionActions;
+  }
+
+
   public PublicIntegrationCapabilities resources(@jakarta.annotation.Nonnull Map<String, PublicResourceCapability> resources) {
     this.resources = resources;
     return this;
@@ -310,6 +339,7 @@ public class PublicIntegrationCapabilities {
         Objects.equals(this.modifyOrder, publicIntegrationCapabilities.modifyOrder) &&
         Objects.equals(this.orderExecution, publicIntegrationCapabilities.orderExecution) &&
         Objects.equals(this.placeOrder, publicIntegrationCapabilities.placeOrder) &&
+        Objects.equals(this.positionActions, publicIntegrationCapabilities.positionActions) &&
         Objects.equals(this.resources, publicIntegrationCapabilities.resources) &&
         Objects.equals(this.streaming, publicIntegrationCapabilities.streaming) &&
         Objects.equals(this.trading, publicIntegrationCapabilities.trading);
@@ -317,7 +347,7 @@ public class PublicIntegrationCapabilities {
 
   @Override
   public int hashCode() {
-    return Objects.hash(accountRiskStatus, cancelOrder, modifyOrder, orderExecution, placeOrder, resources, streaming, trading);
+    return Objects.hash(accountRiskStatus, cancelOrder, modifyOrder, orderExecution, placeOrder, positionActions, resources, streaming, trading);
   }
 
   @Override
@@ -329,6 +359,7 @@ public class PublicIntegrationCapabilities {
     sb.append("    modifyOrder: ").append(toIndentedString(modifyOrder)).append("\n");
     sb.append("    orderExecution: ").append(toIndentedString(orderExecution)).append("\n");
     sb.append("    placeOrder: ").append(toIndentedString(placeOrder)).append("\n");
+    sb.append("    positionActions: ").append(toIndentedString(positionActions)).append("\n");
     sb.append("    resources: ").append(toIndentedString(resources)).append("\n");
     sb.append("    streaming: ").append(toIndentedString(streaming)).append("\n");
     sb.append("    trading: ").append(toIndentedString(trading)).append("\n");
@@ -402,6 +433,11 @@ public class PublicIntegrationCapabilities {
     // add `placeOrder` to the URL query string
     if (getPlaceOrder() != null) {
       joiner.add(getPlaceOrder().toUrlQueryString(prefix + "placeOrder" + suffix));
+    }
+
+    // add `positionActions` to the URL query string
+    if (getPositionActions() != null) {
+      joiner.add(getPositionActions().toUrlQueryString(prefix + "positionActions" + suffix));
     }
 
     // add `resources` to the URL query string

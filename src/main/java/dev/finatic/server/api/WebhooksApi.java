@@ -20,6 +20,10 @@ import dev.finatic.server.Pair;
 
 import dev.finatic.server.model.DictStrObjectEnvelope;
 import dev.finatic.server.model.FDXWebhookEventDefinitionListEnvelope;
+import dev.finatic.server.model.FDXWebhookRedeliveryCreate;
+import dev.finatic.server.model.FDXWebhookRedeliveryEnvelope;
+import dev.finatic.server.model.FDXWebhookRedeliveryListEnvelope;
+import dev.finatic.server.model.FDXWebhookSecretRotate;
 import dev.finatic.server.model.FDXWebhookSubscriptionCreate;
 import dev.finatic.server.model.FDXWebhookSubscriptionEnvelope;
 import dev.finatic.server.model.FDXWebhookSubscriptionListEnvelope;
@@ -167,6 +171,145 @@ public class WebhooksApi {
       file.deleteOnExit(); // best effort cleanup
     }
     return file;
+  }
+
+  /**
+   * Create Webhook Redelivery
+   * Re-send stored events to this endpoint, by event id or time range.
+   * @param subscriptionId  (required)
+   * @param fdXWebhookRedeliveryCreate  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @return FDXWebhookRedeliveryEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public FDXWebhookRedeliveryEnvelope createWebhookRedelivery(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nonnull FDXWebhookRedeliveryCreate fdXWebhookRedeliveryCreate, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return createWebhookRedelivery(subscriptionId, fdXWebhookRedeliveryCreate, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Create Webhook Redelivery
+   * Re-send stored events to this endpoint, by event id or time range.
+   * @param subscriptionId  (required)
+   * @param fdXWebhookRedeliveryCreate  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return FDXWebhookRedeliveryEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public FDXWebhookRedeliveryEnvelope createWebhookRedelivery(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nonnull FDXWebhookRedeliveryCreate fdXWebhookRedeliveryCreate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<FDXWebhookRedeliveryEnvelope> localVarResponse = createWebhookRedeliveryWithHttpInfo(subscriptionId, fdXWebhookRedeliveryCreate, xFinaticEnvironment, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Create Webhook Redelivery
+   * Re-send stored events to this endpoint, by event id or time range.
+   * @param subscriptionId  (required)
+   * @param fdXWebhookRedeliveryCreate  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @return ApiResponse&lt;FDXWebhookRedeliveryEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<FDXWebhookRedeliveryEnvelope> createWebhookRedeliveryWithHttpInfo(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nonnull FDXWebhookRedeliveryCreate fdXWebhookRedeliveryCreate, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return createWebhookRedeliveryWithHttpInfo(subscriptionId, fdXWebhookRedeliveryCreate, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Create Webhook Redelivery
+   * Re-send stored events to this endpoint, by event id or time range.
+   * @param subscriptionId  (required)
+   * @param fdXWebhookRedeliveryCreate  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;FDXWebhookRedeliveryEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<FDXWebhookRedeliveryEnvelope> createWebhookRedeliveryWithHttpInfo(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nonnull FDXWebhookRedeliveryCreate fdXWebhookRedeliveryCreate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createWebhookRedeliveryRequestBuilder(subscriptionId, fdXWebhookRedeliveryCreate, xFinaticEnvironment, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createWebhookRedelivery", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<FDXWebhookRedeliveryEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        FDXWebhookRedeliveryEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<FDXWebhookRedeliveryEnvelope>() {});
+        
+
+        return new ApiResponse<FDXWebhookRedeliveryEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createWebhookRedeliveryRequestBuilder(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nonnull FDXWebhookRedeliveryCreate fdXWebhookRedeliveryCreate, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'subscriptionId' is set
+    if (subscriptionId == null) {
+      throw new ApiException(400, "Missing the required parameter 'subscriptionId' when calling createWebhookRedelivery");
+    }
+    // verify the required parameter 'fdXWebhookRedeliveryCreate' is set
+    if (fdXWebhookRedeliveryCreate == null) {
+      throw new ApiException(400, "Missing the required parameter 'fdXWebhookRedeliveryCreate' when calling createWebhookRedelivery");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries"
+        .replace("{subscriptionId}", ApiClient.urlEncode(subscriptionId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    if (xFinaticEnvironment != null) {
+      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
+    }
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(fdXWebhookRedeliveryCreate);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
   }
 
   /**
@@ -532,6 +675,265 @@ public class WebhooksApi {
   }
 
   /**
+   * Get Webhook Redelivery
+   * Progress of one redelivery request.
+   * @param subscriptionId  (required)
+   * @param redeliveryId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @return FDXWebhookRedeliveryEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public FDXWebhookRedeliveryEnvelope getWebhookRedelivery(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nonnull UUID redeliveryId, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getWebhookRedelivery(subscriptionId, redeliveryId, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Webhook Redelivery
+   * Progress of one redelivery request.
+   * @param subscriptionId  (required)
+   * @param redeliveryId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return FDXWebhookRedeliveryEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public FDXWebhookRedeliveryEnvelope getWebhookRedelivery(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nonnull UUID redeliveryId, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<FDXWebhookRedeliveryEnvelope> localVarResponse = getWebhookRedeliveryWithHttpInfo(subscriptionId, redeliveryId, xFinaticEnvironment, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get Webhook Redelivery
+   * Progress of one redelivery request.
+   * @param subscriptionId  (required)
+   * @param redeliveryId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @return ApiResponse&lt;FDXWebhookRedeliveryEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<FDXWebhookRedeliveryEnvelope> getWebhookRedeliveryWithHttpInfo(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nonnull UUID redeliveryId, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getWebhookRedeliveryWithHttpInfo(subscriptionId, redeliveryId, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Get Webhook Redelivery
+   * Progress of one redelivery request.
+   * @param subscriptionId  (required)
+   * @param redeliveryId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;FDXWebhookRedeliveryEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<FDXWebhookRedeliveryEnvelope> getWebhookRedeliveryWithHttpInfo(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nonnull UUID redeliveryId, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getWebhookRedeliveryRequestBuilder(subscriptionId, redeliveryId, xFinaticEnvironment, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getWebhookRedelivery", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<FDXWebhookRedeliveryEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        FDXWebhookRedeliveryEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<FDXWebhookRedeliveryEnvelope>() {});
+        
+
+        return new ApiResponse<FDXWebhookRedeliveryEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getWebhookRedeliveryRequestBuilder(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nonnull UUID redeliveryId, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'subscriptionId' is set
+    if (subscriptionId == null) {
+      throw new ApiException(400, "Missing the required parameter 'subscriptionId' when calling getWebhookRedelivery");
+    }
+    // verify the required parameter 'redeliveryId' is set
+    if (redeliveryId == null) {
+      throw new ApiException(400, "Missing the required parameter 'redeliveryId' when calling getWebhookRedelivery");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries/{redelivery_id}"
+        .replace("{subscriptionId}", ApiClient.urlEncode(subscriptionId.toString()))
+        .replace("{redelivery_id}", ApiClient.urlEncode(redeliveryId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    if (xFinaticEnvironment != null) {
+      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * List Webhook Redeliveries
+   * Recent redelivery requests for this endpoint with their progress.
+   * @param subscriptionId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @return FDXWebhookRedeliveryListEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public FDXWebhookRedeliveryListEnvelope listWebhookRedeliveries(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return listWebhookRedeliveries(subscriptionId, xFinaticEnvironment, null);
+  }
+
+  /**
+   * List Webhook Redeliveries
+   * Recent redelivery requests for this endpoint with their progress.
+   * @param subscriptionId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return FDXWebhookRedeliveryListEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public FDXWebhookRedeliveryListEnvelope listWebhookRedeliveries(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<FDXWebhookRedeliveryListEnvelope> localVarResponse = listWebhookRedeliveriesWithHttpInfo(subscriptionId, xFinaticEnvironment, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * List Webhook Redeliveries
+   * Recent redelivery requests for this endpoint with their progress.
+   * @param subscriptionId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @return ApiResponse&lt;FDXWebhookRedeliveryListEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<FDXWebhookRedeliveryListEnvelope> listWebhookRedeliveriesWithHttpInfo(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return listWebhookRedeliveriesWithHttpInfo(subscriptionId, xFinaticEnvironment, null);
+  }
+
+  /**
+   * List Webhook Redeliveries
+   * Recent redelivery requests for this endpoint with their progress.
+   * @param subscriptionId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;FDXWebhookRedeliveryListEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<FDXWebhookRedeliveryListEnvelope> listWebhookRedeliveriesWithHttpInfo(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listWebhookRedeliveriesRequestBuilder(subscriptionId, xFinaticEnvironment, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listWebhookRedeliveries", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<FDXWebhookRedeliveryListEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        FDXWebhookRedeliveryListEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<FDXWebhookRedeliveryListEnvelope>() {});
+        
+
+        return new ApiResponse<FDXWebhookRedeliveryListEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listWebhookRedeliveriesRequestBuilder(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'subscriptionId' is set
+    if (subscriptionId == null) {
+      throw new ApiException(400, "Missing the required parameter 'subscriptionId' when calling listWebhookRedeliveries");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries"
+        .replace("{subscriptionId}", ApiClient.urlEncode(subscriptionId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    if (xFinaticEnvironment != null) {
+      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * List Webhook Subscriptions
    * List webhook subscriptions for the current company account.
    * @param xFinaticEnvironment  (optional)
@@ -636,6 +1038,131 @@ public class WebhooksApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Resume Webhook Subscription
+   * Resume delivery to an endpoint Finatic paused after repeated failures.
+   * @param subscriptionId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @return FDXWebhookSubscriptionEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public FDXWebhookSubscriptionEnvelope resumeWebhookSubscription(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return resumeWebhookSubscription(subscriptionId, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Resume Webhook Subscription
+   * Resume delivery to an endpoint Finatic paused after repeated failures.
+   * @param subscriptionId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return FDXWebhookSubscriptionEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public FDXWebhookSubscriptionEnvelope resumeWebhookSubscription(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<FDXWebhookSubscriptionEnvelope> localVarResponse = resumeWebhookSubscriptionWithHttpInfo(subscriptionId, xFinaticEnvironment, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Resume Webhook Subscription
+   * Resume delivery to an endpoint Finatic paused after repeated failures.
+   * @param subscriptionId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @return ApiResponse&lt;FDXWebhookSubscriptionEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<FDXWebhookSubscriptionEnvelope> resumeWebhookSubscriptionWithHttpInfo(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return resumeWebhookSubscriptionWithHttpInfo(subscriptionId, xFinaticEnvironment, null);
+  }
+
+  /**
+   * Resume Webhook Subscription
+   * Resume delivery to an endpoint Finatic paused after repeated failures.
+   * @param subscriptionId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;FDXWebhookSubscriptionEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<FDXWebhookSubscriptionEnvelope> resumeWebhookSubscriptionWithHttpInfo(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = resumeWebhookSubscriptionRequestBuilder(subscriptionId, xFinaticEnvironment, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("resumeWebhookSubscription", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<FDXWebhookSubscriptionEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        FDXWebhookSubscriptionEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<FDXWebhookSubscriptionEnvelope>() {});
+        
+
+        return new ApiResponse<FDXWebhookSubscriptionEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder resumeWebhookSubscriptionRequestBuilder(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'subscriptionId' is set
+    if (subscriptionId == null) {
+      throw new ApiException(400, "Missing the required parameter 'subscriptionId' when calling resumeWebhookSubscription");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/webhooks/subscriptions/{subscriptionId}/resume"
+        .replace("{subscriptionId}", ApiClient.urlEncode(subscriptionId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    if (xFinaticEnvironment != null) {
+      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
@@ -761,6 +1288,141 @@ public class WebhooksApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Rotate Webhook Subscription Secret
+   * Rotate the signing secret; the new secret is returned once.  The previous secret stays valid for &#x60;overlapHours&#x60; (default 24): each delivery then also carries &#x60;Finatic-Signature-Previous&#x60;.
+   * @param subscriptionId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @param fdXWebhookSecretRotate  (optional)
+   * @return FDXWebhookSubscriptionEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public FDXWebhookSubscriptionEnvelope rotateWebhookSecret(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment, @jakarta.annotation.Nullable FDXWebhookSecretRotate fdXWebhookSecretRotate) throws ApiException {
+    return rotateWebhookSecret(subscriptionId, xFinaticEnvironment, fdXWebhookSecretRotate, null);
+  }
+
+  /**
+   * Rotate Webhook Subscription Secret
+   * Rotate the signing secret; the new secret is returned once.  The previous secret stays valid for &#x60;overlapHours&#x60; (default 24): each delivery then also carries &#x60;Finatic-Signature-Previous&#x60;.
+   * @param subscriptionId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @param fdXWebhookSecretRotate  (optional)
+   * @param headers Optional headers to include in the request
+   * @return FDXWebhookSubscriptionEnvelope
+   * @throws ApiException if fails to make API call
+   */
+  public FDXWebhookSubscriptionEnvelope rotateWebhookSecret(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment, @jakarta.annotation.Nullable FDXWebhookSecretRotate fdXWebhookSecretRotate, Map<String, String> headers) throws ApiException {
+    ApiResponse<FDXWebhookSubscriptionEnvelope> localVarResponse = rotateWebhookSecretWithHttpInfo(subscriptionId, xFinaticEnvironment, fdXWebhookSecretRotate, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Rotate Webhook Subscription Secret
+   * Rotate the signing secret; the new secret is returned once.  The previous secret stays valid for &#x60;overlapHours&#x60; (default 24): each delivery then also carries &#x60;Finatic-Signature-Previous&#x60;.
+   * @param subscriptionId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @param fdXWebhookSecretRotate  (optional)
+   * @return ApiResponse&lt;FDXWebhookSubscriptionEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<FDXWebhookSubscriptionEnvelope> rotateWebhookSecretWithHttpInfo(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment, @jakarta.annotation.Nullable FDXWebhookSecretRotate fdXWebhookSecretRotate) throws ApiException {
+    return rotateWebhookSecretWithHttpInfo(subscriptionId, xFinaticEnvironment, fdXWebhookSecretRotate, null);
+  }
+
+  /**
+   * Rotate Webhook Subscription Secret
+   * Rotate the signing secret; the new secret is returned once.  The previous secret stays valid for &#x60;overlapHours&#x60; (default 24): each delivery then also carries &#x60;Finatic-Signature-Previous&#x60;.
+   * @param subscriptionId  (required)
+   * @param xFinaticEnvironment  (optional)
+   * @param fdXWebhookSecretRotate  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;FDXWebhookSubscriptionEnvelope&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<FDXWebhookSubscriptionEnvelope> rotateWebhookSecretWithHttpInfo(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment, @jakarta.annotation.Nullable FDXWebhookSecretRotate fdXWebhookSecretRotate, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = rotateWebhookSecretRequestBuilder(subscriptionId, xFinaticEnvironment, fdXWebhookSecretRotate, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("rotateWebhookSecret", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<FDXWebhookSubscriptionEnvelope>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        FDXWebhookSubscriptionEnvelope responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<FDXWebhookSubscriptionEnvelope>() {});
+        
+
+        return new ApiResponse<FDXWebhookSubscriptionEnvelope>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder rotateWebhookSecretRequestBuilder(@jakarta.annotation.Nonnull UUID subscriptionId, @jakarta.annotation.Nullable String xFinaticEnvironment, @jakarta.annotation.Nullable FDXWebhookSecretRotate fdXWebhookSecretRotate, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'subscriptionId' is set
+    if (subscriptionId == null) {
+      throw new ApiException(400, "Missing the required parameter 'subscriptionId' when calling rotateWebhookSecret");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/webhooks/subscriptions/{subscriptionId}/rotate-secret"
+        .replace("{subscriptionId}", ApiClient.urlEncode(subscriptionId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    if (xFinaticEnvironment != null) {
+      localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());
+    }
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(fdXWebhookSecretRotate);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }

@@ -89,9 +89,17 @@ AccountOrderPayload order = new AccountOrderPayload()
     .putAdditionalProperty("orderType", "market")
     .putAdditionalProperty("action", "buy")
     .putAdditionalProperty("orderQty", 1)
-    .putAdditionalProperty("timeInForce", "day"); // fields are per account: GET /api/v1/accounts/{id}/order-schema
+    .putAdditionalProperty("timeInForce", "day"); // fields are per account: getOrderSchemas (GET /api/v1/accounts/{id}/order-schemas)
 finatic.accounts().placeOrder(UUID.fromString(accountId), "partner-order-123",
     new AccountOrderCommandRequest().order(order), null);
+
+// Modify sends only the fields that change, with the same wire names:
+// orderQty, action, price, stopPrice, timeInForce.
+AccountOrderPayload change = new AccountOrderPayload()
+    .putAdditionalProperty("orderQty", 2)
+    .putAdditionalProperty("price", "187.50"); // a decimal string, BigDecimal or double (Decimals.of(0.1) is exactly 0.1)
+finatic.accounts().modifyOrder(UUID.fromString(accountId), orderId, "partner-modify-1",
+    new AccountOrderCommandRequest().order(change), null);
 ```
 
 The body goes out as `{"order": {...}}`.
@@ -111,12 +119,14 @@ account-scoped reads.
 
 ## Verify a webhook
 
-Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
-`X-Finatic-Signature`): HMAC-SHA256 of the exact raw request body, keyed with
-your endpoint's signing secret as given (its UTF-8 bytes; do not hex-decode
-it). `Webhooks.verify` checks it in constant time, checks the signed
-`createdAt` against a replay window (default 300 seconds), and returns the
-decoded event:
+Every delivery carries a v2 signature: `Finatic-Signature-Timestamp` (Unix
+seconds of the send attempt) and `Finatic-Signature-V2: v2=<hex>`, an
+HMAC-SHA256 over `<timestamp>.<raw body>` keyed with your endpoint's signing
+secret as given (its UTF-8 bytes; do not hex-decode it). The v1 header
+`Finatic-Signature: sha256=<hex>` (HMAC over the raw body) is still sent, and
+every header is mirrored as `X-Finatic-*`. `Webhooks.verify` checks the
+signature in constant time, checks the signed send time against a replay window
+(default 300 seconds), and returns the decoded event:
 
 ```java
 byte[] body = request.getInputStream().readAllBytes(); // raw bytes, before any JSON parsing
@@ -138,22 +148,25 @@ try {
   reproduce the signed bytes.
 - **Deduplicate on `eventId`.** Delivery is at-least-once: retries and
   redeliveries send the same `eventId` and `createdAt`.
-- **Replay window.** The `Finatic-Timestamp` header is not signed, so the
-  window is measured from the signed body's `createdAt`. Pass `Duration.ZERO`
-  as the tolerance for a manual redelivery of an old event and rely on
-  `eventId` deduplication.
+- **Replay window.** Measured on the signed send time (`Finatic-Signature-Timestamp`),
+  never on the event's `createdAt`, so a late or backlog delivery after your outage
+  still verifies. Pass `Duration.ZERO` as the tolerance to skip it (manual redelivery)
+  and rely on `eventId` deduplication. A delivery with only the v1 header is verified
+  without a freshness check. The `Finatic-Timestamp` header is the event time and is
+  unsigned.
+- **Secret rotation.** `Webhooks.verify(body, headers, List.of(newSecret, oldSecret))`
+  accepts a delivery signed by any listed secret.
 - Failure reasons (`getReason()`) are stable: `missing_signature`,
   `invalid_signature_format`, `signature_mismatch`, `invalid_payload`,
-  `missing_timestamp`, `timestamp_outside_tolerance`.
+  `timestamp_outside_tolerance`.
 - An `eventType` newer than this SDK is accepted (`isKnownEventType()` is
-  then false; `getJson()` keeps every field). Grouped-sync events
-  (`account.orders.updated`, `account.transactions.updated`) carry the decoded
-  `FDXSyncSummaryData` in `getSyncSummary()`; `Webhooks.decodeGroupedSync`
-  decodes an already-parsed body.
+  then false; `getJson()` keeps every field and `getData()` is the body data
+  whatever its shape).
+  There are no summary events: one webhook per order (`order.*`), and the first sync sends `account.sync.succeeded`.
 
 The tests verify deliveries signed by the Finatic webhook sender
-(`tests/fixtures/webhook-signature-fixtures.json`, shared with the Python and
-Node SDKs).
+(`tests/fixtures/webhook-signature-fixtures.json`, shared byte-for-byte with all
+server SDKs).
 
 ## Errors and retries
 
@@ -195,12 +208,12 @@ for (FDXBrokerOrder order : finatic.iterateOrders(accountId, 0)) {
 long fills = finatic.iterateOrderFills(accountId, orderId, 500).stream().count();
 ```
 
-`iterateOrders`, `iteratePositions`, `iterateBalances`, `iterateTransactions`
-and `iterateAccountResource` follow `meta.next_page_token`;
+`iterateOrders`, `iteratePositions`, `iterateBalances` and `iterateTransactions`
+follow `meta.next_page_token`;
 `iterateOrderFills` follows `meta.next_offset`.
 For any other list call, use the generic helper: `Pagination.byPageToken(token -> ...)`
 or `Pagination.byOffset(offset -> ...)` take a closure that fetches one page
-(`new Pagination.Page<>(rows, meta)`) and return a lazy `Iterable` (`.stream()` too). Pages are fetched lazily;
+(`Pagination.Page.of(rows, success.getMeta())`, or `new Pagination.Page<>(rows, metaMap)`) and return a lazy `Iterable` (`.stream()` too). Pages are fetched lazily;
 iteration stops on a repeated token or a non-advancing offset. API errors
 surface as `FinaticApiException` during iteration.
 
@@ -239,7 +252,17 @@ can tell which SDK versions are in use. It carries no user data.
 | `dev.finatic.server.FinaticServer`, `Session`, `PortalOptions`, `Pagination`, `RetryingHttpClient`, `RetryPolicy`, `Webhooks`, `WebhookEvent`, `Version` | Hand-written client, retries, iterators, webhook verification |
 | `dev.finatic.server.api`, `dev.finatic.server.model`, `ApiClient`, ... | Generated from the FinaticAPI OpenAPI contract (openapi-generator 7.18.0, `native` library) |
 | `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated server spec |
-| `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |
+| `scripts/` | `generate.sh`, `tooling.sh` (shared sdk-tooling: curate, drift, pull, version, changelog) |
+
+## Hand-written vs generated files
+
+| Kind | Files |
+|------|-------|
+| Hand-written (edit these) | `dev/finatic/server/`: `FinaticServer`, `Session`, `PortalOptions`, `Environment`, `Pagination`, `RetryingHttpClient`, `RetryPolicy`, `RealtimeClient`, `Webhooks`, `WebhookEvent`, `WebhookEventTypes`, `WebhookVerificationException`, `FinaticApiException`, `Decimals`, `Version` |
+| Generated from the FinaticAPI OpenAPI contract (do not edit; regenerate with `scripts/generate.sh`) | `dev/finatic/server/{api,model}/**` plus `ApiClient`, `ApiException`, `ApiResponse`, `Configuration`, `JSON`, `Pair`, `RFC3339*`, `ServerConfiguration`, `ServerVariable` |
+| Pinned spec | `spec/` (artifact, provenance, curated server spec) |
+
+`.gitattributes` marks the generated paths `linguist-generated`, so GitHub collapses them in diffs and leaves them out of language statistics. Keep it in step with this table when generated paths change.
 
 ## Common commands
 
@@ -247,7 +270,7 @@ can tell which SDK versions are in use. It carries no user data.
 |------|---------|
 | Test (+ coverage gate) | `mvn verify` |
 | Regenerate | `scripts/generate.sh` (needs Docker) |
-| Drift check | `scripts/check_drift.sh` |
+| Drift check | `scripts/tooling.sh check_drift` |
 | Smoke vs mock | `mock/run.sh server && mvn -q install -DskipTests && mvn -q -f examples/pom.xml compile exec:java` |
 
 ## Documentation

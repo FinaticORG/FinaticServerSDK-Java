@@ -42,6 +42,10 @@ public enum FDXOrderType {
   
   MARKET_IF_TOUCHED("MARKET_IF_TOUCHED"),
   
+  LIMIT_IF_TOUCHED("LIMIT_IF_TOUCHED"),
+  
+  TRAILING_STOP_LIMIT("TRAILING_STOP_LIMIT"),
+  
   UNKNOWN_DEFAULT_OPEN_API("unknown_default_open_api");
 
   private String value;

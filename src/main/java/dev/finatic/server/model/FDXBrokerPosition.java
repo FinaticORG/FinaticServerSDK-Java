@@ -25,23 +25,11 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import dev.finatic.server.model.Assettype;
-import dev.finatic.server.model.Averagebuyprice;
-import dev.finatic.server.model.Averagesellprice;
-import dev.finatic.server.model.Costbasis;
-import dev.finatic.server.model.Costbasiswithcommission;
-import dev.finatic.server.model.Currentprice;
 import dev.finatic.server.model.FDXInstrumentDescriptor;
-import dev.finatic.server.model.Marketvalue;
-import dev.finatic.server.model.Quantity1;
-import dev.finatic.server.model.Realizedprofitloss;
-import dev.finatic.server.model.Realizedprofitlosspercent;
-import dev.finatic.server.model.Realizedprofitlosswithcommission;
 import dev.finatic.server.model.Securityidtype;
 import dev.finatic.server.model.Side1;
 import dev.finatic.server.model.Status1;
-import dev.finatic.server.model.Units;
-import dev.finatic.server.model.Unrealizedprofitloss;
-import dev.finatic.server.model.Unrealizedprofitlosspercent;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
@@ -100,11 +88,11 @@ public class FDXBrokerPosition {
 
   public static final String JSON_PROPERTY_AVERAGE_BUY_PRICE = "averageBuyPrice";
   @jakarta.annotation.Nullable
-  private Averagebuyprice averageBuyPrice;
+  private BigDecimal averageBuyPrice;
 
   public static final String JSON_PROPERTY_AVERAGE_SELL_PRICE = "averageSellPrice";
   @jakarta.annotation.Nullable
-  private Averagesellprice averageSellPrice;
+  private BigDecimal averageSellPrice;
 
   public static final String JSON_PROPERTY_BROKER_POSITION_ID = "brokerPositionId";
   @jakarta.annotation.Nullable
@@ -116,15 +104,15 @@ public class FDXBrokerPosition {
 
   public static final String JSON_PROPERTY_COST_BASIS = "costBasis";
   @jakarta.annotation.Nullable
-  private Costbasis costBasis;
+  private BigDecimal costBasis;
 
   public static final String JSON_PROPERTY_COST_BASIS_WITH_COMMISSION = "costBasisWithCommission";
   @jakarta.annotation.Nullable
-  private Costbasiswithcommission costBasisWithCommission;
+  private BigDecimal costBasisWithCommission;
 
   public static final String JSON_PROPERTY_CURRENT_PRICE = "currentPrice";
   @jakarta.annotation.Nullable
-  private Currentprice currentPrice;
+  private BigDecimal currentPrice;
 
   public static final String JSON_PROPERTY_ID = "id";
   @jakarta.annotation.Nullable
@@ -144,7 +132,7 @@ public class FDXBrokerPosition {
 
   public static final String JSON_PROPERTY_MARKET_VALUE = "marketValue";
   @jakarta.annotation.Nullable
-  private Marketvalue marketValue;
+  private BigDecimal marketValue;
 
   public static final String JSON_PROPERTY_METADATA = "metadata";
   @jakarta.annotation.Nullable
@@ -172,19 +160,19 @@ public class FDXBrokerPosition {
 
   public static final String JSON_PROPERTY_QUANTITY = "quantity";
   @jakarta.annotation.Nonnull
-  private Quantity1 quantity;
+  private BigDecimal quantity;
 
   public static final String JSON_PROPERTY_REALIZED_PROFIT_LOSS = "realizedProfitLoss";
   @jakarta.annotation.Nullable
-  private Realizedprofitloss realizedProfitLoss;
+  private BigDecimal realizedProfitLoss;
 
   public static final String JSON_PROPERTY_REALIZED_PROFIT_LOSS_PERCENT = "realizedProfitLossPercent";
   @jakarta.annotation.Nullable
-  private Realizedprofitlosspercent realizedProfitLossPercent;
+  private BigDecimal realizedProfitLossPercent;
 
   public static final String JSON_PROPERTY_REALIZED_PROFIT_LOSS_WITH_COMMISSION = "realizedProfitLossWithCommission";
   @jakarta.annotation.Nullable
-  private Realizedprofitlosswithcommission realizedProfitLossWithCommission;
+  private BigDecimal realizedProfitLossWithCommission;
 
   public static final String JSON_PROPERTY_SECURITY_ID = "securityId";
   @jakarta.annotation.Nonnull
@@ -208,15 +196,15 @@ public class FDXBrokerPosition {
 
   public static final String JSON_PROPERTY_UNITS = "units";
   @jakarta.annotation.Nullable
-  private Units units;
+  private BigDecimal units;
 
   public static final String JSON_PROPERTY_UNREALIZED_PROFIT_LOSS = "unrealizedProfitLoss";
   @jakarta.annotation.Nullable
-  private Unrealizedprofitloss unrealizedProfitLoss;
+  private BigDecimal unrealizedProfitLoss;
 
   public static final String JSON_PROPERTY_UNREALIZED_PROFIT_LOSS_PERCENT = "unrealizedProfitLossPercent";
   @jakarta.annotation.Nullable
-  private Unrealizedprofitlosspercent unrealizedProfitLossPercent;
+  private BigDecimal unrealizedProfitLossPercent;
 
   public FDXBrokerPosition() { 
   }
@@ -269,7 +257,7 @@ public class FDXBrokerPosition {
   }
 
 
-  public FDXBrokerPosition averageBuyPrice(@jakarta.annotation.Nullable Averagebuyprice averageBuyPrice) {
+  public FDXBrokerPosition averageBuyPrice(@jakarta.annotation.Nullable BigDecimal averageBuyPrice) {
     this.averageBuyPrice = averageBuyPrice;
     return this;
   }
@@ -281,19 +269,19 @@ public class FDXBrokerPosition {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_AVERAGE_BUY_PRICE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Averagebuyprice getAverageBuyPrice() {
+  public BigDecimal getAverageBuyPrice() {
     return averageBuyPrice;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_AVERAGE_BUY_PRICE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAverageBuyPrice(@jakarta.annotation.Nullable Averagebuyprice averageBuyPrice) {
+  public void setAverageBuyPrice(@jakarta.annotation.Nullable BigDecimal averageBuyPrice) {
     this.averageBuyPrice = averageBuyPrice;
   }
 
 
-  public FDXBrokerPosition averageSellPrice(@jakarta.annotation.Nullable Averagesellprice averageSellPrice) {
+  public FDXBrokerPosition averageSellPrice(@jakarta.annotation.Nullable BigDecimal averageSellPrice) {
     this.averageSellPrice = averageSellPrice;
     return this;
   }
@@ -305,14 +293,14 @@ public class FDXBrokerPosition {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_AVERAGE_SELL_PRICE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Averagesellprice getAverageSellPrice() {
+  public BigDecimal getAverageSellPrice() {
     return averageSellPrice;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_AVERAGE_SELL_PRICE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAverageSellPrice(@jakarta.annotation.Nullable Averagesellprice averageSellPrice) {
+  public void setAverageSellPrice(@jakarta.annotation.Nullable BigDecimal averageSellPrice) {
     this.averageSellPrice = averageSellPrice;
   }
 
@@ -365,7 +353,7 @@ public class FDXBrokerPosition {
   }
 
 
-  public FDXBrokerPosition costBasis(@jakarta.annotation.Nullable Costbasis costBasis) {
+  public FDXBrokerPosition costBasis(@jakarta.annotation.Nullable BigDecimal costBasis) {
     this.costBasis = costBasis;
     return this;
   }
@@ -377,19 +365,19 @@ public class FDXBrokerPosition {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_COST_BASIS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Costbasis getCostBasis() {
+  public BigDecimal getCostBasis() {
     return costBasis;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_COST_BASIS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCostBasis(@jakarta.annotation.Nullable Costbasis costBasis) {
+  public void setCostBasis(@jakarta.annotation.Nullable BigDecimal costBasis) {
     this.costBasis = costBasis;
   }
 
 
-  public FDXBrokerPosition costBasisWithCommission(@jakarta.annotation.Nullable Costbasiswithcommission costBasisWithCommission) {
+  public FDXBrokerPosition costBasisWithCommission(@jakarta.annotation.Nullable BigDecimal costBasisWithCommission) {
     this.costBasisWithCommission = costBasisWithCommission;
     return this;
   }
@@ -401,19 +389,19 @@ public class FDXBrokerPosition {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_COST_BASIS_WITH_COMMISSION, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Costbasiswithcommission getCostBasisWithCommission() {
+  public BigDecimal getCostBasisWithCommission() {
     return costBasisWithCommission;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_COST_BASIS_WITH_COMMISSION, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCostBasisWithCommission(@jakarta.annotation.Nullable Costbasiswithcommission costBasisWithCommission) {
+  public void setCostBasisWithCommission(@jakarta.annotation.Nullable BigDecimal costBasisWithCommission) {
     this.costBasisWithCommission = costBasisWithCommission;
   }
 
 
-  public FDXBrokerPosition currentPrice(@jakarta.annotation.Nullable Currentprice currentPrice) {
+  public FDXBrokerPosition currentPrice(@jakarta.annotation.Nullable BigDecimal currentPrice) {
     this.currentPrice = currentPrice;
     return this;
   }
@@ -425,14 +413,14 @@ public class FDXBrokerPosition {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_CURRENT_PRICE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Currentprice getCurrentPrice() {
+  public BigDecimal getCurrentPrice() {
     return currentPrice;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_CURRENT_PRICE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCurrentPrice(@jakarta.annotation.Nullable Currentprice currentPrice) {
+  public void setCurrentPrice(@jakarta.annotation.Nullable BigDecimal currentPrice) {
     this.currentPrice = currentPrice;
   }
 
@@ -533,7 +521,7 @@ public class FDXBrokerPosition {
   }
 
 
-  public FDXBrokerPosition marketValue(@jakarta.annotation.Nullable Marketvalue marketValue) {
+  public FDXBrokerPosition marketValue(@jakarta.annotation.Nullable BigDecimal marketValue) {
     this.marketValue = marketValue;
     return this;
   }
@@ -545,14 +533,14 @@ public class FDXBrokerPosition {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_MARKET_VALUE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Marketvalue getMarketValue() {
+  public BigDecimal getMarketValue() {
     return marketValue;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_MARKET_VALUE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMarketValue(@jakarta.annotation.Nullable Marketvalue marketValue) {
+  public void setMarketValue(@jakarta.annotation.Nullable BigDecimal marketValue) {
     this.marketValue = marketValue;
   }
 
@@ -709,31 +697,31 @@ public class FDXBrokerPosition {
   }
 
 
-  public FDXBrokerPosition quantity(@jakarta.annotation.Nonnull Quantity1 quantity) {
+  public FDXBrokerPosition quantity(@jakarta.annotation.Nonnull BigDecimal quantity) {
     this.quantity = quantity;
     return this;
   }
 
   /**
-   * Get quantity
+   * Current position quantity (can be negative for short)
    * @return quantity
    */
   @jakarta.annotation.Nonnull
   @JsonProperty(value = JSON_PROPERTY_QUANTITY, required = true)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public Quantity1 getQuantity() {
+  public BigDecimal getQuantity() {
     return quantity;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_QUANTITY, required = true)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setQuantity(@jakarta.annotation.Nonnull Quantity1 quantity) {
+  public void setQuantity(@jakarta.annotation.Nonnull BigDecimal quantity) {
     this.quantity = quantity;
   }
 
 
-  public FDXBrokerPosition realizedProfitLoss(@jakarta.annotation.Nullable Realizedprofitloss realizedProfitLoss) {
+  public FDXBrokerPosition realizedProfitLoss(@jakarta.annotation.Nullable BigDecimal realizedProfitLoss) {
     this.realizedProfitLoss = realizedProfitLoss;
     return this;
   }
@@ -745,19 +733,19 @@ public class FDXBrokerPosition {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_REALIZED_PROFIT_LOSS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Realizedprofitloss getRealizedProfitLoss() {
+  public BigDecimal getRealizedProfitLoss() {
     return realizedProfitLoss;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_REALIZED_PROFIT_LOSS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setRealizedProfitLoss(@jakarta.annotation.Nullable Realizedprofitloss realizedProfitLoss) {
+  public void setRealizedProfitLoss(@jakarta.annotation.Nullable BigDecimal realizedProfitLoss) {
     this.realizedProfitLoss = realizedProfitLoss;
   }
 
 
-  public FDXBrokerPosition realizedProfitLossPercent(@jakarta.annotation.Nullable Realizedprofitlosspercent realizedProfitLossPercent) {
+  public FDXBrokerPosition realizedProfitLossPercent(@jakarta.annotation.Nullable BigDecimal realizedProfitLossPercent) {
     this.realizedProfitLossPercent = realizedProfitLossPercent;
     return this;
   }
@@ -769,19 +757,19 @@ public class FDXBrokerPosition {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_REALIZED_PROFIT_LOSS_PERCENT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Realizedprofitlosspercent getRealizedProfitLossPercent() {
+  public BigDecimal getRealizedProfitLossPercent() {
     return realizedProfitLossPercent;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_REALIZED_PROFIT_LOSS_PERCENT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setRealizedProfitLossPercent(@jakarta.annotation.Nullable Realizedprofitlosspercent realizedProfitLossPercent) {
+  public void setRealizedProfitLossPercent(@jakarta.annotation.Nullable BigDecimal realizedProfitLossPercent) {
     this.realizedProfitLossPercent = realizedProfitLossPercent;
   }
 
 
-  public FDXBrokerPosition realizedProfitLossWithCommission(@jakarta.annotation.Nullable Realizedprofitlosswithcommission realizedProfitLossWithCommission) {
+  public FDXBrokerPosition realizedProfitLossWithCommission(@jakarta.annotation.Nullable BigDecimal realizedProfitLossWithCommission) {
     this.realizedProfitLossWithCommission = realizedProfitLossWithCommission;
     return this;
   }
@@ -793,14 +781,14 @@ public class FDXBrokerPosition {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_REALIZED_PROFIT_LOSS_WITH_COMMISSION, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Realizedprofitlosswithcommission getRealizedProfitLossWithCommission() {
+  public BigDecimal getRealizedProfitLossWithCommission() {
     return realizedProfitLossWithCommission;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_REALIZED_PROFIT_LOSS_WITH_COMMISSION, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setRealizedProfitLossWithCommission(@jakarta.annotation.Nullable Realizedprofitlosswithcommission realizedProfitLossWithCommission) {
+  public void setRealizedProfitLossWithCommission(@jakarta.annotation.Nullable BigDecimal realizedProfitLossWithCommission) {
     this.realizedProfitLossWithCommission = realizedProfitLossWithCommission;
   }
 
@@ -925,7 +913,7 @@ public class FDXBrokerPosition {
   }
 
 
-  public FDXBrokerPosition units(@jakarta.annotation.Nullable Units units) {
+  public FDXBrokerPosition units(@jakarta.annotation.Nullable BigDecimal units) {
     this.units = units;
     return this;
   }
@@ -937,19 +925,19 @@ public class FDXBrokerPosition {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_UNITS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Units getUnits() {
+  public BigDecimal getUnits() {
     return units;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_UNITS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setUnits(@jakarta.annotation.Nullable Units units) {
+  public void setUnits(@jakarta.annotation.Nullable BigDecimal units) {
     this.units = units;
   }
 
 
-  public FDXBrokerPosition unrealizedProfitLoss(@jakarta.annotation.Nullable Unrealizedprofitloss unrealizedProfitLoss) {
+  public FDXBrokerPosition unrealizedProfitLoss(@jakarta.annotation.Nullable BigDecimal unrealizedProfitLoss) {
     this.unrealizedProfitLoss = unrealizedProfitLoss;
     return this;
   }
@@ -961,19 +949,19 @@ public class FDXBrokerPosition {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_UNREALIZED_PROFIT_LOSS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Unrealizedprofitloss getUnrealizedProfitLoss() {
+  public BigDecimal getUnrealizedProfitLoss() {
     return unrealizedProfitLoss;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_UNREALIZED_PROFIT_LOSS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setUnrealizedProfitLoss(@jakarta.annotation.Nullable Unrealizedprofitloss unrealizedProfitLoss) {
+  public void setUnrealizedProfitLoss(@jakarta.annotation.Nullable BigDecimal unrealizedProfitLoss) {
     this.unrealizedProfitLoss = unrealizedProfitLoss;
   }
 
 
-  public FDXBrokerPosition unrealizedProfitLossPercent(@jakarta.annotation.Nullable Unrealizedprofitlosspercent unrealizedProfitLossPercent) {
+  public FDXBrokerPosition unrealizedProfitLossPercent(@jakarta.annotation.Nullable BigDecimal unrealizedProfitLossPercent) {
     this.unrealizedProfitLossPercent = unrealizedProfitLossPercent;
     return this;
   }
@@ -985,14 +973,14 @@ public class FDXBrokerPosition {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_UNREALIZED_PROFIT_LOSS_PERCENT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Unrealizedprofitlosspercent getUnrealizedProfitLossPercent() {
+  public BigDecimal getUnrealizedProfitLossPercent() {
     return unrealizedProfitLossPercent;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_UNREALIZED_PROFIT_LOSS_PERCENT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setUnrealizedProfitLossPercent(@jakarta.annotation.Nullable Unrealizedprofitlosspercent unrealizedProfitLossPercent) {
+  public void setUnrealizedProfitLossPercent(@jakarta.annotation.Nullable BigDecimal unrealizedProfitLossPercent) {
     this.unrealizedProfitLossPercent = unrealizedProfitLossPercent;
   }
 
@@ -1143,12 +1131,12 @@ public class FDXBrokerPosition {
 
     // add `averageBuyPrice` to the URL query string
     if (getAverageBuyPrice() != null) {
-      joiner.add(getAverageBuyPrice().toUrlQueryString(prefix + "averageBuyPrice" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%saverageBuyPrice%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAverageBuyPrice()))));
     }
 
     // add `averageSellPrice` to the URL query string
     if (getAverageSellPrice() != null) {
-      joiner.add(getAverageSellPrice().toUrlQueryString(prefix + "averageSellPrice" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%saverageSellPrice%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAverageSellPrice()))));
     }
 
     // add `brokerPositionId` to the URL query string
@@ -1163,17 +1151,17 @@ public class FDXBrokerPosition {
 
     // add `costBasis` to the URL query string
     if (getCostBasis() != null) {
-      joiner.add(getCostBasis().toUrlQueryString(prefix + "costBasis" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%scostBasis%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCostBasis()))));
     }
 
     // add `costBasisWithCommission` to the URL query string
     if (getCostBasisWithCommission() != null) {
-      joiner.add(getCostBasisWithCommission().toUrlQueryString(prefix + "costBasisWithCommission" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%scostBasisWithCommission%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCostBasisWithCommission()))));
     }
 
     // add `currentPrice` to the URL query string
     if (getCurrentPrice() != null) {
-      joiner.add(getCurrentPrice().toUrlQueryString(prefix + "currentPrice" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%scurrentPrice%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCurrentPrice()))));
     }
 
     // add `id` to the URL query string
@@ -1198,7 +1186,7 @@ public class FDXBrokerPosition {
 
     // add `marketValue` to the URL query string
     if (getMarketValue() != null) {
-      joiner.add(getMarketValue().toUrlQueryString(prefix + "marketValue" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%smarketValue%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMarketValue()))));
     }
 
     // add `metadata` to the URL query string
@@ -1237,22 +1225,22 @@ public class FDXBrokerPosition {
 
     // add `quantity` to the URL query string
     if (getQuantity() != null) {
-      joiner.add(getQuantity().toUrlQueryString(prefix + "quantity" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%squantity%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getQuantity()))));
     }
 
     // add `realizedProfitLoss` to the URL query string
     if (getRealizedProfitLoss() != null) {
-      joiner.add(getRealizedProfitLoss().toUrlQueryString(prefix + "realizedProfitLoss" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%srealizedProfitLoss%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getRealizedProfitLoss()))));
     }
 
     // add `realizedProfitLossPercent` to the URL query string
     if (getRealizedProfitLossPercent() != null) {
-      joiner.add(getRealizedProfitLossPercent().toUrlQueryString(prefix + "realizedProfitLossPercent" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%srealizedProfitLossPercent%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getRealizedProfitLossPercent()))));
     }
 
     // add `realizedProfitLossWithCommission` to the URL query string
     if (getRealizedProfitLossWithCommission() != null) {
-      joiner.add(getRealizedProfitLossWithCommission().toUrlQueryString(prefix + "realizedProfitLossWithCommission" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%srealizedProfitLossWithCommission%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getRealizedProfitLossWithCommission()))));
     }
 
     // add `securityId` to the URL query string
@@ -1282,17 +1270,17 @@ public class FDXBrokerPosition {
 
     // add `units` to the URL query string
     if (getUnits() != null) {
-      joiner.add(getUnits().toUrlQueryString(prefix + "units" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%sunits%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUnits()))));
     }
 
     // add `unrealizedProfitLoss` to the URL query string
     if (getUnrealizedProfitLoss() != null) {
-      joiner.add(getUnrealizedProfitLoss().toUrlQueryString(prefix + "unrealizedProfitLoss" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%sunrealizedProfitLoss%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUnrealizedProfitLoss()))));
     }
 
     // add `unrealizedProfitLossPercent` to the URL query string
     if (getUnrealizedProfitLossPercent() != null) {
-      joiner.add(getUnrealizedProfitLossPercent().toUrlQueryString(prefix + "unrealizedProfitLossPercent" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%sunrealizedProfitLossPercent%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUnrealizedProfitLossPercent()))));
     }
 
     return joiner.toString();

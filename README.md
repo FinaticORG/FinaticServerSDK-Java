@@ -12,11 +12,11 @@ Maven:
 <dependency>
   <groupId>dev.finatic</groupId>
   <artifactId>finatic-server</artifactId>
-  <version>0.4.1</version>
+  <version>0.5.0</version>
 </dependency>
 ```
 
-Gradle: `implementation("dev.finatic:finatic-server:0.4.1")`
+Gradle: `implementation("dev.finatic:finatic-server:0.5.0")`
 
 Requires Java 17 or newer. Uses `java.net.http` and Jackson; no other runtime
 dependencies.

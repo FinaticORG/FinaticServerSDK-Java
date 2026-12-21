@@ -1,0 +1,18 @@
+# Marks generated code so GitHub collapses it in PR diffs and excludes it from language stats.
+# Hand-written files are listed in the README section "Hand-written vs generated files".
+src/main/java/dev/finatic/server/api/** linguist-generated=true
+src/main/java/dev/finatic/server/model/** linguist-generated=true
+src/main/java/dev/finatic/server/ApiClient.java linguist-generated=true
+src/main/java/dev/finatic/server/ApiException.java linguist-generated=true
+src/main/java/dev/finatic/server/ApiResponse.java linguist-generated=true
+src/main/java/dev/finatic/server/Configuration.java linguist-generated=true
+src/main/java/dev/finatic/server/JSON.java linguist-generated=true
+src/main/java/dev/finatic/server/Pair.java linguist-generated=true
+src/main/java/dev/finatic/server/RFC3339DateFormat.java linguist-generated=true
+src/main/java/dev/finatic/server/RFC3339InstantDeserializer.java linguist-generated=true
+src/main/java/dev/finatic/server/RFC3339JavaTimeModule.java linguist-generated=true
+src/main/java/dev/finatic/server/ServerConfiguration.java linguist-generated=true
+src/main/java/dev/finatic/server/ServerVariable.java linguist-generated=true
+spec/finaticapi-v1.json linguist-generated=true
+spec/finaticapi-v1.provenance.json linguist-generated=true
+spec/curated/** linguist-generated=true

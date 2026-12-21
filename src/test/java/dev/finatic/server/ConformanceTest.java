@@ -271,7 +271,11 @@ class ConformanceTest {
     assertEquals(k.get("dedupe_capacity").asInt(), RealtimeClient.DEDUPE_CAPACITY);
     Rt rt = new Rt();
     rt.client.subscribe(m -> { });
-    assertTrue(rt.socket().url.endsWith("?" + k.get("ticket_query_parameter").asText() + "=tk1"), rt.socket().url);
+    // The ticket travels in the first auth message, never in the URL (OUT-20); the vector's query-parameter
+    // name only names the deprecated transport.
+    assertEquals("wss://rt.example/ws", rt.socket().url);
+    assertEquals(1, rt.socket().auth.size());
+    assertEquals("tk1", RealtimeClientTest.parse(rt.socket().auth.get(0)).get("ticket").asText());
     List<Integer> fatal = new ArrayList<>();
     RT.get("fatal_ticket_statuses").forEach(s -> fatal.add(s.asInt()));
     assertEquals(new java.util.HashSet<>(fatal), RealtimeClient.FATAL_TICKET_STATUSES);

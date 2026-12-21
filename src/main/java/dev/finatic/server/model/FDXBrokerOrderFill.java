@@ -25,15 +25,10 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import dev.finatic.server.model.Assettype;
-import dev.finatic.server.model.Commission;
-import dev.finatic.server.model.Contractmultiplier;
 import dev.finatic.server.model.FDXInstrumentDescriptor;
-import dev.finatic.server.model.Price;
-import dev.finatic.server.model.Quantity;
 import dev.finatic.server.model.Securityidtype;
 import dev.finatic.server.model.Side;
-import dev.finatic.server.model.Ticksize;
-import dev.finatic.server.model.Tickvalue;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -75,11 +70,11 @@ public class FDXBrokerOrderFill {
 
   public static final String JSON_PROPERTY_COMMISSION = "commission";
   @jakarta.annotation.Nullable
-  private Commission commission;
+  private BigDecimal commission;
 
   public static final String JSON_PROPERTY_CONTRACT_MULTIPLIER = "contractMultiplier";
   @jakarta.annotation.Nullable
-  private Contractmultiplier contractMultiplier;
+  private BigDecimal contractMultiplier;
 
   public static final String JSON_PROPERTY_EXECUTED_AT = "executedAt";
   @jakarta.annotation.Nonnull
@@ -111,11 +106,11 @@ public class FDXBrokerOrderFill {
 
   public static final String JSON_PROPERTY_PRICE = "price";
   @jakarta.annotation.Nonnull
-  private Price price;
+  private BigDecimal price;
 
   public static final String JSON_PROPERTY_QUANTITY = "quantity";
   @jakarta.annotation.Nonnull
-  private Quantity quantity;
+  private BigDecimal quantity;
 
   public static final String JSON_PROPERTY_QUOTE_CURRENCY = "quoteCurrency";
   @jakarta.annotation.Nullable
@@ -135,11 +130,11 @@ public class FDXBrokerOrderFill {
 
   public static final String JSON_PROPERTY_TICK_SIZE = "tickSize";
   @jakarta.annotation.Nullable
-  private Ticksize tickSize;
+  private BigDecimal tickSize;
 
   public static final String JSON_PROPERTY_TICK_VALUE = "tickValue";
   @jakarta.annotation.Nullable
-  private Tickvalue tickValue;
+  private BigDecimal tickValue;
 
   public static final String JSON_PROPERTY_TRADE_ID = "tradeId";
   @jakarta.annotation.Nullable
@@ -176,7 +171,7 @@ public class FDXBrokerOrderFill {
   }
 
 
-  public FDXBrokerOrderFill commission(@jakarta.annotation.Nullable Commission commission) {
+  public FDXBrokerOrderFill commission(@jakarta.annotation.Nullable BigDecimal commission) {
     this.commission = commission;
     return this;
   }
@@ -188,19 +183,19 @@ public class FDXBrokerOrderFill {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_COMMISSION, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Commission getCommission() {
+  public BigDecimal getCommission() {
     return commission;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_COMMISSION, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCommission(@jakarta.annotation.Nullable Commission commission) {
+  public void setCommission(@jakarta.annotation.Nullable BigDecimal commission) {
     this.commission = commission;
   }
 
 
-  public FDXBrokerOrderFill contractMultiplier(@jakarta.annotation.Nullable Contractmultiplier contractMultiplier) {
+  public FDXBrokerOrderFill contractMultiplier(@jakarta.annotation.Nullable BigDecimal contractMultiplier) {
     this.contractMultiplier = contractMultiplier;
     return this;
   }
@@ -212,14 +207,14 @@ public class FDXBrokerOrderFill {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_CONTRACT_MULTIPLIER, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Contractmultiplier getContractMultiplier() {
+  public BigDecimal getContractMultiplier() {
     return contractMultiplier;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_CONTRACT_MULTIPLIER, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setContractMultiplier(@jakarta.annotation.Nullable Contractmultiplier contractMultiplier) {
+  public void setContractMultiplier(@jakarta.annotation.Nullable BigDecimal contractMultiplier) {
     this.contractMultiplier = contractMultiplier;
   }
 
@@ -400,50 +395,50 @@ public class FDXBrokerOrderFill {
   }
 
 
-  public FDXBrokerOrderFill price(@jakarta.annotation.Nonnull Price price) {
+  public FDXBrokerOrderFill price(@jakarta.annotation.Nonnull BigDecimal price) {
     this.price = price;
     return this;
   }
 
   /**
-   * Get price
+   * Execution price
    * @return price
    */
   @jakarta.annotation.Nonnull
   @JsonProperty(value = JSON_PROPERTY_PRICE, required = true)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public Price getPrice() {
+  public BigDecimal getPrice() {
     return price;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_PRICE, required = true)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setPrice(@jakarta.annotation.Nonnull Price price) {
+  public void setPrice(@jakarta.annotation.Nonnull BigDecimal price) {
     this.price = price;
   }
 
 
-  public FDXBrokerOrderFill quantity(@jakarta.annotation.Nonnull Quantity quantity) {
+  public FDXBrokerOrderFill quantity(@jakarta.annotation.Nonnull BigDecimal quantity) {
     this.quantity = quantity;
     return this;
   }
 
   /**
-   * Get quantity
+   * Filled quantity
    * @return quantity
    */
   @jakarta.annotation.Nonnull
   @JsonProperty(value = JSON_PROPERTY_QUANTITY, required = true)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public Quantity getQuantity() {
+  public BigDecimal getQuantity() {
     return quantity;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_QUANTITY, required = true)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setQuantity(@jakarta.annotation.Nonnull Quantity quantity) {
+  public void setQuantity(@jakarta.annotation.Nonnull BigDecimal quantity) {
     this.quantity = quantity;
   }
 
@@ -544,7 +539,7 @@ public class FDXBrokerOrderFill {
   }
 
 
-  public FDXBrokerOrderFill tickSize(@jakarta.annotation.Nullable Ticksize tickSize) {
+  public FDXBrokerOrderFill tickSize(@jakarta.annotation.Nullable BigDecimal tickSize) {
     this.tickSize = tickSize;
     return this;
   }
@@ -556,19 +551,19 @@ public class FDXBrokerOrderFill {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_TICK_SIZE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Ticksize getTickSize() {
+  public BigDecimal getTickSize() {
     return tickSize;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_TICK_SIZE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTickSize(@jakarta.annotation.Nullable Ticksize tickSize) {
+  public void setTickSize(@jakarta.annotation.Nullable BigDecimal tickSize) {
     this.tickSize = tickSize;
   }
 
 
-  public FDXBrokerOrderFill tickValue(@jakarta.annotation.Nullable Tickvalue tickValue) {
+  public FDXBrokerOrderFill tickValue(@jakarta.annotation.Nullable BigDecimal tickValue) {
     this.tickValue = tickValue;
     return this;
   }
@@ -580,14 +575,14 @@ public class FDXBrokerOrderFill {
   @jakarta.annotation.Nullable
   @JsonProperty(value = JSON_PROPERTY_TICK_VALUE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Tickvalue getTickValue() {
+  public BigDecimal getTickValue() {
     return tickValue;
   }
 
 
   @JsonProperty(value = JSON_PROPERTY_TICK_VALUE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTickValue(@jakarta.annotation.Nullable Tickvalue tickValue) {
+  public void setTickValue(@jakarta.annotation.Nullable BigDecimal tickValue) {
     this.tickValue = tickValue;
   }
 
@@ -757,12 +752,12 @@ public class FDXBrokerOrderFill {
 
     // add `commission` to the URL query string
     if (getCommission() != null) {
-      joiner.add(getCommission().toUrlQueryString(prefix + "commission" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%scommission%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCommission()))));
     }
 
     // add `contractMultiplier` to the URL query string
     if (getContractMultiplier() != null) {
-      joiner.add(getContractMultiplier().toUrlQueryString(prefix + "contractMultiplier" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%scontractMultiplier%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getContractMultiplier()))));
     }
 
     // add `executedAt` to the URL query string
@@ -806,12 +801,12 @@ public class FDXBrokerOrderFill {
 
     // add `price` to the URL query string
     if (getPrice() != null) {
-      joiner.add(getPrice().toUrlQueryString(prefix + "price" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%sprice%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPrice()))));
     }
 
     // add `quantity` to the URL query string
     if (getQuantity() != null) {
-      joiner.add(getQuantity().toUrlQueryString(prefix + "quantity" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%squantity%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getQuantity()))));
     }
 
     // add `quoteCurrency` to the URL query string
@@ -836,12 +831,12 @@ public class FDXBrokerOrderFill {
 
     // add `tickSize` to the URL query string
     if (getTickSize() != null) {
-      joiner.add(getTickSize().toUrlQueryString(prefix + "tickSize" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%stickSize%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTickSize()))));
     }
 
     // add `tickValue` to the URL query string
     if (getTickValue() != null) {
-      joiner.add(getTickValue().toUrlQueryString(prefix + "tickValue" + suffix));
+      joiner.add(String.format(java.util.Locale.ROOT, "%stickValue%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTickValue()))));
     }
 
     // add `tradeId` to the URL query string

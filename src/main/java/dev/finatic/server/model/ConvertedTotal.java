@@ -88,7 +88,9 @@ public class ConvertedTotal {
    * Gets or Sets rateType
    */
   public enum RateTypeEnum {
-    REFERENCE(String.valueOf("reference"));
+    REFERENCE(String.valueOf("reference")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -113,7 +115,7 @@ public class ConvertedTotal {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

@@ -99,7 +99,9 @@ public class FDXWebhookRedelivery {
     
     FAILED(String.valueOf("failed")),
     
-    CANCELLED(String.valueOf("cancelled"));
+    CANCELLED(String.valueOf("cancelled")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -124,7 +126,7 @@ public class FDXWebhookRedelivery {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

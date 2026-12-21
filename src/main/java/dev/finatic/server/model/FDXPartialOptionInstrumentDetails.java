@@ -56,7 +56,9 @@ public class FDXPartialOptionInstrumentDetails {
   public enum OptionTypeEnum {
     CALL(String.valueOf("call")),
     
-    PUT(String.valueOf("put"));
+    PUT(String.valueOf("put")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -81,7 +83,7 @@ public class FDXPartialOptionInstrumentDetails {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

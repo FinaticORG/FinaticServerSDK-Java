@@ -51,7 +51,9 @@ public class FDXWebhookRedeliveryCreate {
   public enum EnvironmentEnum {
     LIVE(String.valueOf("live")),
     
-    SANDBOX(String.valueOf("sandbox"));
+    SANDBOX(String.valueOf("sandbox")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -126,7 +128,9 @@ public class FDXWebhookRedeliveryCreate {
     
     CONNECTION_REAUTH_REQUIRED(String.valueOf("connection.reauth.required")),
     
-    USER_MERGED(String.valueOf("user.merged"));
+    USER_MERGED(String.valueOf("user.merged")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -151,7 +155,7 @@ public class FDXWebhookRedeliveryCreate {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

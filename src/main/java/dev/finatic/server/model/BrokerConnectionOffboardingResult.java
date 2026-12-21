@@ -54,7 +54,9 @@ public class BrokerConnectionOffboardingResult {
   public enum ActionEnum {
     COMPANY_GRANTS_REVOKED(String.valueOf("company_grants_revoked")),
     
-    CONNECTION_DELETION_STARTED(String.valueOf("connection_deletion_started"));
+    CONNECTION_DELETION_STARTED(String.valueOf("connection_deletion_started")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -79,7 +81,7 @@ public class BrokerConnectionOffboardingResult {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -105,7 +107,9 @@ public class BrokerConnectionOffboardingResult {
   public enum StateEnum {
     ACCEPTED(String.valueOf("accepted")),
     
-    COMPLETED(String.valueOf("completed"));
+    COMPLETED(String.valueOf("completed")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -130,7 +134,7 @@ public class BrokerConnectionOffboardingResult {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

@@ -73,7 +73,9 @@ public class HoldingChange {
     
     ASSIGNMENT(String.valueOf("assignment")),
     
-    EXERCISE(String.valueOf("exercise"));
+    EXERCISE(String.valueOf("exercise")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -98,7 +100,7 @@ public class HoldingChange {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -124,7 +126,9 @@ public class HoldingChange {
   public enum KindEnum {
     POSITION(String.valueOf("position")),
     
-    CASH(String.valueOf("cash"));
+    CASH(String.valueOf("cash")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -149,7 +153,7 @@ public class HoldingChange {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -171,7 +175,9 @@ public class HoldingChange {
   public enum SourceEnum {
     OBSERVED(String.valueOf("observed")),
     
-    DERIVED(String.valueOf("derived"));
+    DERIVED(String.valueOf("derived")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -196,7 +202,7 @@ public class HoldingChange {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

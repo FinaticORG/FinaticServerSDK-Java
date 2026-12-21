@@ -125,7 +125,7 @@ class WebhooksTest {
     assertFalse(event.isKnownEventType());
     assertEquals("account.future.thing", event.getEventType());
     assertEquals(1, event.getJson().get("newField").asInt());
-    assertNull(event.getPayload().getEventType());
+    assertEquals(dev.finatic.server.model.FDXWebhookPayload.EventTypeEnum.UNKNOWN_DEFAULT_OPEN_API, event.getPayload().getEventType());
   }
 
   @Test

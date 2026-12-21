@@ -109,7 +109,9 @@ public class UnreconciledInstrument {
     
     CONTRACT_SIZE_UNKNOWN(String.valueOf("contract_size_unknown")),
     
-    EXPIRED_NO_SETTLEMENT(String.valueOf("expired_no_settlement"));
+    EXPIRED_NO_SETTLEMENT(String.valueOf("expired_no_settlement")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -134,7 +136,7 @@ public class UnreconciledInstrument {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

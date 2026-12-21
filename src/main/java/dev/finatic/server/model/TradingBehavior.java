@@ -58,7 +58,9 @@ public class TradingBehavior {
    * Gets or Sets basis
    */
   public enum BasisEnum {
-    ESTIMATED_FROM_FILLS(String.valueOf("estimated_from_fills"));
+    ESTIMATED_FROM_FILLS(String.valueOf("estimated_from_fills")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -83,7 +85,7 @@ public class TradingBehavior {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -111,7 +113,9 @@ public class TradingBehavior {
    * Gets or Sets method
    */
   public enum MethodEnum {
-    FIFO(String.valueOf("fifo"));
+    FIFO(String.valueOf("fifo")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -136,7 +140,7 @@ public class TradingBehavior {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -158,7 +162,9 @@ public class TradingBehavior {
   public enum ScopeEnum {
     ACCOUNT(String.valueOf("account")),
     
-    ACCOUNTS(String.valueOf("accounts"));
+    ACCOUNTS(String.valueOf("accounts")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -183,7 +189,7 @@ public class TradingBehavior {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 
@@ -199,7 +205,9 @@ public class TradingBehavior {
    * Gets or Sets timezone
    */
   public enum TimezoneEnum {
-    AMERICA_NEW_YORK(String.valueOf("America/New_York"));
+    AMERICA_NEW_YORK(String.valueOf("America/New_York")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -224,7 +232,7 @@ public class TradingBehavior {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

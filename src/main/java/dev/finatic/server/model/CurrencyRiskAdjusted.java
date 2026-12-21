@@ -99,7 +99,9 @@ public class CurrencyRiskAdjusted {
     
     NO_VARIANCE(String.valueOf("no_variance")),
     
-    NO_DOWNSIDE(String.valueOf("no_downside"));
+    NO_DOWNSIDE(String.valueOf("no_downside")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 

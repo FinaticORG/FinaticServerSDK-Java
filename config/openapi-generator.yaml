@@ -14,6 +14,7 @@ additionalProperties:
   modelPackage: dev.finatic.server.model
   dateLibrary: java8
   useJakartaEe: true
+  enumUnknownDefaultCase: true
   openApiNullable: false
   hideGenerationTimestamp: true
   disallowAdditionalPropertiesIfNotPresent: false

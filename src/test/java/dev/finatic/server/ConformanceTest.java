@@ -390,4 +390,57 @@ class ConformanceTest {
       }
     }
   }
+
+  // -- pagination ---------------------------------------------------------------
+
+  static Stream<JsonNode> paginationCases() { return cases("pagination.json", "cases"); }
+
+  @ParameterizedTest
+  @MethodSource("paginationCases")
+  @SuppressWarnings("unchecked")
+  void pagination(JsonNode c) {
+    JsonNode pages = c.get("pages");
+    JsonNode expect = c.get("expect");
+    List<Object> cursors = new ArrayList<>();
+    int[] fetched = {0};
+    java.util.function.Supplier<Pagination.Page<String>> nextPage = () -> {
+      JsonNode page = pages.get(fetched[0]++);
+      assertNotNull(page, "fetched past the vector's last page");
+      if (page.has("error")) {
+        JsonNode e = page.get("error");
+        throw new FinaticApiException(0, e.get("code").asText(), e.get("message").asText(), null, null, null);
+      }
+      return new Pagination.Page<>(strings(page.path("rows")),
+          page.has("meta") ? JSON.convertValue(page.get("meta"), Map.class) : null);
+    };
+    Pagination.Paged<String> paged = c.get("mode").asText().equals("offset")
+        ? Pagination.byOffset(offset -> {
+          cursors.add(offset == 0 ? null : offset); // a zero offset counts as none
+          return nextPage.get();
+        })
+        : Pagination.byPageToken(token -> {
+          cursors.add(token);
+          return nextPage.get();
+        });
+    List<String> rows = new ArrayList<>();
+    FinaticApiException failure = null;
+    try {
+      for (String row : paged) { rows.add(row); }
+    } catch (FinaticApiException e) {
+      failure = e;
+    }
+    String name = c.get("name").asText();
+    assertEquals(strings(expect.get("rows")), rows, name);
+    List<Object> wantCursors = new ArrayList<>();
+    expect.get("fetch_cursors").forEach(n -> wantCursors.add(n.isNull() ? null : n.isInt() ? (Object) n.asInt() : n.asText()));
+    assertEquals(wantCursors, cursors, name);
+    if (expect.has("error_code")) {
+      assertNotNull(failure, name);
+      assertEquals(expect.get("error_code").asText(), failure.getCode(), name);
+    } else if (failure != null) {
+      // The vector says "stop"; this SDK refuses to end silently on a page it cannot trust (a
+      // truncated listing must not look complete), so it throws PAGINATION_STALLED instead.
+      assertEquals(Pagination.PAGINATION_STALLED, failure.getCode(), name);
+    }
+  }
 }

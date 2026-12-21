@@ -1,6 +1,52 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
+
+### Breaking changes
+
+- **realtime:** run the client against the shared protocol simulator; earliestSequence is nullable (SDK-F5 / SDK-CL15) (#48)
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 4c04e6b51d19 (#63)
+- **spec:** regenerate from FinaticAPI 236160a5eae0 (#57)
+- **webhooks:** signature v2 (signed send time), multi-secret verify, drop summary events (#42)
+- **spec:** regenerate from FinaticAPI 18aca0457a39
+- **spec:** regenerate from FinaticAPI 8c5baeb53037
+- **spec:** regenerate from FinaticAPI a48f378d79fa (#38)
+- **spec:** regenerate from FinaticAPI 60f1d6f0f2dc (#36)
+- **spec:** regenerate from FinaticAPI 8924fc98946d (#30)
+- **spec:** regenerate from FinaticAPI 331e51abaa99 (#29)
+
+### Fixes
+
+- **realtime:** send ticket as first auth message, not in URL (OUT-20) (#47)
+- decimals stay exact on webhook, untyped and body paths (COV15-04) (#55)
+- **models:** an enum value newer than the SDK reads as UNKNOWN_DEFAULT_OPEN_API, not null (COV15-05) (#54)
+- **realtime:** handlers outside the lock, exact decimals, surface connect failures (COV15-04/11/27) (#53)
+- **realtime:** close frame waits for the queued frames; deterministic ordering test (flaky resume-gap simulator scenario) (#52)
+- per-call environment wins; stalled pagination throws; redact secrets (COV15) (#51)
+
+### Other changes
+
+- Sync main into develop before release (12-21) (#64)
+- re-pin shared .github workflows to main d0e7a15 (#62)
+- structure cleanup (linguist-generated, hand-written table, workflow test out of tests/) (#61)
+- **conformance:** run the shared pagination vectors (SDK-CL8) (#60)
+- architecture overview, how we work, docs checklist (#59)
+- coverage floor just under current actual (COV-22) (#58)
+- **spec:** regenerate from API develop; drop grouped-sync decoder so verify accepts any validly signed body (COV15-03/07) (#50)
+- **ci:** re-pin sdk-tooling to .github 6ba4153 (realtime conformance, gitleaks test-data allowlist) (#49)
+- check the conformance vector copy in CI (conformance_dir) (#46)
+- **conformance:** shared cross-SDK vectors + fixes (portal asset_types alias, error category/code/retryable/trace header) (#45)
+- **tooling:** shared sdk-tooling, thin workflows, one release system (#44)
+- the API contract is the one owner of this SDK's surface (#43)
+- **spec:** fail curation if a broker-credential route or model survives
+- **spec:** name analytics and holdings operations (#37)
+- **spec-sync:** regenerate only when the FinaticAPI spec hash changed (#33)
+- spec-sync starts CI, auto-merges and closes superseded regen PRs
+
+### Notes
 
 - **Fix (realtime):** a close (for example from `unsubscribe`) is sent after the frames queued before it instead of overtaking them, so a `resume` or `subscribe` sent just before closing is no longer lost.
 - **Fix (models):** an enum value newer than this SDK (a new order status, order type or asset type) now reads as the enum's `UNKNOWN_DEFAULT_OPEN_API` constant. Before, `createObjectMapper()` read it as `null`, so `order.getStatus() == ...` silently misclassified it. **BREAKING (source):** every generated enum has the extra constant, so an exhaustive `switch` needs a default arm. The raw string is not kept (COV15-05).

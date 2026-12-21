@@ -49,7 +49,9 @@ public class RiskFreeRate {
   public enum SourceEnum {
     REQUEST(String.valueOf("request")),
     
-    CONFIGURED_CONSTANT(String.valueOf("configured_constant"));
+    CONFIGURED_CONSTANT(String.valueOf("configured_constant")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -74,7 +76,7 @@ public class RiskFreeRate {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

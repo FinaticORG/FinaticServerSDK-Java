@@ -161,4 +161,13 @@ class HelperLayerTest {
     // A real HTTP status wins over the envelope's.
     assertEquals(500, FinaticApiException.fromEnvelope(Map.of("message", "x", "status", 429), "t", 500).getStatusCode());
   }
+
+  @Test
+  void enumValueNewerThanTheSdkIsUnknownNotNull() throws Exception {
+    com.fasterxml.jackson.databind.ObjectMapper mapper = FinaticServer.createObjectMapper();
+    assertEquals(dev.finatic.server.model.FDXOrderStatus.FILLED,
+        mapper.readValue("\"FILLED\"", dev.finatic.server.model.FDXOrderStatus.class));
+    assertEquals(dev.finatic.server.model.FDXOrderStatus.UNKNOWN_DEFAULT_OPEN_API,
+        mapper.readValue("\"TELEPORTED\"", dev.finatic.server.model.FDXOrderStatus.class));
+  }
 }

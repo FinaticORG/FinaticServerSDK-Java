@@ -54,7 +54,9 @@ public class ValueHistoryMetrics {
    * Gets or Sets returnsMethod
    */
   public enum ReturnsMethodEnum {
-    TIME_WEIGHTED_DAILY(String.valueOf("time_weighted_daily"));
+    TIME_WEIGHTED_DAILY(String.valueOf("time_weighted_daily")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -79,7 +81,7 @@ public class ValueHistoryMetrics {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

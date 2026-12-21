@@ -97,7 +97,7 @@ finatic.accounts().placeOrder(UUID.fromString(accountId), "partner-order-123",
 // orderQty, action, price, stopPrice, timeInForce.
 AccountOrderPayload change = new AccountOrderPayload()
     .putAdditionalProperty("orderQty", 2)
-    .putAdditionalProperty("price", "187.50");
+    .putAdditionalProperty("price", "187.50"); // a decimal string, BigDecimal or double (Decimals.of(0.1) is exactly 0.1)
 finatic.accounts().modifyOrder(UUID.fromString(accountId), orderId, "partner-modify-1",
     new AccountOrderCommandRequest().order(change), null);
 ```

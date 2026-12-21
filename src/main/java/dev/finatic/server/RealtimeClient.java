@@ -134,7 +134,11 @@ public final class RealtimeClient implements AutoCloseable {
   /** Extra wait past one second before the oldest send of a full window is reused. */
   static final long PACING_MARGIN_MS = 50;
   static final Set<Integer> FATAL_TICKET_STATUSES = Set.of(400, 401, 403, 404, 422);
-  private static final ObjectMapper MAPPER = new ObjectMapper();
+  /** Consecutive failed connection attempts after which {@code connect_failed} is reported (and again every so many). */
+  static final int SURFACE_AFTER_FAILURES = 5;
+  /** Decimals stay exact: event numbers with a fraction read as {@link java.math.BigDecimal}, never as binary double. */
+  private static final ObjectMapper MAPPER = new ObjectMapper()
+      .enable(com.fasterxml.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
 
   private static final class Sub {
     final String id;
@@ -178,6 +182,9 @@ public final class RealtimeClient implements AutoCloseable {
   private final Deque<Long> sentAt = new ArrayDeque<>();
   private final Deque<String> outbox = new ArrayDeque<>();
   private Cancellable drainTimer;
+  /** Handlers and listeners run here, in order, one at a time and never under {@link #lock}. */
+  private final Deque<Runnable> deliveries = new ArrayDeque<>();
+  private boolean delivering;
 
   /** A client using the JDK WebSocket. Prefer {@link FinaticServer#realtime()}. */
   public RealtimeClient(TicketSource tickets) {
@@ -310,6 +317,39 @@ public final class RealtimeClient implements AutoCloseable {
     }
   }
 
+  /**
+   * Queues user code (event handlers, listeners) to run on the executor in arrival order, outside the
+   * client lock, so a slow or blocking handler cannot stall pings, subscribe, close or reads.
+   */
+  private void deliver(Runnable task) {
+    synchronized (lock) {
+      deliveries.add(task);
+      if (delivering) {
+        return;
+      }
+      delivering = true;
+    }
+    executor.execute(this::drainDeliveries);
+  }
+
+  private void drainDeliveries() {
+    while (true) {
+      Runnable next;
+      synchronized (lock) {
+        next = deliveries.poll();
+        if (next == null) {
+          delivering = false;
+          return;
+        }
+      }
+      try {
+        next.run();
+      } catch (RuntimeException ignored) {
+        // a listener's failure must not stop later deliveries
+      }
+    }
+  }
+
   private void setStatus(Status next, RealtimeError error) {
     lastError = error;
     if (next == status && error == null) {
@@ -317,7 +357,7 @@ public final class RealtimeClient implements AutoCloseable {
     }
     status = next;
     for (BiConsumer<Status, RealtimeError> l : statusListeners) {
-      l.accept(next, error);
+      deliver(() -> l.accept(next, error));
     }
   }
 
@@ -406,6 +446,11 @@ public final class RealtimeClient implements AutoCloseable {
     long ceiling = Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS << Math.min(attempt, 10));
     long delay = immediate ? 0 : (long) (random.getAsDouble() * ceiling);
     attempt++;
+    if (attempt % SURFACE_AFTER_FAILURES == 0) {
+      // Retrying forever in silence hides a dead network, a wrong URL or a blocked host.
+      emitError(new RealtimeError("Realtime connection failed " + attempt + " times in a row; still retrying",
+          "connect_failed", null));
+    }
     setStatus(Status.RECONNECTING, null);
     reconnectTimer = timers.schedule(Duration.ofMillis(delay), () -> {
       synchronized (lock) {
@@ -479,12 +524,15 @@ public final class RealtimeClient implements AutoCloseable {
     if (sub == null || !eventNode.isObject() || isDuplicate(sub.id, eventNode.path("eventId").asText(""))) {
       return;
     }
-    try {
-      sub.handler.accept(new Message(sequence, sub.id, MAPPER.convertValue(eventNode, Map.class)));
-    } catch (RuntimeException e) {
-      emitError(new RealtimeError(e.getMessage() == null ? "Realtime handler threw" : e.getMessage(),
-          "handler_error", sub.id));
-    }
+    Message message = new Message(sequence, sub.id, MAPPER.convertValue(eventNode, Map.class));
+    deliver(() -> {
+      try {
+        sub.handler.accept(message);
+      } catch (RuntimeException e) {
+        emitError(new RealtimeError(e.getMessage() == null ? "Realtime handler threw" : e.getMessage(),
+            "handler_error", sub.id));
+      }
+    });
   }
 
   /** At-least-once delivery: skip an event already handled for this subscription. */
@@ -510,7 +558,7 @@ public final class RealtimeClient implements AutoCloseable {
     // The app reloads state now; later resumes start from the live position.
     lastSequence = Math.max(lastSequence == null ? 0L : lastSequence, gap.latestSequence());
     for (Consumer<ResumeGap> l : gapListeners) {
-      l.accept(gap);
+      deliver(() -> l.accept(gap));
     }
   }
 
@@ -527,7 +575,7 @@ public final class RealtimeClient implements AutoCloseable {
 
   private void emitError(RealtimeError error) {
     for (Consumer<RealtimeError> l : errorListeners) {
-      l.accept(error);
+      deliver(() -> l.accept(error));
     }
   }
 
@@ -705,20 +753,29 @@ public final class RealtimeClient implements AutoCloseable {
         listener.onClose(1006);
         return null;
       });
-      return new Socket() {
-        private CompletableFuture<?> tail = ws;
+      return ordered(ws);
+    };
+  }
 
-        @Override
-        public synchronized void send(String text) {
-          // Each frame waits for the previous one, but a failed send does not skip every later frame.
-          tail = tail.handle((x, e) -> null).thenCompose(x -> ws.join().sendText(text, true));
-        }
+  /**
+   * Sends and the close frame go out in call order. A close issued right after a send (an
+   * unsubscribe just after {@code ready} closes the socket) used to overtake the frame still queued
+   * behind the previous send, so the frame was lost or the send failed on a closing socket.
+   */
+  static Socket ordered(CompletableFuture<WebSocket> ws) {
+    return new Socket() {
+      private CompletableFuture<?> tail = ws;
 
-        @Override
-        public void close(int code) {
-          ws.thenAccept(w -> w.sendClose(code, ""));
-        }
-      };
+      @Override
+      public synchronized void send(String text) {
+        // Each frame waits for the previous one, but a failed send does not skip every later frame.
+        tail = tail.handle((x, e) -> null).thenCompose(x -> ws.join().sendText(text, true));
+      }
+
+      @Override
+      public synchronized void close(int code) {
+        tail = tail.handle((x, e) -> null).thenCompose(x -> ws.join().sendClose(code, ""));
+      }
     };
   }
 }

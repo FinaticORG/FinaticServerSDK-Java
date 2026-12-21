@@ -85,7 +85,9 @@ public class AccountAllocation {
     
     USER(String.valueOf("user")),
     
-    COMPANY(String.valueOf("company"));
+    COMPANY(String.valueOf("company")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 
@@ -110,7 +112,7 @@ public class AccountAllocation {
           return b;
         }
       }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+      return UNKNOWN_DEFAULT_OPEN_API;
     }
   }
 

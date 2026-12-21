@@ -82,7 +82,9 @@ public class SessionSyncAccountStatus {
   public enum UnavailableResourceReasonEnum {
     PROVIDER_UNAVAILABLE(String.valueOf("provider_unavailable")),
     
-    SELECTED_ACCOUNT_SCOPE_UNIMPLEMENTED(String.valueOf("selected_account_scope_unimplemented"));
+    SELECTED_ACCOUNT_SCOPE_UNIMPLEMENTED(String.valueOf("selected_account_scope_unimplemented")),
+    
+    UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;
 

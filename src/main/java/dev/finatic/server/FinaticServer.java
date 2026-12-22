@@ -317,7 +317,7 @@ public final class FinaticServer {
     }
     dev.finatic.server.api.RealtimeApi api = new dev.finatic.server.api.RealtimeApi(apiClient);
     return new RealtimeClient(() -> {
-      dev.finatic.server.model.RealtimeTicketResponseEnvelope r = call(() -> api.createRealtimeTicket(null));
+      dev.finatic.server.model.RealtimeTicketResponseEnvelope r = call(() -> api.createRealtimeTicket(null, null));
       checkEnvelope(r.getError(), r.getTraceId());
       var data = r.getSuccess() == null ? null : r.getSuccess().getData();
       if (data == null || data.getTicket() == null || data.getUrl() == null) {

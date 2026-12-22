@@ -166,48 +166,52 @@ public class RealtimeApi {
   /**
    * Create Realtime Ticket
    * Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session&#39;s end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 &#x60;REALTIME_CONNECTION_LIMIT&#x60; when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
+   * @param purpose &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to connect)
    * @param xFinaticEnvironment  (optional)
    * @return RealtimeTicketResponseEnvelope
    * @throws ApiException if fails to make API call
    */
-  public RealtimeTicketResponseEnvelope createRealtimeTicket(@jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return createRealtimeTicket(xFinaticEnvironment, null);
+  public RealtimeTicketResponseEnvelope createRealtimeTicket(@jakarta.annotation.Nullable String purpose, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return createRealtimeTicket(purpose, xFinaticEnvironment, null);
   }
 
   /**
    * Create Realtime Ticket
    * Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session&#39;s end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 &#x60;REALTIME_CONNECTION_LIMIT&#x60; when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
+   * @param purpose &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to connect)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return RealtimeTicketResponseEnvelope
    * @throws ApiException if fails to make API call
    */
-  public RealtimeTicketResponseEnvelope createRealtimeTicket(@jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    ApiResponse<RealtimeTicketResponseEnvelope> localVarResponse = createRealtimeTicketWithHttpInfo(xFinaticEnvironment, headers);
+  public RealtimeTicketResponseEnvelope createRealtimeTicket(@jakarta.annotation.Nullable String purpose, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<RealtimeTicketResponseEnvelope> localVarResponse = createRealtimeTicketWithHttpInfo(purpose, xFinaticEnvironment, headers);
     return localVarResponse.getData();
   }
 
   /**
    * Create Realtime Ticket
    * Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session&#39;s end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 &#x60;REALTIME_CONNECTION_LIMIT&#x60; when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
+   * @param purpose &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to connect)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;RealtimeTicketResponseEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<RealtimeTicketResponseEnvelope> createRealtimeTicketWithHttpInfo(@jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return createRealtimeTicketWithHttpInfo(xFinaticEnvironment, null);
+  public ApiResponse<RealtimeTicketResponseEnvelope> createRealtimeTicketWithHttpInfo(@jakarta.annotation.Nullable String purpose, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return createRealtimeTicketWithHttpInfo(purpose, xFinaticEnvironment, null);
   }
 
   /**
    * Create Realtime Ticket
    * Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session&#39;s end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 &#x60;REALTIME_CONNECTION_LIMIT&#x60; when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
+   * @param purpose &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to connect)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;RealtimeTicketResponseEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<RealtimeTicketResponseEnvelope> createRealtimeTicketWithHttpInfo(@jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = createRealtimeTicketRequestBuilder(xFinaticEnvironment, headers);
+  public ApiResponse<RealtimeTicketResponseEnvelope> createRealtimeTicketWithHttpInfo(@jakarta.annotation.Nullable String purpose, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createRealtimeTicketRequestBuilder(purpose, xFinaticEnvironment, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -254,13 +258,28 @@ public class RealtimeApi {
     }
   }
 
-  private HttpRequest.Builder createRealtimeTicketRequestBuilder(@jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder createRealtimeTicketRequestBuilder(@jakarta.annotation.Nullable String purpose, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
     String localVarPath = "/api/v1/realtime/ticket";
 
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "purpose";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("purpose", purpose));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
 
     if (xFinaticEnvironment != null) {
       localVarRequestBuilder.header("X-Finatic-Environment", xFinaticEnvironment.toString());

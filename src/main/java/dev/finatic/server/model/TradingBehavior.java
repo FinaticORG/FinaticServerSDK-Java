@@ -39,6 +39,7 @@ import dev.finatic.server.ApiClient;
  * Trading behavior statistics, per currency.
  */
 @JsonPropertyOrder({
+  TradingBehavior.JSON_PROPERTY_ACCOUNT_CAP,
   TradingBehavior.JSON_PROPERTY_BASIS,
   TradingBehavior.JSON_PROPERTY_BASIS_NOTICE,
   TradingBehavior.JSON_PROPERTY_COVERAGE,
@@ -50,10 +51,15 @@ import dev.finatic.server.ApiClient;
   TradingBehavior.JSON_PROPERTY_SCOPE,
   TradingBehavior.JSON_PROPERTY_START_DATE,
   TradingBehavior.JSON_PROPERTY_TIMEZONE,
+  TradingBehavior.JSON_PROPERTY_TRUNCATED,
   TradingBehavior.JSON_PROPERTY_UNRECONCILED_INSTRUMENTS
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
 public class TradingBehavior {
+  public static final String JSON_PROPERTY_ACCOUNT_CAP = "accountCap";
+  @jakarta.annotation.Nullable
+  private Integer accountCap;
+
   /**
    * Gets or Sets basis
    */
@@ -240,12 +246,40 @@ public class TradingBehavior {
   @jakarta.annotation.Nullable
   private TimezoneEnum timezone = TimezoneEnum.AMERICA_NEW_YORK;
 
+  public static final String JSON_PROPERTY_TRUNCATED = "truncated";
+  @jakarta.annotation.Nullable
+  private Boolean truncated = false;
+
   public static final String JSON_PROPERTY_UNRECONCILED_INSTRUMENTS = "unreconciledInstruments";
   @jakarta.annotation.Nonnull
   private Integer unreconciledInstruments;
 
   public TradingBehavior() { 
   }
+
+  public TradingBehavior accountCap(@jakarta.annotation.Nullable Integer accountCap) {
+    this.accountCap = accountCap;
+    return this;
+  }
+
+  /**
+   * Get accountCap
+   * @return accountCap
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_ACCOUNT_CAP, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Integer getAccountCap() {
+    return accountCap;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_ACCOUNT_CAP, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setAccountCap(@jakarta.annotation.Nullable Integer accountCap) {
+    this.accountCap = accountCap;
+  }
+
 
   public TradingBehavior basis(@jakarta.annotation.Nullable BasisEnum basis) {
     this.basis = basis;
@@ -527,6 +561,30 @@ public class TradingBehavior {
   }
 
 
+  public TradingBehavior truncated(@jakarta.annotation.Nullable Boolean truncated) {
+    this.truncated = truncated;
+    return this;
+  }
+
+  /**
+   * True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+   * @return truncated
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_TRUNCATED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getTruncated() {
+    return truncated;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_TRUNCATED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTruncated(@jakarta.annotation.Nullable Boolean truncated) {
+    this.truncated = truncated;
+  }
+
+
   public TradingBehavior unreconciledInstruments(@jakarta.annotation.Nonnull Integer unreconciledInstruments) {
     this.unreconciledInstruments = unreconciledInstruments;
     return this;
@@ -563,7 +621,8 @@ public class TradingBehavior {
       return false;
     }
     TradingBehavior tradingBehavior = (TradingBehavior) o;
-    return Objects.equals(this.basis, tradingBehavior.basis) &&
+    return Objects.equals(this.accountCap, tradingBehavior.accountCap) &&
+        Objects.equals(this.basis, tradingBehavior.basis) &&
         Objects.equals(this.basisNotice, tradingBehavior.basisNotice) &&
         Objects.equals(this.coverage, tradingBehavior.coverage) &&
         Objects.equals(this.currencies, tradingBehavior.currencies) &&
@@ -574,18 +633,20 @@ public class TradingBehavior {
         Objects.equals(this.scope, tradingBehavior.scope) &&
         Objects.equals(this.startDate, tradingBehavior.startDate) &&
         Objects.equals(this.timezone, tradingBehavior.timezone) &&
+        Objects.equals(this.truncated, tradingBehavior.truncated) &&
         Objects.equals(this.unreconciledInstruments, tradingBehavior.unreconciledInstruments);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(basis, basisNotice, coverage, currencies, endDate, method, notComputed, reconciledInstruments, scope, startDate, timezone, unreconciledInstruments);
+    return Objects.hash(accountCap, basis, basisNotice, coverage, currencies, endDate, method, notComputed, reconciledInstruments, scope, startDate, timezone, truncated, unreconciledInstruments);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class TradingBehavior {\n");
+    sb.append("    accountCap: ").append(toIndentedString(accountCap)).append("\n");
     sb.append("    basis: ").append(toIndentedString(basis)).append("\n");
     sb.append("    basisNotice: ").append(toIndentedString(basisNotice)).append("\n");
     sb.append("    coverage: ").append(toIndentedString(coverage)).append("\n");
@@ -597,6 +658,7 @@ public class TradingBehavior {
     sb.append("    scope: ").append(toIndentedString(scope)).append("\n");
     sb.append("    startDate: ").append(toIndentedString(startDate)).append("\n");
     sb.append("    timezone: ").append(toIndentedString(timezone)).append("\n");
+    sb.append("    truncated: ").append(toIndentedString(truncated)).append("\n");
     sb.append("    unreconciledInstruments: ").append(toIndentedString(unreconciledInstruments)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -644,6 +706,11 @@ public class TradingBehavior {
     }
 
     StringJoiner joiner = new StringJoiner("&");
+
+    // add `accountCap` to the URL query string
+    if (getAccountCap() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%saccountCap%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAccountCap()))));
+    }
 
     // add `basis` to the URL query string
     if (getBasis() != null) {
@@ -708,6 +775,11 @@ public class TradingBehavior {
     // add `timezone` to the URL query string
     if (getTimezone() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%stimezone%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTimezone()))));
+    }
+
+    // add `truncated` to the URL query string
+    if (getTruncated() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%struncated%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTruncated()))));
     }
 
     // add `unreconciledInstruments` to the URL query string

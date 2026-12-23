@@ -38,15 +38,21 @@ import dev.finatic.server.ApiClient;
  * RiskAdjustedReturns
  */
 @JsonPropertyOrder({
+  RiskAdjustedReturns.JSON_PROPERTY_ACCOUNT_CAP,
   RiskAdjustedReturns.JSON_PROPERTY_CURRENCIES,
   RiskAdjustedReturns.JSON_PROPERTY_END_DATE,
   RiskAdjustedReturns.JSON_PROPERTY_METHOD,
   RiskAdjustedReturns.JSON_PROPERTY_RISK_FREE_RATE,
   RiskAdjustedReturns.JSON_PROPERTY_SCOPE,
-  RiskAdjustedReturns.JSON_PROPERTY_START_DATE
+  RiskAdjustedReturns.JSON_PROPERTY_START_DATE,
+  RiskAdjustedReturns.JSON_PROPERTY_TRUNCATED
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
 public class RiskAdjustedReturns {
+  public static final String JSON_PROPERTY_ACCOUNT_CAP = "accountCap";
+  @jakarta.annotation.Nullable
+  private Integer accountCap;
+
   public static final String JSON_PROPERTY_CURRENCIES = "currencies";
   @jakarta.annotation.Nonnull
   private List<CurrencyRiskAdjusted> currencies = new ArrayList<>();
@@ -108,8 +114,36 @@ public class RiskAdjustedReturns {
   @jakarta.annotation.Nullable
   private LocalDate startDate;
 
+  public static final String JSON_PROPERTY_TRUNCATED = "truncated";
+  @jakarta.annotation.Nullable
+  private Boolean truncated = false;
+
   public RiskAdjustedReturns() { 
   }
+
+  public RiskAdjustedReturns accountCap(@jakarta.annotation.Nullable Integer accountCap) {
+    this.accountCap = accountCap;
+    return this;
+  }
+
+  /**
+   * Get accountCap
+   * @return accountCap
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_ACCOUNT_CAP, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Integer getAccountCap() {
+    return accountCap;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_ACCOUNT_CAP, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setAccountCap(@jakarta.annotation.Nullable Integer accountCap) {
+    this.accountCap = accountCap;
+  }
+
 
   public RiskAdjustedReturns currencies(@jakarta.annotation.Nonnull List<CurrencyRiskAdjusted> currencies) {
     this.currencies = currencies;
@@ -263,6 +297,30 @@ public class RiskAdjustedReturns {
   }
 
 
+  public RiskAdjustedReturns truncated(@jakarta.annotation.Nullable Boolean truncated) {
+    this.truncated = truncated;
+    return this;
+  }
+
+  /**
+   * True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+   * @return truncated
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_TRUNCATED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getTruncated() {
+    return truncated;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_TRUNCATED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTruncated(@jakarta.annotation.Nullable Boolean truncated) {
+    this.truncated = truncated;
+  }
+
+
   /**
    * Return true if this RiskAdjustedReturns object is equal to o.
    */
@@ -275,29 +333,33 @@ public class RiskAdjustedReturns {
       return false;
     }
     RiskAdjustedReturns riskAdjustedReturns = (RiskAdjustedReturns) o;
-    return Objects.equals(this.currencies, riskAdjustedReturns.currencies) &&
+    return Objects.equals(this.accountCap, riskAdjustedReturns.accountCap) &&
+        Objects.equals(this.currencies, riskAdjustedReturns.currencies) &&
         Objects.equals(this.endDate, riskAdjustedReturns.endDate) &&
         Objects.equals(this.method, riskAdjustedReturns.method) &&
         Objects.equals(this.riskFreeRate, riskAdjustedReturns.riskFreeRate) &&
         Objects.equals(this.scope, riskAdjustedReturns.scope) &&
-        Objects.equals(this.startDate, riskAdjustedReturns.startDate);
+        Objects.equals(this.startDate, riskAdjustedReturns.startDate) &&
+        Objects.equals(this.truncated, riskAdjustedReturns.truncated);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(currencies, endDate, method, riskFreeRate, scope, startDate);
+    return Objects.hash(accountCap, currencies, endDate, method, riskFreeRate, scope, startDate, truncated);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class RiskAdjustedReturns {\n");
+    sb.append("    accountCap: ").append(toIndentedString(accountCap)).append("\n");
     sb.append("    currencies: ").append(toIndentedString(currencies)).append("\n");
     sb.append("    endDate: ").append(toIndentedString(endDate)).append("\n");
     sb.append("    method: ").append(toIndentedString(method)).append("\n");
     sb.append("    riskFreeRate: ").append(toIndentedString(riskFreeRate)).append("\n");
     sb.append("    scope: ").append(toIndentedString(scope)).append("\n");
     sb.append("    startDate: ").append(toIndentedString(startDate)).append("\n");
+    sb.append("    truncated: ").append(toIndentedString(truncated)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -345,6 +407,11 @@ public class RiskAdjustedReturns {
 
     StringJoiner joiner = new StringJoiner("&");
 
+    // add `accountCap` to the URL query string
+    if (getAccountCap() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%saccountCap%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAccountCap()))));
+    }
+
     // add `currencies` to the URL query string
     if (getCurrencies() != null) {
       for (int i = 0; i < getCurrencies().size(); i++) {
@@ -378,6 +445,11 @@ public class RiskAdjustedReturns {
     // add `startDate` to the URL query string
     if (getStartDate() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sstartDate%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getStartDate()))));
+    }
+
+    // add `truncated` to the URL query string
+    if (getTruncated() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%struncated%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTruncated()))));
     }
 
     return joiner.toString();

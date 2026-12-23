@@ -119,6 +119,8 @@ public class ValueHistoryPoint {
     
     MIXED(String.valueOf("mixed")),
     
+    SYNTHETIC(String.valueOf("synthetic")),
+    
     UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
     private String value;

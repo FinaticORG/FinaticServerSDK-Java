@@ -35,6 +35,7 @@ import dev.finatic.server.ApiClient;
  */
 @JsonPropertyOrder({
   ConcentrationPosition.JSON_PROPERTY_ASSET_CLASS,
+  ConcentrationPosition.JSON_PROPERTY_INSTRUMENT_ID,
   ConcentrationPosition.JSON_PROPERTY_RANK,
   ConcentrationPosition.JSON_PROPERTY_SHARE_OF_ACCOUNT_VALUE,
   ConcentrationPosition.JSON_PROPERTY_SHARE_OF_POSITIONS,
@@ -46,6 +47,10 @@ public class ConcentrationPosition {
   public static final String JSON_PROPERTY_ASSET_CLASS = "assetClass";
   @jakarta.annotation.Nullable
   private String assetClass;
+
+  public static final String JSON_PROPERTY_INSTRUMENT_ID = "instrumentId";
+  @jakarta.annotation.Nullable
+  private String instrumentId;
 
   public static final String JSON_PROPERTY_RANK = "rank";
   @jakarta.annotation.Nonnull
@@ -91,6 +96,30 @@ public class ConcentrationPosition {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setAssetClass(@jakarta.annotation.Nullable String assetClass) {
     this.assetClass = assetClass;
+  }
+
+
+  public ConcentrationPosition instrumentId(@jakarta.annotation.Nullable String instrumentId) {
+    this.instrumentId = instrumentId;
+    return this;
+  }
+
+  /**
+   * Get instrumentId
+   * @return instrumentId
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_INSTRUMENT_ID, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getInstrumentId() {
+    return instrumentId;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_INSTRUMENT_ID, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setInstrumentId(@jakarta.annotation.Nullable String instrumentId) {
+    this.instrumentId = instrumentId;
   }
 
 
@@ -227,6 +256,7 @@ public class ConcentrationPosition {
     }
     ConcentrationPosition concentrationPosition = (ConcentrationPosition) o;
     return Objects.equals(this.assetClass, concentrationPosition.assetClass) &&
+        Objects.equals(this.instrumentId, concentrationPosition.instrumentId) &&
         Objects.equals(this.rank, concentrationPosition.rank) &&
         Objects.equals(this.shareOfAccountValue, concentrationPosition.shareOfAccountValue) &&
         Objects.equals(this.shareOfPositions, concentrationPosition.shareOfPositions) &&
@@ -236,7 +266,7 @@ public class ConcentrationPosition {
 
   @Override
   public int hashCode() {
-    return Objects.hash(assetClass, rank, shareOfAccountValue, shareOfPositions, symbol, value);
+    return Objects.hash(assetClass, instrumentId, rank, shareOfAccountValue, shareOfPositions, symbol, value);
   }
 
   @Override
@@ -244,6 +274,7 @@ public class ConcentrationPosition {
     StringBuilder sb = new StringBuilder();
     sb.append("class ConcentrationPosition {\n");
     sb.append("    assetClass: ").append(toIndentedString(assetClass)).append("\n");
+    sb.append("    instrumentId: ").append(toIndentedString(instrumentId)).append("\n");
     sb.append("    rank: ").append(toIndentedString(rank)).append("\n");
     sb.append("    shareOfAccountValue: ").append(toIndentedString(shareOfAccountValue)).append("\n");
     sb.append("    shareOfPositions: ").append(toIndentedString(shareOfPositions)).append("\n");
@@ -299,6 +330,11 @@ public class ConcentrationPosition {
     // add `assetClass` to the URL query string
     if (getAssetClass() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sassetClass%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAssetClass()))));
+    }
+
+    // add `instrumentId` to the URL query string
+    if (getInstrumentId() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sinstrumentId%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getInstrumentId()))));
     }
 
     // add `rank` to the URL query string

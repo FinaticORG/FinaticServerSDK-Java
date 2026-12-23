@@ -102,6 +102,8 @@ public class FDXWebhookRedeliveryCreate {
     
     ACCOUNT_SYNC_STARTED(String.valueOf("account.sync.started")),
     
+    ACCOUNT_SYNC_RECENT_READY(String.valueOf("account.sync.recent_ready")),
+    
     ACCOUNT_SYNC_SUCCEEDED(String.valueOf("account.sync.succeeded")),
     
     ACCOUNT_SYNC_FAILED(String.valueOf("account.sync.failed")),

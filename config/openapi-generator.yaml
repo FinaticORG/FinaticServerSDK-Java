@@ -8,7 +8,7 @@ gitRepoId: FinaticServerSDK-Java
 additionalProperties:
   groupId: dev.finatic
   artifactId: finatic-server
-  artifactVersion: 0.6.0
+  artifactVersion: 0.7.0
   invokerPackage: dev.finatic.server
   apiPackage: dev.finatic.server.api
   modelPackage: dev.finatic.server.model

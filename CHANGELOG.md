@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.0
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 0876fb6c55d9
+- **spec:** regenerate from FinaticAPI 82fae9500460
+
+### Fixes
+
+- **realtime:** pass new createRealtimeTicket args
+
+### Other changes
+
+- re-pin sdk-tooling to 2fbe51f (#70)
+
 ## 0.5.0
 
 ### Breaking changes

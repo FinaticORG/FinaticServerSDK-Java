@@ -38,6 +38,7 @@ import dev.finatic.server.ApiClient;
   AllocationBucket.JSON_PROPERTY_BROKER,
   AllocationBucket.JSON_PROPERTY_INSTRUMENT_ID,
   AllocationBucket.JSON_PROPERTY_KEY,
+  AllocationBucket.JSON_PROPERTY_LABEL,
   AllocationBucket.JSON_PROPERTY_POSITIONS,
   AllocationBucket.JSON_PROPERTY_VALUE,
   AllocationBucket.JSON_PROPERTY_VALUE_SOURCE,
@@ -60,6 +61,10 @@ public class AllocationBucket {
   public static final String JSON_PROPERTY_KEY = "key";
   @jakarta.annotation.Nonnull
   private String key;
+
+  public static final String JSON_PROPERTY_LABEL = "label";
+  @jakarta.annotation.Nullable
+  private String label;
 
   public static final String JSON_PROPERTY_POSITIONS = "positions";
   @jakarta.annotation.Nonnull
@@ -213,6 +218,30 @@ public class AllocationBucket {
   }
 
 
+  public AllocationBucket label(@jakarta.annotation.Nullable String label) {
+    this.label = label;
+    return this;
+  }
+
+  /**
+   * Get label
+   * @return label
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_LABEL, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getLabel() {
+    return label;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_LABEL, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setLabel(@jakarta.annotation.Nullable String label) {
+    this.label = label;
+  }
+
+
   public AllocationBucket positions(@jakarta.annotation.Nonnull Integer positions) {
     this.positions = positions;
     return this;
@@ -325,6 +354,7 @@ public class AllocationBucket {
         Objects.equals(this.broker, allocationBucket.broker) &&
         Objects.equals(this.instrumentId, allocationBucket.instrumentId) &&
         Objects.equals(this.key, allocationBucket.key) &&
+        Objects.equals(this.label, allocationBucket.label) &&
         Objects.equals(this.positions, allocationBucket.positions) &&
         Objects.equals(this.value, allocationBucket.value) &&
         Objects.equals(this.valueSource, allocationBucket.valueSource) &&
@@ -333,7 +363,7 @@ public class AllocationBucket {
 
   @Override
   public int hashCode() {
-    return Objects.hash(assetClass, broker, instrumentId, key, positions, value, valueSource, weight);
+    return Objects.hash(assetClass, broker, instrumentId, key, label, positions, value, valueSource, weight);
   }
 
   @Override
@@ -344,6 +374,7 @@ public class AllocationBucket {
     sb.append("    broker: ").append(toIndentedString(broker)).append("\n");
     sb.append("    instrumentId: ").append(toIndentedString(instrumentId)).append("\n");
     sb.append("    key: ").append(toIndentedString(key)).append("\n");
+    sb.append("    label: ").append(toIndentedString(label)).append("\n");
     sb.append("    positions: ").append(toIndentedString(positions)).append("\n");
     sb.append("    value: ").append(toIndentedString(value)).append("\n");
     sb.append("    valueSource: ").append(toIndentedString(valueSource)).append("\n");
@@ -413,6 +444,11 @@ public class AllocationBucket {
     // add `key` to the URL query string
     if (getKey() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%skey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getKey()))));
+    }
+
+    // add `label` to the URL query string
+    if (getLabel() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%slabel%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getLabel()))));
     }
 
     // add `positions` to the URL query string

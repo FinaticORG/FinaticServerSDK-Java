@@ -38,15 +38,21 @@ import dev.finatic.server.ApiClient;
  * Concentration of the current positions, per currency.
  */
 @JsonPropertyOrder({
+  PositionConcentration.JSON_PROPERTY_ACCOUNT_CAP,
   PositionConcentration.JSON_PROPERTY_AS_OF_DATE,
   PositionConcentration.JSON_PROPERTY_CURRENCIES,
   PositionConcentration.JSON_PROPERTY_OLDEST_SNAPSHOT_DATE,
   PositionConcentration.JSON_PROPERTY_OUT_OF_DATE_ACCOUNTS,
   PositionConcentration.JSON_PROPERTY_SCOPE,
-  PositionConcentration.JSON_PROPERTY_TOP_N
+  PositionConcentration.JSON_PROPERTY_TOP_N,
+  PositionConcentration.JSON_PROPERTY_TRUNCATED
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
 public class PositionConcentration {
+  public static final String JSON_PROPERTY_ACCOUNT_CAP = "accountCap";
+  @jakarta.annotation.Nullable
+  private Integer accountCap;
+
   public static final String JSON_PROPERTY_AS_OF_DATE = "asOfDate";
   @jakarta.annotation.Nonnull
   private LocalDate asOfDate;
@@ -108,8 +114,36 @@ public class PositionConcentration {
   @jakarta.annotation.Nonnull
   private Integer topN;
 
+  public static final String JSON_PROPERTY_TRUNCATED = "truncated";
+  @jakarta.annotation.Nullable
+  private Boolean truncated = false;
+
   public PositionConcentration() { 
   }
+
+  public PositionConcentration accountCap(@jakarta.annotation.Nullable Integer accountCap) {
+    this.accountCap = accountCap;
+    return this;
+  }
+
+  /**
+   * Get accountCap
+   * @return accountCap
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_ACCOUNT_CAP, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Integer getAccountCap() {
+    return accountCap;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_ACCOUNT_CAP, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setAccountCap(@jakarta.annotation.Nullable Integer accountCap) {
+    this.accountCap = accountCap;
+  }
+
 
   public PositionConcentration asOfDate(@jakarta.annotation.Nonnull LocalDate asOfDate) {
     this.asOfDate = asOfDate;
@@ -271,6 +305,30 @@ public class PositionConcentration {
   }
 
 
+  public PositionConcentration truncated(@jakarta.annotation.Nullable Boolean truncated) {
+    this.truncated = truncated;
+    return this;
+  }
+
+  /**
+   * True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+   * @return truncated
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_TRUNCATED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getTruncated() {
+    return truncated;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_TRUNCATED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTruncated(@jakarta.annotation.Nullable Boolean truncated) {
+    this.truncated = truncated;
+  }
+
+
   /**
    * Return true if this PositionConcentration object is equal to o.
    */
@@ -283,29 +341,33 @@ public class PositionConcentration {
       return false;
     }
     PositionConcentration positionConcentration = (PositionConcentration) o;
-    return Objects.equals(this.asOfDate, positionConcentration.asOfDate) &&
+    return Objects.equals(this.accountCap, positionConcentration.accountCap) &&
+        Objects.equals(this.asOfDate, positionConcentration.asOfDate) &&
         Objects.equals(this.currencies, positionConcentration.currencies) &&
         Objects.equals(this.oldestSnapshotDate, positionConcentration.oldestSnapshotDate) &&
         Objects.equals(this.outOfDateAccounts, positionConcentration.outOfDateAccounts) &&
         Objects.equals(this.scope, positionConcentration.scope) &&
-        Objects.equals(this.topN, positionConcentration.topN);
+        Objects.equals(this.topN, positionConcentration.topN) &&
+        Objects.equals(this.truncated, positionConcentration.truncated);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(asOfDate, currencies, oldestSnapshotDate, outOfDateAccounts, scope, topN);
+    return Objects.hash(accountCap, asOfDate, currencies, oldestSnapshotDate, outOfDateAccounts, scope, topN, truncated);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class PositionConcentration {\n");
+    sb.append("    accountCap: ").append(toIndentedString(accountCap)).append("\n");
     sb.append("    asOfDate: ").append(toIndentedString(asOfDate)).append("\n");
     sb.append("    currencies: ").append(toIndentedString(currencies)).append("\n");
     sb.append("    oldestSnapshotDate: ").append(toIndentedString(oldestSnapshotDate)).append("\n");
     sb.append("    outOfDateAccounts: ").append(toIndentedString(outOfDateAccounts)).append("\n");
     sb.append("    scope: ").append(toIndentedString(scope)).append("\n");
     sb.append("    topN: ").append(toIndentedString(topN)).append("\n");
+    sb.append("    truncated: ").append(toIndentedString(truncated)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -353,6 +415,11 @@ public class PositionConcentration {
 
     StringJoiner joiner = new StringJoiner("&");
 
+    // add `accountCap` to the URL query string
+    if (getAccountCap() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%saccountCap%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAccountCap()))));
+    }
+
     // add `asOfDate` to the URL query string
     if (getAsOfDate() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sasOfDate%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAsOfDate()))));
@@ -391,6 +458,11 @@ public class PositionConcentration {
     // add `topN` to the URL query string
     if (getTopN() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%stopN%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTopN()))));
+    }
+
+    // add `truncated` to the URL query string
+    if (getTruncated() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%struncated%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTruncated()))));
     }
 
     return joiner.toString();

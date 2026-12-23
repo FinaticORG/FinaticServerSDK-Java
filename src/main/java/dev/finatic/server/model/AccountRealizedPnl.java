@@ -44,6 +44,7 @@ import dev.finatic.server.ApiClient;
  * Realized P&amp;L and trade statistics, per currency.
  */
 @JsonPropertyOrder({
+  AccountRealizedPnl.JSON_PROPERTY_ACCOUNT_CAP,
   AccountRealizedPnl.JSON_PROPERTY_BASIS,
   AccountRealizedPnl.JSON_PROPERTY_BASIS_NOTICE,
   AccountRealizedPnl.JSON_PROPERTY_COMPLETE,
@@ -60,10 +61,15 @@ import dev.finatic.server.ApiClient;
   AccountRealizedPnl.JSON_PROPERTY_SCOPE,
   AccountRealizedPnl.JSON_PROPERTY_START_DATE,
   AccountRealizedPnl.JSON_PROPERTY_TOTAL_CURRENCY,
+  AccountRealizedPnl.JSON_PROPERTY_TRUNCATED,
   AccountRealizedPnl.JSON_PROPERTY_UNRECONCILED_INSTRUMENTS
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
 public class AccountRealizedPnl {
+  public static final String JSON_PROPERTY_ACCOUNT_CAP = "accountCap";
+  @jakarta.annotation.Nullable
+  private Integer accountCap;
+
   /**
    * Realized P&amp;L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.
    */
@@ -239,12 +245,40 @@ public class AccountRealizedPnl {
   @jakarta.annotation.Nullable
   private String totalCurrency;
 
+  public static final String JSON_PROPERTY_TRUNCATED = "truncated";
+  @jakarta.annotation.Nullable
+  private Boolean truncated = false;
+
   public static final String JSON_PROPERTY_UNRECONCILED_INSTRUMENTS = "unreconciledInstruments";
   @jakarta.annotation.Nonnull
   private Integer unreconciledInstruments;
 
   public AccountRealizedPnl() { 
   }
+
+  public AccountRealizedPnl accountCap(@jakarta.annotation.Nullable Integer accountCap) {
+    this.accountCap = accountCap;
+    return this;
+  }
+
+  /**
+   * Get accountCap
+   * @return accountCap
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_ACCOUNT_CAP, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Integer getAccountCap() {
+    return accountCap;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_ACCOUNT_CAP, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setAccountCap(@jakarta.annotation.Nullable Integer accountCap) {
+    this.accountCap = accountCap;
+  }
+
 
   public AccountRealizedPnl basis(@jakarta.annotation.Nullable BasisEnum basis) {
     this.basis = basis;
@@ -654,6 +688,30 @@ public class AccountRealizedPnl {
   }
 
 
+  public AccountRealizedPnl truncated(@jakarta.annotation.Nullable Boolean truncated) {
+    this.truncated = truncated;
+    return this;
+  }
+
+  /**
+   * True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+   * @return truncated
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_TRUNCATED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getTruncated() {
+    return truncated;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_TRUNCATED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTruncated(@jakarta.annotation.Nullable Boolean truncated) {
+    this.truncated = truncated;
+  }
+
+
   public AccountRealizedPnl unreconciledInstruments(@jakarta.annotation.Nonnull Integer unreconciledInstruments) {
     this.unreconciledInstruments = unreconciledInstruments;
     return this;
@@ -690,7 +748,8 @@ public class AccountRealizedPnl {
       return false;
     }
     AccountRealizedPnl accountRealizedPnl = (AccountRealizedPnl) o;
-    return Objects.equals(this.basis, accountRealizedPnl.basis) &&
+    return Objects.equals(this.accountCap, accountRealizedPnl.accountCap) &&
+        Objects.equals(this.basis, accountRealizedPnl.basis) &&
         Objects.equals(this.basisNotice, accountRealizedPnl.basisNotice) &&
         Objects.equals(this.complete, accountRealizedPnl.complete) &&
         Objects.equals(this.converted, accountRealizedPnl.converted) &&
@@ -706,18 +765,20 @@ public class AccountRealizedPnl {
         Objects.equals(this.scope, accountRealizedPnl.scope) &&
         Objects.equals(this.startDate, accountRealizedPnl.startDate) &&
         Objects.equals(this.totalCurrency, accountRealizedPnl.totalCurrency) &&
+        Objects.equals(this.truncated, accountRealizedPnl.truncated) &&
         Objects.equals(this.unreconciledInstruments, accountRealizedPnl.unreconciledInstruments);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(basis, basisNotice, complete, converted, coverage, currencies, endDate, fillsCoverageStart, method, notComputed, realizedPnl, realizedPnlByCurrency, reconciledInstruments, scope, startDate, totalCurrency, unreconciledInstruments);
+    return Objects.hash(accountCap, basis, basisNotice, complete, converted, coverage, currencies, endDate, fillsCoverageStart, method, notComputed, realizedPnl, realizedPnlByCurrency, reconciledInstruments, scope, startDate, totalCurrency, truncated, unreconciledInstruments);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class AccountRealizedPnl {\n");
+    sb.append("    accountCap: ").append(toIndentedString(accountCap)).append("\n");
     sb.append("    basis: ").append(toIndentedString(basis)).append("\n");
     sb.append("    basisNotice: ").append(toIndentedString(basisNotice)).append("\n");
     sb.append("    complete: ").append(toIndentedString(complete)).append("\n");
@@ -734,6 +795,7 @@ public class AccountRealizedPnl {
     sb.append("    scope: ").append(toIndentedString(scope)).append("\n");
     sb.append("    startDate: ").append(toIndentedString(startDate)).append("\n");
     sb.append("    totalCurrency: ").append(toIndentedString(totalCurrency)).append("\n");
+    sb.append("    truncated: ").append(toIndentedString(truncated)).append("\n");
     sb.append("    unreconciledInstruments: ").append(toIndentedString(unreconciledInstruments)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -781,6 +843,11 @@ public class AccountRealizedPnl {
     }
 
     StringJoiner joiner = new StringJoiner("&");
+
+    // add `accountCap` to the URL query string
+    if (getAccountCap() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%saccountCap%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAccountCap()))));
+    }
 
     // add `basis` to the URL query string
     if (getBasis() != null) {
@@ -875,6 +942,11 @@ public class AccountRealizedPnl {
     // add `totalCurrency` to the URL query string
     if (getTotalCurrency() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%stotalCurrency%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTotalCurrency()))));
+    }
+
+    // add `truncated` to the URL query string
+    if (getTruncated() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%struncated%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTruncated()))));
     }
 
     // add `unreconciledInstruments` to the URL query string

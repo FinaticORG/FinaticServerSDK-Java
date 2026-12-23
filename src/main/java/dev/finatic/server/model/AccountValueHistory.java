@@ -42,6 +42,7 @@ import dev.finatic.server.ApiClient;
  * Account value over time, per currency.
  */
 @JsonPropertyOrder({
+  AccountValueHistory.JSON_PROPERTY_ACCOUNT_CAP,
   AccountValueHistory.JSON_PROPERTY_CONVERTED,
   AccountValueHistory.JSON_PROPERTY_COVERAGE_START,
   AccountValueHistory.JSON_PROPERTY_CURRENCIES,
@@ -51,10 +52,15 @@ import dev.finatic.server.ApiClient;
   AccountValueHistory.JSON_PROPERTY_LATEST_VALUE_BY_CURRENCY,
   AccountValueHistory.JSON_PROPERTY_SCOPE,
   AccountValueHistory.JSON_PROPERTY_START_DATE,
-  AccountValueHistory.JSON_PROPERTY_TOTAL_CURRENCY
+  AccountValueHistory.JSON_PROPERTY_TOTAL_CURRENCY,
+  AccountValueHistory.JSON_PROPERTY_TRUNCATED
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.18.0")
 public class AccountValueHistory {
+  public static final String JSON_PROPERTY_ACCOUNT_CAP = "accountCap";
+  @jakarta.annotation.Nullable
+  private Integer accountCap;
+
   public static final String JSON_PROPERTY_CONVERTED = "converted";
   @jakarta.annotation.Nullable
   private ConvertedTotal converted;
@@ -173,8 +179,36 @@ public class AccountValueHistory {
   @jakarta.annotation.Nullable
   private String totalCurrency;
 
+  public static final String JSON_PROPERTY_TRUNCATED = "truncated";
+  @jakarta.annotation.Nullable
+  private Boolean truncated = false;
+
   public AccountValueHistory() { 
   }
+
+  public AccountValueHistory accountCap(@jakarta.annotation.Nullable Integer accountCap) {
+    this.accountCap = accountCap;
+    return this;
+  }
+
+  /**
+   * Get accountCap
+   * @return accountCap
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_ACCOUNT_CAP, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Integer getAccountCap() {
+    return accountCap;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_ACCOUNT_CAP, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setAccountCap(@jakarta.annotation.Nullable Integer accountCap) {
+    this.accountCap = accountCap;
+  }
+
 
   public AccountValueHistory converted(@jakarta.annotation.Nullable ConvertedTotal converted) {
     this.converted = converted;
@@ -432,6 +466,30 @@ public class AccountValueHistory {
   }
 
 
+  public AccountValueHistory truncated(@jakarta.annotation.Nullable Boolean truncated) {
+    this.truncated = truncated;
+    return this;
+  }
+
+  /**
+   * True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+   * @return truncated
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_TRUNCATED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getTruncated() {
+    return truncated;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_TRUNCATED, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTruncated(@jakarta.annotation.Nullable Boolean truncated) {
+    this.truncated = truncated;
+  }
+
+
   /**
    * Return true if this AccountValueHistory object is equal to o.
    */
@@ -444,7 +502,8 @@ public class AccountValueHistory {
       return false;
     }
     AccountValueHistory accountValueHistory = (AccountValueHistory) o;
-    return Objects.equals(this.converted, accountValueHistory.converted) &&
+    return Objects.equals(this.accountCap, accountValueHistory.accountCap) &&
+        Objects.equals(this.converted, accountValueHistory.converted) &&
         Objects.equals(this.coverageStart, accountValueHistory.coverageStart) &&
         Objects.equals(this.currencies, accountValueHistory.currencies) &&
         Objects.equals(this.endDate, accountValueHistory.endDate) &&
@@ -453,18 +512,20 @@ public class AccountValueHistory {
         Objects.equals(this.latestValueByCurrency, accountValueHistory.latestValueByCurrency) &&
         Objects.equals(this.scope, accountValueHistory.scope) &&
         Objects.equals(this.startDate, accountValueHistory.startDate) &&
-        Objects.equals(this.totalCurrency, accountValueHistory.totalCurrency);
+        Objects.equals(this.totalCurrency, accountValueHistory.totalCurrency) &&
+        Objects.equals(this.truncated, accountValueHistory.truncated);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(converted, coverageStart, currencies, endDate, groupBy, latestValue, latestValueByCurrency, scope, startDate, totalCurrency);
+    return Objects.hash(accountCap, converted, coverageStart, currencies, endDate, groupBy, latestValue, latestValueByCurrency, scope, startDate, totalCurrency, truncated);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class AccountValueHistory {\n");
+    sb.append("    accountCap: ").append(toIndentedString(accountCap)).append("\n");
     sb.append("    converted: ").append(toIndentedString(converted)).append("\n");
     sb.append("    coverageStart: ").append(toIndentedString(coverageStart)).append("\n");
     sb.append("    currencies: ").append(toIndentedString(currencies)).append("\n");
@@ -475,6 +536,7 @@ public class AccountValueHistory {
     sb.append("    scope: ").append(toIndentedString(scope)).append("\n");
     sb.append("    startDate: ").append(toIndentedString(startDate)).append("\n");
     sb.append("    totalCurrency: ").append(toIndentedString(totalCurrency)).append("\n");
+    sb.append("    truncated: ").append(toIndentedString(truncated)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -521,6 +583,11 @@ public class AccountValueHistory {
     }
 
     StringJoiner joiner = new StringJoiner("&");
+
+    // add `accountCap` to the URL query string
+    if (getAccountCap() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%saccountCap%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAccountCap()))));
+    }
 
     // add `converted` to the URL query string
     if (getConverted() != null) {
@@ -580,6 +647,11 @@ public class AccountValueHistory {
     // add `totalCurrency` to the URL query string
     if (getTotalCurrency() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%stotalCurrency%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTotalCurrency()))));
+    }
+
+    // add `truncated` to the URL query string
+    if (getTruncated() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%struncated%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTruncated()))));
     }
 
     return joiner.toString();

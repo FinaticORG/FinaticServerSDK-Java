@@ -298,12 +298,13 @@ public class MarketDataApi {
    * @param symbol Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)
    * @param instrumentId Finatic instrument id. (optional)
    * @param assetType Asset type of &#x60;symbol&#x60;. (optional)
+   * @param source Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return AvailabilityDataEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AvailabilityDataEnvelope getMarketDataAvailability(@jakarta.annotation.Nullable String symbol, @jakarta.annotation.Nullable String instrumentId, @jakarta.annotation.Nullable String assetType, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getMarketDataAvailability(symbol, instrumentId, assetType, xFinaticEnvironment, null);
+  public AvailabilityDataEnvelope getMarketDataAvailability(@jakarta.annotation.Nullable String symbol, @jakarta.annotation.Nullable String instrumentId, @jakarta.annotation.Nullable String assetType, @jakarta.annotation.Nullable String source, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getMarketDataAvailability(symbol, instrumentId, assetType, source, xFinaticEnvironment, null);
   }
 
   /**
@@ -312,13 +313,14 @@ public class MarketDataApi {
    * @param symbol Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)
    * @param instrumentId Finatic instrument id. (optional)
    * @param assetType Asset type of &#x60;symbol&#x60;. (optional)
+   * @param source Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return AvailabilityDataEnvelope
    * @throws ApiException if fails to make API call
    */
-  public AvailabilityDataEnvelope getMarketDataAvailability(@jakarta.annotation.Nullable String symbol, @jakarta.annotation.Nullable String instrumentId, @jakarta.annotation.Nullable String assetType, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    ApiResponse<AvailabilityDataEnvelope> localVarResponse = getMarketDataAvailabilityWithHttpInfo(symbol, instrumentId, assetType, xFinaticEnvironment, headers);
+  public AvailabilityDataEnvelope getMarketDataAvailability(@jakarta.annotation.Nullable String symbol, @jakarta.annotation.Nullable String instrumentId, @jakarta.annotation.Nullable String assetType, @jakarta.annotation.Nullable String source, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    ApiResponse<AvailabilityDataEnvelope> localVarResponse = getMarketDataAvailabilityWithHttpInfo(symbol, instrumentId, assetType, source, xFinaticEnvironment, headers);
     return localVarResponse.getData();
   }
 
@@ -328,12 +330,13 @@ public class MarketDataApi {
    * @param symbol Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)
    * @param instrumentId Finatic instrument id. (optional)
    * @param assetType Asset type of &#x60;symbol&#x60;. (optional)
+   * @param source Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)
    * @param xFinaticEnvironment  (optional)
    * @return ApiResponse&lt;AvailabilityDataEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AvailabilityDataEnvelope> getMarketDataAvailabilityWithHttpInfo(@jakarta.annotation.Nullable String symbol, @jakarta.annotation.Nullable String instrumentId, @jakarta.annotation.Nullable String assetType, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
-    return getMarketDataAvailabilityWithHttpInfo(symbol, instrumentId, assetType, xFinaticEnvironment, null);
+  public ApiResponse<AvailabilityDataEnvelope> getMarketDataAvailabilityWithHttpInfo(@jakarta.annotation.Nullable String symbol, @jakarta.annotation.Nullable String instrumentId, @jakarta.annotation.Nullable String assetType, @jakarta.annotation.Nullable String source, @jakarta.annotation.Nullable String xFinaticEnvironment) throws ApiException {
+    return getMarketDataAvailabilityWithHttpInfo(symbol, instrumentId, assetType, source, xFinaticEnvironment, null);
   }
 
   /**
@@ -342,13 +345,14 @@ public class MarketDataApi {
    * @param symbol Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)
    * @param instrumentId Finatic instrument id. (optional)
    * @param assetType Asset type of &#x60;symbol&#x60;. (optional)
+   * @param source Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)
    * @param xFinaticEnvironment  (optional)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;AvailabilityDataEnvelope&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AvailabilityDataEnvelope> getMarketDataAvailabilityWithHttpInfo(@jakarta.annotation.Nullable String symbol, @jakarta.annotation.Nullable String instrumentId, @jakarta.annotation.Nullable String assetType, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getMarketDataAvailabilityRequestBuilder(symbol, instrumentId, assetType, xFinaticEnvironment, headers);
+  public ApiResponse<AvailabilityDataEnvelope> getMarketDataAvailabilityWithHttpInfo(@jakarta.annotation.Nullable String symbol, @jakarta.annotation.Nullable String instrumentId, @jakarta.annotation.Nullable String assetType, @jakarta.annotation.Nullable String source, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getMarketDataAvailabilityRequestBuilder(symbol, instrumentId, assetType, source, xFinaticEnvironment, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -395,7 +399,7 @@ public class MarketDataApi {
     }
   }
 
-  private HttpRequest.Builder getMarketDataAvailabilityRequestBuilder(@jakarta.annotation.Nullable String symbol, @jakarta.annotation.Nullable String instrumentId, @jakarta.annotation.Nullable String assetType, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getMarketDataAvailabilityRequestBuilder(@jakarta.annotation.Nullable String symbol, @jakarta.annotation.Nullable String instrumentId, @jakarta.annotation.Nullable String assetType, @jakarta.annotation.Nullable String source, @jakarta.annotation.Nullable String xFinaticEnvironment, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -410,6 +414,8 @@ public class MarketDataApi {
     localVarQueryParams.addAll(ApiClient.parameterToPairs("instrumentId", instrumentId));
     localVarQueryParameterBaseName = "assetType";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("assetType", assetType));
+    localVarQueryParameterBaseName = "source";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("source", source));
 
     if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
       StringJoiner queryJoiner = new StringJoiner("&");

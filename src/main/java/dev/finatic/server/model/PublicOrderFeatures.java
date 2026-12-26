@@ -40,6 +40,7 @@ import dev.finatic.server.ApiClient;
   PublicOrderFeatures.JSON_PROPERTY_EXTENDED_HOURS_ORDER_TYPES,
   PublicOrderFeatures.JSON_PROPERTY_FRACTIONAL,
   PublicOrderFeatures.JSON_PROPERTY_NOTIONAL,
+  PublicOrderFeatures.JSON_PROPERTY_ORDER_CLASSES,
   PublicOrderFeatures.JSON_PROPERTY_OVERNIGHT24H,
   PublicOrderFeatures.JSON_PROPERTY_SHORT_SELLING,
   PublicOrderFeatures.JSON_PROPERTY_TIME_IN_FORCE,
@@ -67,6 +68,10 @@ public class PublicOrderFeatures {
   public static final String JSON_PROPERTY_NOTIONAL = "notional";
   @jakarta.annotation.Nullable
   private Boolean notional;
+
+  public static final String JSON_PROPERTY_ORDER_CLASSES = "orderClasses";
+  @jakarta.annotation.Nullable
+  private List<String> orderClasses;
 
   public static final String JSON_PROPERTY_OVERNIGHT24H = "overnight24h";
   @jakarta.annotation.Nullable
@@ -224,6 +229,38 @@ public class PublicOrderFeatures {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setNotional(@jakarta.annotation.Nullable Boolean notional) {
     this.notional = notional;
+  }
+
+
+  public PublicOrderFeatures orderClasses(@jakarta.annotation.Nullable List<String> orderClasses) {
+    this.orderClasses = orderClasses;
+    return this;
+  }
+
+  public PublicOrderFeatures addOrderClassesItem(String orderClassesItem) {
+    if (this.orderClasses == null) {
+      this.orderClasses = new ArrayList<>();
+    }
+    this.orderClasses.add(orderClassesItem);
+    return this;
+  }
+
+  /**
+   * Get orderClasses
+   * @return orderClasses
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_ORDER_CLASSES, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<String> getOrderClasses() {
+    return orderClasses;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_ORDER_CLASSES, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setOrderClasses(@jakarta.annotation.Nullable List<String> orderClasses) {
+    this.orderClasses = orderClasses;
   }
 
 
@@ -388,6 +425,7 @@ public class PublicOrderFeatures {
         Objects.equals(this.extendedHoursOrderTypes, publicOrderFeatures.extendedHoursOrderTypes) &&
         Objects.equals(this.fractional, publicOrderFeatures.fractional) &&
         Objects.equals(this.notional, publicOrderFeatures.notional) &&
+        Objects.equals(this.orderClasses, publicOrderFeatures.orderClasses) &&
         Objects.equals(this.overnight24h, publicOrderFeatures.overnight24h) &&
         Objects.equals(this.shortSelling, publicOrderFeatures.shortSelling) &&
         Objects.equals(this.timeInForce, publicOrderFeatures.timeInForce) &&
@@ -397,7 +435,7 @@ public class PublicOrderFeatures {
 
   @Override
   public int hashCode() {
-    return Objects.hash(brokerOffersNotWired, extendedHours, extendedHoursOrderTypes, fractional, notional, overnight24h, shortSelling, timeInForce, tradingSessions, unverifiedFeatures);
+    return Objects.hash(brokerOffersNotWired, extendedHours, extendedHoursOrderTypes, fractional, notional, orderClasses, overnight24h, shortSelling, timeInForce, tradingSessions, unverifiedFeatures);
   }
 
   @Override
@@ -409,6 +447,7 @@ public class PublicOrderFeatures {
     sb.append("    extendedHoursOrderTypes: ").append(toIndentedString(extendedHoursOrderTypes)).append("\n");
     sb.append("    fractional: ").append(toIndentedString(fractional)).append("\n");
     sb.append("    notional: ").append(toIndentedString(notional)).append("\n");
+    sb.append("    orderClasses: ").append(toIndentedString(orderClasses)).append("\n");
     sb.append("    overnight24h: ").append(toIndentedString(overnight24h)).append("\n");
     sb.append("    shortSelling: ").append(toIndentedString(shortSelling)).append("\n");
     sb.append("    timeInForce: ").append(toIndentedString(timeInForce)).append("\n");
@@ -492,6 +531,15 @@ public class PublicOrderFeatures {
     // add `notional` to the URL query string
     if (getNotional() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%snotional%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getNotional()))));
+    }
+
+    // add `orderClasses` to the URL query string
+    if (getOrderClasses() != null) {
+      for (int i = 0; i < getOrderClasses().size(); i++) {
+        joiner.add(String.format(java.util.Locale.ROOT, "%sorderClasses%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix),
+            ApiClient.urlEncode(ApiClient.valueToString(getOrderClasses().get(i)))));
+      }
     }
 
     // add `overnight24h` to the URL query string

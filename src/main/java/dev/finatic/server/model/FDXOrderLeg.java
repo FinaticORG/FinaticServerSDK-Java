@@ -136,7 +136,7 @@ public class FDXOrderLeg {
   private Positionintent positionIntent;
 
   public static final String JSON_PROPERTY_QUANTITY = "quantity";
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   private BigDecimal quantity;
 
   public static final String JSON_PROPERTY_QUOTE_CURRENCY = "quoteCurrency";
@@ -566,26 +566,26 @@ public class FDXOrderLeg {
   }
 
 
-  public FDXOrderLeg quantity(@jakarta.annotation.Nonnull BigDecimal quantity) {
+  public FDXOrderLeg quantity(@jakarta.annotation.Nullable BigDecimal quantity) {
     this.quantity = quantity;
     return this;
   }
 
   /**
-   * Requested quantity
+   * Get quantity
    * @return quantity
    */
-  @jakarta.annotation.Nonnull
-  @JsonProperty(value = JSON_PROPERTY_QUANTITY, required = true)
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_QUANTITY, required = false)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public BigDecimal getQuantity() {
     return quantity;
   }
 
 
-  @JsonProperty(value = JSON_PROPERTY_QUANTITY, required = true)
+  @JsonProperty(value = JSON_PROPERTY_QUANTITY, required = false)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setQuantity(@jakarta.annotation.Nonnull BigDecimal quantity) {
+  public void setQuantity(@jakarta.annotation.Nullable BigDecimal quantity) {
     this.quantity = quantity;
   }
 

@@ -140,6 +140,7 @@ src/main/java/dev/finatic/server/model/FDXV1AccountEnvelope.java
 src/main/java/dev/finatic/server/model/FDXV1AccountListEnvelope.java
 src/main/java/dev/finatic/server/model/FDXV1Balance.java
 src/main/java/dev/finatic/server/model/FDXV1BalanceListEnvelope.java
+src/main/java/dev/finatic/server/model/FDXV1ResourceAvailability.java
 src/main/java/dev/finatic/server/model/FDXV1Transaction.java
 src/main/java/dev/finatic/server/model/FDXV1TransactionListEnvelope.java
 src/main/java/dev/finatic/server/model/FDXWebhookEventDefinition.java

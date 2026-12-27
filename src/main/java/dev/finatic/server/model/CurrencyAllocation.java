@@ -434,7 +434,7 @@ public class CurrencyAllocation {
   }
 
   /**
-   * Accounts without a recent snapshot.
+   * Accounts without a recent (or any) snapshot.
    * @return missingAccounts
    */
   @jakarta.annotation.Nullable
@@ -570,7 +570,7 @@ public class CurrencyAllocation {
   }
 
   /**
-   * True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only.
+   * True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed, or has no snapshot yet (before its first refresh). Weights then cover the observed accounts only.
    * @return partial
    */
   @jakarta.annotation.Nullable

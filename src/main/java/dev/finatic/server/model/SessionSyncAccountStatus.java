@@ -24,10 +24,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
+import dev.finatic.server.model.FDXV1ResourceAvailability;
 import dev.finatic.server.model.Lastsyncedat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -41,6 +44,7 @@ import dev.finatic.server.ApiClient;
   SessionSyncAccountStatus.JSON_PROPERTY_BROKER_ID,
   SessionSyncAccountStatus.JSON_PROPERTY_LAST_SYNCED_AT,
   SessionSyncAccountStatus.JSON_PROPERTY_PROVIDER_HEALTH,
+  SessionSyncAccountStatus.JSON_PROPERTY_RESOURCE_AVAILABILITY,
   SessionSyncAccountStatus.JSON_PROPERTY_SYNC_ERROR,
   SessionSyncAccountStatus.JSON_PROPERTY_SYNC_STATUS,
   SessionSyncAccountStatus.JSON_PROPERTY_UNAVAILABLE_RESOURCE_REASON,
@@ -68,6 +72,10 @@ public class SessionSyncAccountStatus {
   @jakarta.annotation.Nullable
   private String providerHealth = "unknown";
 
+  public static final String JSON_PROPERTY_RESOURCE_AVAILABILITY = "resourceAvailability";
+  @jakarta.annotation.Nullable
+  private Map<String, FDXV1ResourceAvailability> resourceAvailability = new HashMap<>();
+
   public static final String JSON_PROPERTY_SYNC_ERROR = "syncError";
   @jakarta.annotation.Nullable
   private String syncError;
@@ -83,6 +91,8 @@ public class SessionSyncAccountStatus {
     PROVIDER_UNAVAILABLE(String.valueOf("provider_unavailable")),
     
     SELECTED_ACCOUNT_SCOPE_UNIMPLEMENTED(String.valueOf("selected_account_scope_unimplemented")),
+    
+    BROKER_PERMISSION_MISSING(String.valueOf("broker_permission_missing")),
     
     UNKNOWN_DEFAULT_OPEN_API(String.valueOf("unknown_default_open_api"));
 
@@ -252,6 +262,38 @@ public class SessionSyncAccountStatus {
   }
 
 
+  public SessionSyncAccountStatus resourceAvailability(@jakarta.annotation.Nullable Map<String, FDXV1ResourceAvailability> resourceAvailability) {
+    this.resourceAvailability = resourceAvailability;
+    return this;
+  }
+
+  public SessionSyncAccountStatus putResourceAvailabilityItem(String key, FDXV1ResourceAvailability resourceAvailabilityItem) {
+    if (this.resourceAvailability == null) {
+      this.resourceAvailability = new HashMap<>();
+    }
+    this.resourceAvailability.put(key, resourceAvailabilityItem);
+    return this;
+  }
+
+  /**
+   * Get resourceAvailability
+   * @return resourceAvailability
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_RESOURCE_AVAILABILITY, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Map<String, FDXV1ResourceAvailability> getResourceAvailability() {
+    return resourceAvailability;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_RESOURCE_AVAILABILITY, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setResourceAvailability(@jakarta.annotation.Nullable Map<String, FDXV1ResourceAvailability> resourceAvailability) {
+    this.resourceAvailability = resourceAvailability;
+  }
+
+
   public SessionSyncAccountStatus syncError(@jakarta.annotation.Nullable String syncError) {
     this.syncError = syncError;
     return this;
@@ -373,6 +415,7 @@ public class SessionSyncAccountStatus {
         Objects.equals(this.brokerId, sessionSyncAccountStatus.brokerId) &&
         Objects.equals(this.lastSyncedAt, sessionSyncAccountStatus.lastSyncedAt) &&
         Objects.equals(this.providerHealth, sessionSyncAccountStatus.providerHealth) &&
+        Objects.equals(this.resourceAvailability, sessionSyncAccountStatus.resourceAvailability) &&
         Objects.equals(this.syncError, sessionSyncAccountStatus.syncError) &&
         Objects.equals(this.syncStatus, sessionSyncAccountStatus.syncStatus) &&
         Objects.equals(this.unavailableResourceReason, sessionSyncAccountStatus.unavailableResourceReason) &&
@@ -381,7 +424,7 @@ public class SessionSyncAccountStatus {
 
   @Override
   public int hashCode() {
-    return Objects.hash(accountId, availableResources, brokerId, lastSyncedAt, providerHealth, syncError, syncStatus, unavailableResourceReason, unavailableResources);
+    return Objects.hash(accountId, availableResources, brokerId, lastSyncedAt, providerHealth, resourceAvailability, syncError, syncStatus, unavailableResourceReason, unavailableResources);
   }
 
   @Override
@@ -393,6 +436,7 @@ public class SessionSyncAccountStatus {
     sb.append("    brokerId: ").append(toIndentedString(brokerId)).append("\n");
     sb.append("    lastSyncedAt: ").append(toIndentedString(lastSyncedAt)).append("\n");
     sb.append("    providerHealth: ").append(toIndentedString(providerHealth)).append("\n");
+    sb.append("    resourceAvailability: ").append(toIndentedString(resourceAvailability)).append("\n");
     sb.append("    syncError: ").append(toIndentedString(syncError)).append("\n");
     sb.append("    syncStatus: ").append(toIndentedString(syncStatus)).append("\n");
     sb.append("    unavailableResourceReason: ").append(toIndentedString(unavailableResourceReason)).append("\n");
@@ -471,6 +515,15 @@ public class SessionSyncAccountStatus {
     // add `providerHealth` to the URL query string
     if (getProviderHealth() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sproviderHealth%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getProviderHealth()))));
+    }
+
+    // add `resourceAvailability` to the URL query string
+    if (getResourceAvailability() != null) {
+      for (String _key : getResourceAvailability().keySet()) {
+        joiner.add(String.format(java.util.Locale.ROOT, "%sresourceAvailability%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, _key, containerSuffix),
+            getResourceAvailability().get(_key), ApiClient.urlEncode(ApiClient.valueToString(getResourceAvailability().get(_key)))));
+      }
     }
 
     // add `syncError` to the URL query string
